@@ -10,7 +10,7 @@
   :root{--amber:#d9a441;--ink:#e9e5da}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#04080a;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
-  .stage{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;height:100vh;height:100dvh;overflow:hidden;background:#04080a;font-family:"DejaVu Serif",Georgia,serif}
+  .stage{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);height:100vh;height:100dvh;height:min(100dvh,216.3vw);aspect-ratio:773/1672;width:auto;overflow:hidden;background:#04080a;font-family:"DejaVu Serif",Georgia,serif}
   .plate{position:absolute;inset:0;background-size:cover;background-position:center}
   .plate.placeholder{background:radial-gradient(120% 90% at 50% 35%,#16323a 0%,#0a161c 55%,#04080a 100%)}
   .plate.placeholder:after{content:attr(data-title);position:absolute;left:0;right:0;top:44%;text-align:center;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.28)}
@@ -802,4 +802,4 @@ ROOMS.r10 = {
 
 </script>
 </body>
-  </html>
+</html>
