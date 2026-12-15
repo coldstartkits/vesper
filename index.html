@@ -49,7 +49,7 @@
   <div class="scrim"></div>
   <div class="lamp" id="lamp"></div>
   <div class="shadow" id="shadow"></div>
-  <div class="actor" id="actor"><img id="sprite" src="../idle.png" alt=""></div>
+  <div class="actor" id="actor"><img id="sprite" src="assets/idle.png" alt=""></div>
   <div class="hotspots" id="hotspots"></div>
 
   <div class="loc" id="loc"></div>
@@ -570,7 +570,7 @@ ROOMS.r5 = {
     if(o.go && !o.use){ VESPER.enterRoom(o.go); return; }
     if(o.take){ return doTake(o); }
     if(o.open){ return doOpen(o); }
-    if(o.use){ return o.use(o); }
+    if(o.use){ return o.use(state); }
     look(o);
   }
 
@@ -605,7 +605,7 @@ ROOMS.r5 = {
   function useOn(item, o){
     var fn = o.onItem && o.onItem[item];
     if(fn) return say(typeof fn === 'function' ? fn(state) : fn);
-    if(o.use) return o.use(o, item);
+    if(o.use) return o.use(state, item);
     say(['Nothing happens. ' + ITEMS[item].name + ' is not the answer to that.']);
   }
 
