@@ -667,7 +667,7 @@ ROOMS.r10 = {
     el.plate.classList.toggle('placeholder', !!r.placeholder);
     el.plate.setAttribute('data-title', r.placeholder || '');
     el.loc.innerHTML = '<b>' + r.name + '</b>' + (r.sub || '');
-    pos.x = (opts && opts.at != null) ? opts.at : (r.entry != null ? r.entry : 0.35)*W;
+    pos.x = (opts && opts.at != null) ? opts.at*W : (r.entry != null ? r.entry : 0.35)*W;
     buildHotspots(r);
     renderInv(); save();
     if(r.onEnter && !state.flags['entered.'+id]){
