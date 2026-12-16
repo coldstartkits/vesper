@@ -1,0 +1,85 @@
+# Vesper — project notes
+
+Read this before changing anything. It records what is live, what the sources are, and
+how the game is built.
+
+## What is live, and what is in this repo
+
+The repo holds **built files and the sources**. They are not the same thing, and they
+have diverged.
+
+| Path | What it is |
+| --- | --- |
+| `index.html` (root) | The live build. Served by GitHub Pages. |
+| `assets/` (root) | The ten PNGs the live build loads: five room plates, one idle, four walk frames. |
+| `staging/index.html` | A single-file seven-room build. `noindex`, unlinked, not for promotion. |
+| `game/index.html` | The source shell: markup and CSS only. |
+| `game/data.js` | The source rooms, objects and text. |
+| `game/engine.js` | The source engine. |
+| `build-stage.py` | Builds the single-file staging build, plates inlined as JPEG. |
+| `build-full.py` | Builds a full-file build that loads `assets/*.png`. |
+
+**The live root file is older than `game/`.** The live build predates the dialogue
+choice mechanic and carries an older walk band for the crew office. Do not rebuild the
+live file from `game/` without expecting those to arrive with it, and do not patch the
+live file by hand to fix something in `game/`. Make the change in `game/`, build, and
+deploy the build.
+
+## Building
+
+```
+python3 build-full.py    # -> deploy/full/index.html, loads assets/*.png
+python3 build-stage.py   # -> deploy/stage/index.html, single file, plates inlined
+```
+
+Both builders work by string replacement on `game/index.html`. They replace the script
+tags with the inlined data and engine, rewrite plate paths, swap the stage CSS and add
+meta tags. **A replace that does not match does nothing and says nothing.** If you
+change the CSS, the boot sequence or the initial state in `game/`, change the matching
+replace in both builders too. `build-stage.py` asserts on its start-room replace; the
+others are still silent.
+
+The stage is aspect-locked: `.stage` uses `height:min(100dvh,216.3vw)` and
+`aspect-ratio:773/1672`. 216.3 is 100 x 1672/773. Every plate is 773x1672. If a plate
+is ever painted at a different aspect, both builders and that CSS constant change
+together, or every room's floor line moves.
+
+## Room plates
+
+Full-resolution plates are 773x1672, aspect 0.4623, cropped from 9:16 by trimming width.
+In this repo: `assets/room-pump.png`, `room-toolstore`, `room-r3`, `room-r4`, `room-r5`.
+
+The plates for the recorder room and Hale's room exist only as 210px JPEGs inside
+`staging/index.html`. There is no full-resolution copy. They have to be repainted
+before those rooms can appear in a full build.
+
+Each plate's walk band and every hotspot rect is hand-measured against that plate. A
+repaint invalidates both. The feet sit a constant 2.5 per cent of frame height above
+the measured deck lip, and the lip is measured by sampling the luminance drop per column
+between 32 and 46 per cent of frame height and fitting a line. Copying a band from
+another room is how two rooms ended up standing in the water.
+
+## Testing
+
+Test through the real tap path. Dispatch `pointerdown` and `pointerup` on the `.hot`
+divs, or use a browser. Calling the object's `use(state)` directly passes while the
+shipped build throws, which is exactly how a TypeError once reached every interactive
+object in the live build.
+
+The save is `localStorage['vesper.save.v1']`. `entered.<room>` guards a room's opening
+lines, so a returning player does not hear them again. To re-test, clear that key or
+reload with the save removed.
+
+The game opens any room directly with `?room=r3`, `?room=r9` and so on.
+
+## Length
+
+Text is the thing that sets play length. Measured on setting one: 138 available lines,
+about 70 of them read in a playthrough, at roughly 3.4 seconds a line, which is about
+eight minutes with walking. An hour of play needs about 6,300 words of new text across
+fifteen rooms, at roughly 550 words per room.
+
+## Where the design lives
+
+The room spec, the writer's brief, the setting outlines and the object list are not in
+this repo. Ask before writing text or painting a plate.
