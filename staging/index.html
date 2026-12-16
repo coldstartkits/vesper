@@ -29,8 +29,8 @@
   .exitmark.right{right:0;background:linear-gradient(to left,rgba(217,164,65,.20),rgba(217,164,65,0))}
   .exitmark.top{top:0;background:linear-gradient(to bottom,rgba(217,164,65,.16),rgba(217,164,65,0))}
   .exitmark.bottom{bottom:0;background:linear-gradient(to top,rgba(217,164,65,.16),rgba(217,164,65,0))}
-  .loc{position:absolute;top:16px;left:18px;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.5)}
-  .loc b{display:block;font-weight:400;color:rgba(233,229,218,.82);font-size:10.5px;letter-spacing:.18em}
+  .loc{position:absolute;top:16px;left:18px;max-width:calc(100% - 116px);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:8.5px;letter-spacing:.13em;line-height:1.45;text-transform:uppercase;color:rgba(233,229,218,.5)}
+  .loc b{display:block;font-weight:400;color:rgba(233,229,218,.82);font-size:9.5px;letter-spacing:.13em}
   .topright{position:absolute;top:12px;right:12px;z-index:6;display:flex;gap:6px}
   .btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(233,229,218,.18);background:rgba(6,12,14,.42);display:flex;align-items:center;justify-content:center;color:rgba(233,229,218,.72);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:11px;letter-spacing:.06em}
   .btn svg{width:17px;height:17px}
@@ -50,10 +50,29 @@
   .item.sel{border-color:rgba(217,164,65,.7);background:rgba(217,164,65,.12)}
   .item .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);opacity:.8}
   .fade{position:absolute;inset:0;background:#04080a;opacity:0;pointer-events:none;transition:opacity .35s ease}
+
+  /* On a phone the stage fills the screen. On anything wider it is a narrow strip, and
+     black either side of a strip reads as a page that failed to load. So on a wide
+     window the stage gives up a little height, gets an edge, and the game gets a title. */
+  .desktoptitle{display:none}
+  @media (min-aspect-ratio: 1/2){
+    :root{--stageh:calc(100dvh - 132px)}
+    body{background:#070d10}
+    .stage{height:min(var(--stageh),216.3vw)!important;
+      box-shadow:0 0 0 1px rgba(233,229,218,.10),0 24px 70px rgba(0,0,0,.75)}
+    .desktoptitle{display:block;position:fixed;left:50%;transform:translateX(-50%);
+      bottom:calc(50% + min(var(--stageh),216.3vw)/2 + 15px);text-align:center;
+      font-family:"DejaVu Sans",system-ui,sans-serif;pointer-events:none}
+    .desktoptitle b{display:block;font-weight:400;font-size:15px;letter-spacing:.42em;
+      color:rgba(233,229,218,.80);text-transform:uppercase}
+    .desktoptitle span{display:block;margin-top:9px;font-size:10px;letter-spacing:.16em;
+      color:rgba(233,229,218,.34)}
+  }
   .fade.on{opacity:1}
 </style>
 </head>
 <body>
+<div class="desktoptitle"><b>Vesper</b><span>a short game about a flooded station and the record it kept</span></div>
 <div class="stage" id="stage">
   <div class="plate" id="plate"></div>
   <div class="scrim"></div>
@@ -157,7 +176,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'The red wheel turns freely. The valve was never the problem.'}]},
     {id:'r1.gauges', rect:[0.06,0.10,0.13,0.08], look:[
       {who:'Mara', text:'Brass gauges, all at zero. All but one, which sits at four and does not move.'}]},
-    {id:'r1.locker', rect:[0.80,0.16,0.14,0.22], open:[
+    {id:'r1.locker', rect:[0.855,0.170,0.125,0.200], open:[
       {who:'Mara', text:'The door gives with a sound like a held breath. Hale s kit. His tag is on the hook.'}],
      needs:'prybar', gives:'tag',
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
@@ -185,7 +204,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'My kit. Four hours of air, one way out, and nothing in it I did not bring.'}]},
     {id:'r1.crate', rect:[0.62,0.34,0.08,0.05], look:[
       {who:'Mara', text:'Pipe fittings, sorted by size, labelled. One slot empty, and the label is still there.'}]},
-    {id:'r1.toR2', exit:true, rect:[0.895,0.195,0.105,0.160],
+    {id:'r1.toR2', exit:true, rect:[0.925,0.400,0.075,0.200],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.enterRoom('r2'); return; }
        VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
@@ -193,8 +212,9 @@ ROOMS.r1 = {
                    {who:'Watch', text:'Your requirement is recorded. A key is not.'}]);
      },
      look:[{who:'Mara', text:'The tool store door. There is a keypad beside it.'}]},
-    {id:'r1.keypad', rect:[0.775,0.235,0.095,0.105],
-     look:[{who:'Mara', text:'Four digits. The top row is worn pale and the rest of the pad is not.'}],
+    {id:'r1.keypad', rect:[0.775,0.235,0.070,0.100],
+     look:[{who:'Mara', text:'The locker handle, and four pale patches worn into the paint beside it.'},
+           {who:'Mara', text:'A hand went there often enough to take the finish off. There is no pad on it now.'}],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'It is already open.'}]); return; }
        if(s.flags.codeKnown){
@@ -209,8 +229,8 @@ ROOMS.r1 = {
                    {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
                    {who:'Mara', text:'Then I will go and read the walls.'}]);
      }},
-    {id:'r1.toR3', exit:true, rect:[0.01,0.13,0.06,0.18], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
-    {id:'r1.toR4', exit:true, rect:[0.34,0.10,0.10,0.06], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
+    {id:'r1.toR3', exit:true, rect:[0.000,0.430,0.060,0.200], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
+    {id:'r1.toR4', exit:true, rect:[0.300,0.000,0.160,0.075], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
   ],
   hints:[
     {when:F('pumpRunning'), lines:['The deck is equalised. The hatch is open.']},
@@ -243,13 +263,13 @@ ROOMS.r2 = {
        if(s.flags.codeKnown){
          s.flags.storeOpen = true; VESPER.save();
          VESPER.say([
-           {who:'Mara', text:'Four digits. ' + STORE_CODE_SPOKEN},
+           {who:'Mara', text:'Four digits into the catch. ' + STORE_CODE_SPOKEN},
            {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
            {who:'Mara', text:'The method was the code.'}]);
          VESPER.buildHotspotsNow(); return;
        }
        VESPER.say([
-         {who:'Mara', text:'WATCH. The keypad.'},
+         {who:'Mara', text:'WATCH. The store door.'},
          {who:'Watch', text:'The door requires a code. The code is not in the record.'},
          {who:'Mara', text:'Where would a code be, if it were in the record?'},
          {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
