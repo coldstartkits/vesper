@@ -230,3 +230,7 @@ see this class of defect; a coordinate can.
 It found two more the same afternoon: the hatch and its wheel occupied the same rect so
 one shadowed the other, and the kit items answered `click` while every other control
 answered `pointerup`. Both are fixed; the game has one interaction model now.
+
+## 8. The room the game starts in
+
+A test that jumps to a room never sees the room the game starts in. Every harness written before 16 December walked the chain and none of them pressed start, so the staging builder was free to move the opening to the recorder room for the convenience of a walk test, and on 16 December that build went to the public URL and opened on deck two. The builder no longer moves the start, and the harness now asserts `r1` in the engine and in both built files. Play the first minute from a cleared save before shipping anything.

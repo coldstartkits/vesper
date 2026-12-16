@@ -143,3 +143,10 @@ while the way out was at the right. Fixed in `game/engine.js` (left edge for `le
 for `right`). Stage rebuilt at 202,295 bytes, harness green.
 Not published: this session has no GitHub credentials, so `git push` asks for a username.
 The fix is committed locally only; `deploy/stage/index.html` holds the build.
+
+## 16 Dec, the opening room
+The staging builder rewrote the start room to the recorder room so a walk test was one tap
+away, and that build was committed to the repo root, so the public page opened on deck two.
+The builder no longer touches the start room and asserts `r1`; the harness asserts `r1` in
+the engine and in both built files. HANDOVER section 8 records why: a test that jumps to a
+room never sees the room the game starts in.

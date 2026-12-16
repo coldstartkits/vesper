@@ -7,6 +7,9 @@ out = root / 'deploy' / 'stage'
 out.mkdir(parents=True, exist_ok=True)
 
 def plate(src, w=210, q=40):
+    if not os.path.exists(src):
+        # a room with no painted plate yet renders as the engine's placeholder
+        return ''
     im = Image.open(src).convert('RGB')
     h = round(im.height * w / im.width)
     im = im.resize((w, h), Image.LANCZOS)
@@ -22,7 +25,8 @@ def sprite(src, h=200, q=55):
 
 names = {'room-pump': 'pump', 'room-toolstore': 'toolstore', 'room-r3': 'r3',
          'room-r4': 'r4', 'room-r5': 'r5', 'room-r9': 'r9', 'room-r10': 'r10', 'idle': 'idle',
-         'walk1': 'walk1', 'walk2': 'walk2', 'walk3': 'walk3', 'walk4': 'walk4'}
+         'walk1': 'walk1', 'walk2': 'walk2', 'walk3': 'walk3', 'walk4': 'walk4',
+         'room-r6': 'r6', 'room-r7': 'r7', 'room-r8': 'r8'}
 
 defs = []
 for stem, var in names.items():
@@ -61,13 +65,12 @@ html = html.replace('<meta name="viewport" content="width=device-width,initial-s
 html = html.replace('<script src="data.js"></script>\n<script src="engine.js"></script>',
   '<script>\n' + data + '\n</script>\n<script>\n' + eng + '\n</script>')
 
-# start in the recorder room so the walk test is one tap away; ?room= still works
-# NOTE: the engine declares its initial room as `var state = { room:'r1', ... }`.
-# The old replace targeted "state.room = 'r1'", which appears nowhere, so it was a
-# silent no-op and the build opened in the pump room. Assert so it cannot go quiet again.
-_before = html
-html = html.replace("var state = { room:'r1'", "var state = { room:'r9'", 1)
-assert html != _before, 'start-room replace did not match; the engine initial-state line changed'
+# The staging build starts where the game starts. It used to open in the recorder room
+# so a walk test was one tap away, and that made staging a different game from the one
+# being shipped: on 16 Dec that build was committed to the repo root and the public page
+# opened on deck two. A review build that differs from the shipping build is not a review
+# build. Assert the start room instead of moving it.
+assert "var state = { room:'r1'" in html, 'staging build does not start in r1; the engine initial-state line changed'
 
 (out / 'index.html').write_text(html)
 size = (out / 'index.html').stat().st_size

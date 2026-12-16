@@ -37,6 +37,16 @@ check(!!invMatch, 'engine declares a starting inventory');
 const startRoom = invMatch[1];
 const startInv = invMatch[2].split(',').map(s => s.trim().replace(/^'|'$/g, '')).filter(Boolean);
 console.log('     starting inventory: [' + startInv.join(', ') + '] in ' + startRoom);
+/* The opening room is the largest thing a build can change and the one thing a jump test
+   never sees. On 16 Dec the staging builder rewrote the start room to the recorder room and
+   that build went to the public URL; every check here jumped past the opening and passed. */
+check(startRoom === 'r1', 'the game starts in the pump room (engine says ' + startRoom + ')');
+for(const f of ['deploy/stage/index.html', 'deploy/full/index.html']){
+  const p = path.join(root, f);
+  if(!fs.existsSync(p)) continue;
+  const built = fs.readFileSync(p, 'utf8');
+  check(/var state = \{ room:'r1'/.test(built), f + ' starts in r1');
+}
 
 /* ---------- 2. every item any object can require ---------- */
 const required = new Set();
@@ -55,7 +65,9 @@ for(const rid of Object.keys(ROOMS))
 for(const item of [...required].sort())
   check(granted.has(item), 'item "' + item + '" is required by an object and is obtainable');
 
-/* ---------- 3. the engine rebuilds hotspots after a use ---------- */
+/* ---------- 3. the engine honours the contract the data is written to ---------- */
+check(/if\(o\.use\)\{ var r = o\.use\(state\); emit\(r\)/.test(engineSrc),
+      'engine emits the lines a use returns (an action that succeeds in silence is the failure mode)');
 check(/if\(o\.use\)\{[^}]*buildHotspots\(/.test(engineSrc),
       'engine rebuilds hotspots after a use (a gate that opens must show the way through)');
 
@@ -80,7 +92,13 @@ const VESPER = {
   take: id => { state.inv = state.inv.filter(i => i !== id); },
   has: id => state.inv.includes(id),
   save: () => {}, buildHotspotsNow: () => {},
-  enterRoom: id => { room = id; state.room = id; },
+  /* a move speaks too: the room it lands in has its own opening lines, which the harness
+     has to reproduce or it will not notice a room that opens in silence */
+  enterRoom: id => {
+    room = id; state.room = id;
+    const r = ROOMS[id];
+    if(r && r.onEnter && !state.flags['entered.' + id]){ state.flags['entered.' + id] = true; VESPER.say(r.onEnter); }
+  },
   exit: (id, next) => { if(next && ROOMS[next]){ room = next; state.room = next; } else finished = id; },
   finish: id => { finished = id; }
 };
@@ -105,8 +123,20 @@ const steps = JSON.parse(fs.readFileSync(path.join(__dirname, 'chain.json'), 'ut
 for(const s of steps){
   try{
     if(room !== s.room) throw new Error('expected to be in ' + s.room + ', in ' + room);
-    if(s.blocked){ const before = room; act(s.room, s.object, s.item || null); check(room === before, 'gate ' + s.object + ' refuses before its key'); continue; }
+    if(s.blocked){
+      const before = room; const quiet = spoken;
+      act(s.room, s.object, s.item || null);
+      check(room === before, 'gate ' + s.object + ' refuses before its key');
+      check(spoken > quiet, s.object + ' refuses out loud rather than silently');
+      continue;
+    }
+    /* the story is the product: an action that succeeds and says nothing is the failure
+       mode of the whole game, so every action has to move the dialogue as well as the flag */
+    const before = spoken, wasIn = room;
     act(s.room, s.object, s.item || null);
+    /* either it speaks, or it is a move and the room it lands in speaks. Walking back
+       into a room you have already been in is allowed to say nothing. */
+    check(spoken > before || room !== wasIn, s.object + ' says something when it is used');
     if(s.expectRoom) check(room === s.expectRoom, s.object + ' leads to ' + s.expectRoom);
     if(s.expectFlag) check(!!state.flags[s.expectFlag], s.object + ' sets ' + s.expectFlag);
     if(s.expectItem) check(VESPER.has(s.expectItem), s.object + ' yields ' + s.expectItem);
