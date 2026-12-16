@@ -570,7 +570,7 @@ ROOMS.r5 = {
     if(o.go && !o.use){ VESPER.enterRoom(o.go); return; }
     if(o.take){ return doTake(o); }
     if(o.open){ return doOpen(o); }
-    if(o.use){ return o.use(state); }
+    if(o.use){ var r = o.use(state); buildHotspots(ROOMS[state.room]); return r; }
     look(o);
   }
 
