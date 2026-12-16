@@ -5,7 +5,7 @@
   var SAVE_KEY = 'vesper.save.v1';
   var W = 390, H = 844;
 
-  var state = { room:'r1', inv:[], flags:{}, t0:Date.now() };
+  var state = { room:'r1', inv:['lamp'], flags:{}, t0:Date.now() };
 
   var el = {};
   ['stage','plate','actor','sprite','shadow','lamp','panel','speaker','line','loc','kitbtn','drawer','items','hintbtn','hotspots','fade','choices'].forEach(function(id){
@@ -197,7 +197,7 @@
     if(o.go && !o.use){ VESPER.enterRoom(o.go); return; }
     if(o.take){ return doTake(o); }
     if(o.open){ return doOpen(o); }
-    if(o.use){ return o.use(state); }
+    if(o.use){ var r = o.use(state); buildHotspots(ROOMS[state.room]); return r; }
     look(o);
   }
 
