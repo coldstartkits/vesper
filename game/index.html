@@ -27,8 +27,8 @@
   .exitmark.right{right:0;background:linear-gradient(to left,rgba(217,164,65,.20),rgba(217,164,65,0))}
   .exitmark.top{top:0;background:linear-gradient(to bottom,rgba(217,164,65,.16),rgba(217,164,65,0))}
   .exitmark.bottom{bottom:0;background:linear-gradient(to top,rgba(217,164,65,.16),rgba(217,164,65,0))}
-  .loc{position:absolute;top:16px;left:18px;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.5)}
-  .loc b{display:block;font-weight:400;color:rgba(233,229,218,.82);font-size:10.5px;letter-spacing:.18em}
+  .loc{position:absolute;top:16px;left:18px;max-width:calc(100% - 116px);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:8.5px;letter-spacing:.13em;line-height:1.45;text-transform:uppercase;color:rgba(233,229,218,.5)}
+  .loc b{display:block;font-weight:400;color:rgba(233,229,218,.82);font-size:9.5px;letter-spacing:.13em}
   .topright{position:absolute;top:12px;right:12px;z-index:6;display:flex;gap:6px}
   .btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(233,229,218,.18);background:rgba(6,12,14,.42);display:flex;align-items:center;justify-content:center;color:rgba(233,229,218,.72);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:11px;letter-spacing:.06em}
   .btn svg{width:17px;height:17px}
@@ -48,10 +48,29 @@
   .item.sel{border-color:rgba(217,164,65,.7);background:rgba(217,164,65,.12)}
   .item .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);opacity:.8}
   .fade{position:absolute;inset:0;background:#04080a;opacity:0;pointer-events:none;transition:opacity .35s ease}
+
+  /* On a phone the stage fills the screen. On anything wider it is a narrow strip, and
+     black either side of a strip reads as a page that failed to load. So on a wide
+     window the stage gives up a little height, gets an edge, and the game gets a title. */
+  .desktoptitle{display:none}
+  @media (min-aspect-ratio: 1/2){
+    :root{--stageh:calc(100dvh - 132px)}
+    body{background:#070d10}
+    .stage{height:min(var(--stageh),216.3vw)!important;
+      box-shadow:0 0 0 1px rgba(233,229,218,.10),0 24px 70px rgba(0,0,0,.75)}
+    .desktoptitle{display:block;position:fixed;left:50%;transform:translateX(-50%);
+      bottom:calc(50% + min(var(--stageh),216.3vw)/2 + 15px);text-align:center;
+      font-family:"DejaVu Sans",system-ui,sans-serif;pointer-events:none}
+    .desktoptitle b{display:block;font-weight:400;font-size:15px;letter-spacing:.42em;
+      color:rgba(233,229,218,.80);text-transform:uppercase}
+    .desktoptitle span{display:block;margin-top:9px;font-size:10px;letter-spacing:.16em;
+      color:rgba(233,229,218,.34)}
+  }
   .fade.on{opacity:1}
 </style>
 </head>
 <body>
+<div class="desktoptitle"><b>Vesper</b><span>a short game about a flooded station and the record it kept</span></div>
 <div class="stage" id="stage">
   <div class="plate" id="plate"></div>
   <div class="scrim"></div>
