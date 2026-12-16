@@ -122,7 +122,12 @@ player to open a tool store and use a keypad, neither of which is in the picture
 16 December: do not repaint now, because a repaint is not worth holding the game for. The
 keypad's line was changed instead to describe what the plate does show, the locker handle
 and four worn patches where a hand has gone, so the puzzle stands without a drawn pad.
-The repaint goes on the January list as one plate rather than three.
+The repaint goes on the January list as one plate rather than three. Scope it with this:
+the pump room has nine overlapping hotspot pairs today (hatch/coat, hatch/crate,
+pump/valve, pump/tidemark, pump/kit, case/coat and three more), none of which cover
+another's centre, so the tap test passes and the game is playable. A repaint should
+re-measure all thirteen rects against the new painted edges rather than carry these
+forward.
 
 **Exit markers.** Exits are marked with a warm spill at the screen edge nearest the door,
 because a spill drawn over the exit rect lands on machinery on these plates. It is honest
