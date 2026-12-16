@@ -12,6 +12,8 @@
  *   1. every item any object requires is reachable from the starting inventory
  *   2. the engine rebuilds hotspots after a use, or a gate opens onto nothing
  *   3. the chain can be walked from the start to an ending
+ *   4. the pages that actually ship start where the game starts and load their art from
+ *      assets/ rather than carrying it inlined
  * It is static plus a state walk. It does not replace playing the game in a browser
  * from a cleared save; it stops the build before that.
  */
@@ -41,11 +43,31 @@ console.log('     starting inventory: [' + startInv.join(', ') + '] in ' + start
    never sees. On 16 Dec the staging builder rewrote the start room to the recorder room and
    that build went to the public URL; every check here jumped past the opening and passed. */
 check(startRoom === 'r1', 'the game starts in the pump room (engine says ' + startRoom + ')');
-for(const f of ['deploy/stage/index.html', 'deploy/full/index.html']){
-  const p = path.join(root, f);
-  if(!fs.existsSync(p)) continue;
-  const built = fs.readFileSync(p, 'utf8');
-  check(/var state = \{ room:'r1'/.test(built), f + ' starts in r1');
+/* The two files that actually ship, checked as files. A missing one is a failure, not a
+   skip: this loop used to walk deploy/stage and deploy/full, neither of which exists in this
+   repo, and skipped whatever was absent, so these assertions had never once run. A check that
+   cannot fail is not a check. */
+const SHIPPED = [
+  { file: 'staging/index.html', root: false },
+  { file: 'index.html',         root: true  }
+];
+for(const s of SHIPPED){
+  const p = path.join(root, s.file);
+  const present = fs.existsSync(p);
+  check(present, s.file + ' exists (a build that is not there is a failure, not a skip)');
+  if(!present) continue;
+  const html = fs.readFileSync(p, 'utf8');
+  check(/var state = \{ room:'r1'/.test(html), s.file + ' starts in r1');
+  if(!s.root) continue;
+  /* The root page is what the public URL serves, and on 16 Dec it was twice wrong in ways
+     nothing was looking at: it opened in the recorder room, then it carried 210px JPEGs
+     inlined as base64 and the rooms went soft. Both faults were in this file and nowhere
+     else, so this is the file that gets checked. */
+  const refs = [...new Set(html.match(/assets\/[A-Za-z0-9._-]+\.png/g) || [])];
+  check(refs.length > 0, s.file + ' references assets/ (' + refs.length + ' files)');
+  for(const r of refs) check(fs.existsSync(path.join(root, r)), s.file + ' references ' + r + ' and it exists');
+  const inlined = (html.match(/data:image\/[a-z]+;base64,/g) || []).length;
+  check(inlined === 0, s.file + ' carries no base64 image data (' + inlined + ' found)');
 }
 
 /* ---------- 2. every item any object can require ---------- */
