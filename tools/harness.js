@@ -173,6 +173,7 @@ check(finished !== null, 'the chain reaches an ending (' + finished + ')');
    instead of leading nowhere. This is the check that was missing when the live build could
    not be finished by hand: everything above walks the staging configuration, where r6 exists,
    and the shipped file is not the same file. */
+const walkedRooms = Object.keys(ROOMS).length;
 const shipped = Object.keys(ROOMS).filter(k => ['r6','r7','r8','r9','r10'].indexOf(k) < 0);
 check(shipped.length === 5, 'the shipped build keeps five rooms, found ' + shipped.length);
 for(const k of ['r6','r7','r8','r9','r10']) delete ROOMS[k];
@@ -183,5 +184,5 @@ check(!!wheel, 'the hatch wheel exists in the shipped build');
 wheel.use(state);
 check(finished === 'setting1', 'in the shipped build the hatch ends setting one (got ' + finished + ')');
 
-console.log('\nrooms ' + Object.keys(ROOMS).length + ' | steps ' + steps.length + ' | lines ' + spoken + ' | failures ' + fails);
+console.log('\nrooms walked ' + walkedRooms + ' | shipped ' + Object.keys(ROOMS).length + ' | steps ' + steps.length + ' | lines ' + spoken + ' | failures ' + fails);
 process.exit(fails ? 1 : 0);

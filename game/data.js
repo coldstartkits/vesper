@@ -421,9 +421,9 @@ ROOMS.r5 = {
          {who:'Mara', text:'The hatch is the way down now. It will take my weight.'}
        ]);
      }},
-    {id:'r5.gauge', rect:[0.34,0.18,0.08,0.06], look:[
+    {id:'r5.gauge', rect:[0.80,0.15,0.10,0.07], look:[
       {who:'Mara', text:'Three atmospheres and falling. The needle moves about as fast as a minute hand, which is the wrong speed for a gauge.'}]},
-    {id:'r5.ladder', rect:[0.42,0.34,0.14,0.18], look:[
+    {id:'r5.ladder', rect:[0.42,0.42,0.14,0.14], look:[
       {who:'Mara', text:'The ladder goes down into it. The top three rungs are dry. The fourth is not.'}]},
     {id:'r5.below', rect:[0.36,0.44,0.22,0.12], look:[
       {who:'Mara', text:'The water below the hatch is lit from underneath, and it is moving, and it is not still enough to see through.'}]},
