@@ -11,7 +11,7 @@
   :root{--amber:#d9a441;--ink:#e9e5da}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#04080a;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
-  .stage{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;height:100vh;height:100dvh;overflow:hidden;background:#04080a;font-family:"DejaVu Serif",Georgia,serif}
+  .stage{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);height:100vh;height:100dvh;height:min(100dvh,216.3vw);aspect-ratio:773/1672;width:auto;overflow:hidden;background:#04080a;font-family:"DejaVu Serif",Georgia,serif}
   .plate{position:absolute;inset:0;background-size:cover;background-position:center}
   .plate.placeholder{background:radial-gradient(120% 90% at 50% 35%,#16323a 0%,#0a161c 55%,#04080a 100%)}
   .plate.placeholder:after{content:attr(data-title);position:absolute;left:0;right:0;top:44%;text-align:center;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.28)}
@@ -20,41 +20,71 @@
   .actor img{display:block;width:auto;height:auto;filter:brightness(.86) saturate(.74) contrast(1.08)}
   .shadow{position:absolute;left:0;top:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.15) 68%,transparent 78%);filter:blur(1px)}
   .lamp{position:absolute;left:0;top:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(255,201,128,.20) 0%,rgba(255,190,110,.08) 45%,transparent 72%);filter:blur(2px)}
-  .hotspots{position:absolute;inset:0}
+  .hotspots{position:absolute;inset:0;z-index:2}
   .hot{position:absolute;border-radius:6px}
+  /* A way on is off-frame by nature: you walk at the edge and leave. So the marker hugs
+     the screen edge nearest the exit rather than painting a door onto the wall, which on
+     these plates lands on machinery and draws the eye to the wrong thing. */
+  .exitmark{position:absolute;pointer-events:none;filter:blur(3px)}
+  .exitmark.left{left:0;background:linear-gradient(to right,rgba(217,164,65,.20),rgba(217,164,65,0))}
+  .exitmark.right{right:0;background:linear-gradient(to left,rgba(217,164,65,.20),rgba(217,164,65,0))}
+  .exitmark.top{top:0;background:linear-gradient(to bottom,rgba(217,164,65,.16),rgba(217,164,65,0))}
+  .exitmark.bottom{bottom:0;background:linear-gradient(to top,rgba(217,164,65,.16),rgba(217,164,65,0))}
   .loc{position:absolute;top:calc(16px + env(safe-area-inset-top));left:18px;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.5)}
   .loc b{display:block;font-weight:400;color:rgba(233,229,218,.82);font-size:10.5px;letter-spacing:.18em}
-  .topright{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;display:flex;gap:6px}
+  .topright{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:6;display:flex;gap:6px}
   .btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(233,229,218,.18);background:rgba(6,12,14,.42);display:flex;align-items:center;justify-content:center;color:rgba(233,229,218,.72);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:11px;letter-spacing:.06em}
   .btn svg{width:17px;height:17px}
-  .panel{position:absolute;left:0;right:0;bottom:0;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
-  .panel.show{opacity:1;transform:none}
+  .btn.wide{width:auto;padding:0 13px;font-size:10px;letter-spacing:.16em}
+  .panel{position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
+  .panel.show{opacity:1;transform:none;pointer-events:auto}
   .speaker{font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
   .line{font-size:17px;line-height:1.38;color:var(--ink);max-width:33ch}
+  .choices{display:none;flex-direction:column;gap:8px;margin-top:12px}
+  .choice{text-align:left;padding:11px 14px;border:1px solid rgba(217,164,65,.45);border-radius:8px;background:rgba(217,164,65,.08);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:14px;line-height:1.3}
   .rule{margin-top:12px;height:1px;background:rgba(233,229,218,.10)}
   .foot{margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(233,229,218,.32)}
-  .drawer{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 18px;background:rgba(3,7,9,.95);border-top:1px solid rgba(233,229,218,.10);transform:translateY(100%);transition:transform .25s ease}
+  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:rgba(3,7,9,.95);border-top:1px solid rgba(233,229,218,.10);transform:translateY(100%);transition:transform .25s ease}
   .drawer.open{transform:none}
   .items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
   .item{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:12px;letter-spacing:.04em}
   .item.sel{border-color:rgba(217,164,65,.7);background:rgba(217,164,65,.12)}
   .item .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);opacity:.8}
   .fade{position:absolute;inset:0;background:#04080a;opacity:0;pointer-events:none;transition:opacity .35s ease}
+
+  /* On a phone the stage fills the screen. On anything wider it is a narrow strip, and
+     black either side of a strip reads as a page that failed to load. So on a wide
+     window the stage gives up a little height, gets an edge, and the game gets a title. */
+  .desktoptitle{display:none}
+  @media (min-aspect-ratio: 1/2){
+    :root{--stageh:calc(100dvh - 104px)}
+    body{background:#070d10}
+    .stage{height:min(var(--stageh),216.3vw)!important;
+      box-shadow:0 0 0 1px rgba(233,229,218,.10),0 24px 70px rgba(0,0,0,.75)}
+    .desktoptitle{display:block;position:fixed;left:50%;transform:translateX(-50%);
+      top:calc(50% - min(var(--stageh),216.3vw)/2 - 62px);text-align:center;
+      font-family:"DejaVu Sans",system-ui,sans-serif;pointer-events:none}
+    .desktoptitle b{display:block;font-weight:400;font-size:15px;letter-spacing:.42em;
+      color:rgba(233,229,218,.80);text-transform:uppercase}
+    .desktoptitle span{display:block;margin-top:9px;font-size:10px;letter-spacing:.16em;
+      color:rgba(233,229,218,.34)}
+  }
   .fade.on{opacity:1}
 </style>
 </head>
 <body>
+<div class="desktoptitle"><b>Vesper</b><span>a short game about a flooded station and the record it kept</span></div>
 <div class="stage" id="stage">
   <div class="plate" id="plate"></div>
   <div class="scrim"></div>
   <div class="lamp" id="lamp"></div>
   <div class="shadow" id="shadow"></div>
-  <div class="actor" id="actor"><img id="sprite" src="assets/idle.png" alt=""></div>
+  <div class="actor" id="actor"><img id="sprite" alt=""></div>
   <div class="hotspots" id="hotspots"></div>
 
   <div class="loc" id="loc"></div>
   <div class="topright">
-    <div class="btn" id="hintbtn" title="Ask Watch">W</div>
+    <div class="btn wide" id="hintbtn" title="Ask Watch for a hint">HINT</div>
     <div class="btn" id="kitbtn" title="Kit">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
         <path d="M4 8h16l-1.4 11.2a1 1 0 0 1-1 .8H6.4a1 1 0 0 1-1-.8L4 8Z"/>
@@ -68,23 +98,33 @@
   <div class="panel" id="panel">
     <div class="speaker" id="speaker">Mara</div>
     <div class="line" id="line"></div>
+    <div class="choices" id="choices"></div>
     <div class="rule"></div>
     <div class="foot"><span>Tap to continue</span><span>&#8250;</span></div>
   </div>
   <div class="fade" id="fade"></div>
 </div>
 <script>
-/* Vesper - rooms, objects, text. R1 written; R2-R5 wired with placeholder text. */
+/* Vesper - rooms, objects, text.
+   Setting one: R1-R5. Setting two: R6-R10.
+   Rects commented "unplaced" sit on a surface with no painted silhouette: the text
+   exists but the plate does not contain the object. Repaint or cut before shipping. */
 
 var IDLE = 'assets/idle.png';
 var POSES = ['assets/walk1.png','assets/walk2.png','assets/walk3.png','assets/walk4.png'];
+
+/* the tool store code. One place. The whiteboard reveal, the keypad and the hint
+   ladder all read this, so they cannot drift apart. */
+var STORE_CODE = '4192';
+var STORE_CODE_SPOKEN = 'Four, one, nine, two.';
 
 var ITEMS = {
   tag:     {name:'crew tag'},
   prybar:  {name:'pry bar'},
   lamp:    {name:'helmet lamp'},
   spool:   {name:'log spool'},
-  torch:   {name:'torch'}
+  torch:   {name:'torch'},
+  hose:    {name:'cut hose'}
 };
 
 function F(k){ return function(s){ return !!s.flags[k]; }; }
@@ -104,13 +144,12 @@ ROOMS.r1 = {
   ],
   objects:[
     {id:'r1.hatch', rect:[0.52,0.24,0.22,0.14], look:[
-      {who:'Mara', text:'The hatch to deck two. Shut, and the paint is broken at the grip of the wheel.'}],
+      {who:'Mara', text:'The hatch to deck two. Shut, and the paint is broken at the grip of the wheel.'},
+      {who:'Mara', text:'Brass, worn smooth in the middle. Hands did that, not water.'}],
      use:function(s){
        if(s.flags.pumpRunning){ VESPER.enterRoom('r5'); return; }
        VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
      }},
-    {id:'r1.wheel', rect:[0.575,0.30,0.10,0.10], look:[
-      {who:'Mara', text:'Brass, worn smooth in the middle. Hands did that, not water.'}]},
     {id:'r1.pump', rect:[0.02,0.20,0.20,0.22], look:[
       {who:'Mara', text:'The pump. Dead, and the casing is warm, which is the wrong way round.'}],
      use:function(s){
@@ -151,7 +190,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'My kit. Four hours of air, one way out, and nothing in it I did not bring.'}]},
     {id:'r1.crate', rect:[0.62,0.34,0.08,0.05], look:[
       {who:'Mara', text:'Pipe fittings, sorted by size, labelled. One slot empty, and the label is still there.'}]},
-    {id:'r1.toR2', rect:[0.895,0.195,0.105,0.160],
+    {id:'r1.toR2', exit:true, rect:[0.895,0.195,0.105,0.160],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.enterRoom('r2'); return; }
        VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
@@ -159,8 +198,9 @@ ROOMS.r1 = {
                    {who:'Watch', text:'Your requirement is recorded. A key is not.'}]);
      },
      look:[{who:'Mara', text:'The tool store door. There is a keypad beside it.'}]},
-    {id:'r1.keypad', rect:[0.80,0.26,0.06,0.08],
-     look:[{who:'Mara', text:'Four digits. The top row is worn pale and the rest of the pad is not.'}],
+    {id:'r1.keypad', rect:[0.775,0.235,0.095,0.105],
+     look:[{who:'Mara', text:'The locker handle, and four pale patches worn into the paint beside it.'},
+           {who:'Mara', text:'A hand went there often enough to take the finish off. There is no pad on it now.'}],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'It is already open.'}]); return; }
        if(s.flags.codeKnown){
@@ -175,8 +215,8 @@ ROOMS.r1 = {
                    {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
                    {who:'Mara', text:'Then I will go and read the walls.'}]);
      }},
-    {id:'r1.toR3', rect:[0.01,0.13,0.06,0.18], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
-    {id:'r1.toR4', rect:[0.34,0.10,0.10,0.06], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
+    {id:'r1.toR3', exit:true, rect:[0.01,0.13,0.06,0.18], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
+    {id:'r1.toR4', exit:true, rect:[0.34,0.10,0.10,0.06], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
   ],
   hints:[
     {when:F('pumpRunning'), lines:['The deck is equalised. The hatch is open.']},
@@ -193,30 +233,78 @@ ROOMS.r2 = {
   plate:'assets/room-toolstore.png',
   entry:0.30,
   walk:{x0:0.06, x1:0.94, y0:0.440, dy:0.020, h0:0.166, dh:0.012, hs:0.75, dyOff:16},
-  onEnter:[{who:'Mara', text:'A tool store with a keypad. Somebody did not want the tools taken.'}],
+  onEnter:[
+    {who:'Watch', text:'The tool store is closed. The record shows it closed before you arrived.'},
+    {who:'Mara', text:'Noted. I need what is inside it.'},
+    {who:'Watch', text:'The record has your requirement. The record does not have a key.'}
+  ],
   objects:[
+    {id:'r2.door', rect:[0.70,0.18,0.16,0.10], look:[
+      {who:'Mara', text:'Steel door. It has been forced before and welded after. The weld is newer than the door.'},
+      {who:'Watch', text:'The repair is eleven years old. It is holding.'}]},
     {id:'r2.keypad', rect:[0.70,0.28,0.10,0.10],
-     look:[{who:'Mara', text:'Four digits. The top row is worn to the metal.'}],
+     look:[{who:'Mara', text:'Four digits. The top row is worn pale and the rest of the pad is not.'}],
      use:function(s){
-       if(s.flags.codeKnown){ s.flags.storeOpen = true; VESPER.save();
-         VESPER.say([{who:'Mara', text:'Four digits. The bolt draws back.'}]); return; }
-       VESPER.say([{who:'Mara', text:'I do not know the code. I am not going to guess four digits in a station that records everything.'}]);
+       if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'Open. The bolt is already back.'}]); return; }
+       if(s.flags.codeKnown){
+         s.flags.storeOpen = true; VESPER.save();
+         VESPER.say([
+           {who:'Mara', text:'Four digits into the catch. ' + STORE_CODE_SPOKEN},
+           {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
+           {who:'Mara', text:'The method was the code.'}]);
+         VESPER.buildHotspotsNow(); return;
+       }
+       VESPER.say([
+         {who:'Mara', text:'WATCH. The store door.'},
+         {who:'Watch', text:'The door requires a code. The code is not in the record.'},
+         {who:'Mara', text:'Where would a code be, if it were in the record?'},
+         {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
+         {who:'Mara', text:'Then I will go and read the walls.'}]);
      }},
-    {id:'r2.door', rect:[0.70,0.18,0.16,0.10], look:[{who:'Mara', text:'Steel, forced once before, welded and painted over.'}]},
     {id:'r2.prybar', rect:[0.14,0.26,0.10,0.06], hidden:function(s){ return !s.flags.storeOpen; },
-     take:[{who:'Mara', text:'A pry bar. The only thing on the shelf not in its outline.'}], gives:'prybar'},
+     take:[{who:'Mara', text:'Pry bar. I have a use for this.'},
+           {who:'Watch', text:'Removal of station property is recorded.'},
+           {who:'Mara', text:'Record it.'}], gives:'prybar'},
+    {id:'r2.hose', rect:[0.175,0.302,0.085,0.045], hidden:function(s){ return !s.flags.storeOpen; }, /*unplaced*/
+     take:[{who:'Mara', text:'Cut hose. Somebody cut it and left it in the coil.'},
+           {who:'Watch', text:'The record has no entry for a cut hose.'},
+           {who:'Mara', text:'Then the record is behind.'}], gives:'hose'},
+    {id:'r2.torch', rect:[0.025,0.128,0.060,0.050], hidden:function(s){ return !s.flags.storeOpen; }, /*unplaced*/
+     take:[{who:'Mara', text:'Torch. Dead.'},
+           {who:'Watch', text:'The inquiry does not require a torch.'},
+           {who:'Mara', text:'Then record the torch as not required.'}], gives:'torch'},
+    {id:'r2.batteries', rect:[0.010,0.115,0.130,0.070], look:[
+      {who:'Mara', text:'A drawer of batteries. Every one is dead, and every one is dead the same way.'}]},
     {id:'r2.pegboard', rect:[0.30,0.14,0.30,0.14], look:[
-      {who:'Mara', text:'Eleven outlines, nine tools. Two gaps, and somebody has written the missing ones on the board in pencil.'}]},
+      {who:'Mara', text:'Eleven painted outlines, nine tools hanging. Two gaps, both clean-edged.'}]},
     {id:'r2.bench', rect:[0.08,0.30,0.34,0.08], look:[
-      {who:'Mara', text:'A valve, a rag, a mug. A job stopped in the middle and never picked up.'}]},
+      {who:'Mara', text:'A valve in the vice, a rag, a mug. Somebody stopped in the middle of this.'},
+      {who:'Watch', text:'The record has the repair open. The record has it open eleven years.'},
+      {who:'Mara', text:'Then the record is right.'}]},
+    {id:'r2.mug', rect:[0.395,0.293,0.055,0.030], look:[ /*unplaced*/
+      {who:'Mara', text:'Tea, evaporated to a brown stain. The mug sits on bare wood with no ring under it.'}]},
+    {id:'r2.clipboard', rect:[0.240,0.200,0.050,0.050], look:[ /*unplaced*/
+      {who:'Mara', text:'A pry bar, signed out, never signed back in.'},
+      {who:'Watch', text:'The tool is outstanding. Outstanding is not theft.'},
+      {who:'Mara', text:'Until it is.'}]},
     {id:'r2.drain', rect:[0.44,0.40,0.08,0.04], look:[
-      {who:'Mara', text:'Water going down the drain. Slowly. Something is already moving water in this station.'}]},
+      {who:'Mara', text:'The drain is taking water. The pump is dead. Something else is moving it.'},
+      {who:'Watch', text:'The record notes the deck is not level.'},
+      {who:'Mara', text:'No. It is not.'}]},
+    {id:'r2.light', rect:[0.170,0.065,0.400,0.030], look:[
+      {who:'Mara', text:'One tube flickers. The other is dead and has been dead a while.'}]},
     {id:'r2.back', rect:[0.86,0.24,0.12,0.20], go:'r1', look:[{who:'Mara', text:'Back to the pump room.'}]}
   ],
-  hints:[{when:function(){return true;}, lines:[
-    'The door is closed. The record does not open doors.',
-    'Four digits are written where writing can be removed.',
-    'The board in the crew office. Wiping does not remove pressure. Hold the lamp across it.']}]
+  hints:[
+    {when:function(s){ return !s.flags.storeOpen; }, lines:[
+      'The tool store door is locked. The record shows it locked before you arrived.',
+      'The record has no code. The code was written on the board in the office, and the board is still there.',
+      'The code is pressed into the board in the crew office. Hold the helmet lamp flat across it.']},
+    {when:function(s){ return s.flags.storeOpen && !VESPER.has('hose'); }, lines:[
+      'The hose is in this room, cut clean. The corridor on deck two will want it.',
+      'A cut end is not damage. A cut end is a fitting.',
+      'Take the coil of hose off the bench. It is the only thing in here cut to size.']}
+  ]
 };
 
 ROOMS.r3 = {
@@ -224,31 +312,98 @@ ROOMS.r3 = {
   plate:'assets/room-r3.png',
   entry:0.34,
   walk:{x0:0.06, x1:0.94, y0:0.315, dy:0.022, h0:0.158, dh:0.012, hs:0.75, dyOff:16},
-  onEnter:[{who:'Mara', text:'Four desks for a crew of four. Three of them are tidy.'}],
+  onEnter:[
+    {who:'Watch', text:'The crew office is dry. It is the driest room on this deck.'},
+    {who:'Mara', text:'Then the water is somewhere I have not been yet.'},
+    {who:'Watch', text:'The record notes the level on deck two is rising.'}
+  ],
   objects:[
     {id:'r3.whiteboard', rect:[0.124,0.132,0.174,0.065],
-     look:[{who:'Mara', text:'A whiteboard, wiped. There is a number in the corner and a smear where the rest of it was.'}],
+     look:function(s){
+       if(s.flags.codeKnown) return [{who:'Mara', text:'Four digits, pressed in. ' + STORE_CODE_SPOKEN}];
+       return [
+         {who:'Mara', text:'Something was written here. Four of something.'},
+         {who:'Watch', text:'The board is clean. The record shows it clean before you arrived.'},
+         {who:'Mara', text:'The board is not clean.'}];
+     },
      use:function(s, item){
-       if(item === 'lamp'){ s.flags.codeKnown = true; VESPER.save();
-         VESPER.say([{who:'Mara', text:'Held low, the lamp finds them. Four digits, pressed into the board by a hand that wrote hard.'},
-                     {who:'Mara', text:'Four, one, nine, two.'}]); return; }
-       VESPER.say([{who:'Mara', text:'The board is wiped. The surface is not smooth where the writing was.'}]);
+       if(item !== 'lamp'){
+         return [{who:'Mara', text:'The code has been wiped off. Where the digits were, the surface is not smooth. It catches the light.'}];
+       }
+       if(s.flags.codeKnown){
+         return [{who:'Mara', text:'Already read. ' + STORE_CODE_SPOKEN}];
+       }
+       s.flags.codeKnown = true; VESPER.save();
+       return [
+         {who:'Mara', text:'Held flat, the light finds the edges. Four digits. They were pressed, not written.'},
+         {who:'Mara', text:STORE_CODE_SPOKEN},
+         {who:'Watch', text:'The record notes a reading. The record does not note a method.'}];
      }},
-    {id:'r3.logbook', rect:[0.030,0.205,0.090,0.050], look:[
-      {who:'Mara', text:'The log. Last entry, eleven years ago, in a hand that gets smaller towards the end.'},
-      {who:'Renner', text:'If you are hearing this, the deck is already wet. Tell him the valve was never the problem.'}]},
-    {id:'r3.terminal', rect:[0.764,0.221,0.091,0.036], look:[
-      {who:'Mara', text:'WATCH s terminal. A prompt, waiting for a name, blinking at the speed of something patient.'}]},
-    {id:'r3.calendar', rect:[0.427,0.141,0.070,0.048], look:[
-      {who:'Mara', text:'A wall calendar, eleven years old. November has a ring around the fourteenth.'}]},
+    {id:'r3.marker', rect:[0.100,0.198,0.050,0.030], look:[ /*unplaced*/
+      {who:'Mara', text:'A dry marker in the tray, lid on. The board was wiped on purpose, and tidily.'}]},
+    {id:'r3.desk', rect:[0.090,0.215,0.130,0.050], look:[ /*unplaced*/
+      {who:'Mara', text:'The desk is clear and the chair is pushed in. Nobody leaves in a hurry and does that.'}]},
+    {id:'r3.logbook', rect:[0.030,0.205,0.090,0.050],
+     look:[
+       {who:'Mara', text:'The station log, open at Renner’s last entry. It stops in the middle of a word.'},
+       {who:'Renner', text:'Deck two is at four atmospheres and that gauge has been lying since Tuesday.'},
+       {who:'Renner', text:'I have written the valve up four times. Nobody reads the valve.'},
+       {who:'Renner', text:'Somebody wiped the board. It was not me. I want that in the log.'},
+       {who:'Renner', text:'The pump circuit is —'}],
+     use:function(s){
+       if(s.flags.logRead) return [{who:'Mara', text:'I have the last line. It does not get better.'}];
+       s.flags.logRead = true; VESPER.save();
+       return [
+         {who:'Mara', text:'Renner’s last entry. It does not finish.'},
+         {who:'Watch', text:'The log is station property. Reading it is recorded.'}];
+     }},
+    {id:'r3.terminal', rect:[0.764,0.221,0.091,0.036],
+     look:[{who:'Mara', text:'WATCH’s terminal. A cursor blinking in a field that wants a name.'}],
+     use:function(){
+       return [
+         {who:'Watch', text:'State your purpose.'},
+         {who:'Mara', text:'Recovery. The log spool.'},
+         {who:'Watch', text:'The record requires a name.'},
+         {who:'Mara', text:'Voss. Mara Voss.'},
+         {who:'Watch', text:'Voss is not on the crew list.'},
+         {who:'Mara', text:'Then put me on it.'},
+         {who:'Watch', text:'The crew list is a document. It does not accept instructions.'},
+         {who:'Mara', text:'What does it accept?'},
+         {who:'Watch', text:'A name already written on it.'}];
+     }},
+    {id:'r3.chair', rect:[0.084,0.255,0.050,0.045], look:[ /*unplaced*/
+      {who:'Mara', text:'The seat is worn pale at the front edge. Somebody sat forward at this desk. Often.'}]},
+    {id:'r3.window', rect:[0.530,0.110,0.200,0.100], look:[
+      {who:'Mara', text:'The hatch from here. Somebody stood at this glass and wiped a hole in it.'},
+      {who:'Watch', text:'The glass is not required to be clean.'}]},
     {id:'r3.noticeboard', rect:[0.316,0.134,0.098,0.057], look:[
-      {who:'Mara', text:'A rota, a safety poster, and a photograph with one face folded back.'}]},
+      {who:'Mara', text:'A crew photograph. One face folded back so it is not in the picture.'},
+      {who:'Watch', text:'The photograph is not part of the inquiry.'}]},
+    {id:'r3.calendar', rect:[0.427,0.141,0.070,0.048], look:[
+      {who:'Mara', text:'November the fourteenth. Ringed, in pencil, eleven years ago.'},
+      {who:'Watch', text:'The date is recorded. The reason is not.'}]},
+    {id:'r3.cup', rect:[0.550,0.243,0.040,0.025], look:[ /*unplaced*/
+      {who:'Mara', text:'A cup, clean, upside down on a coaster. Somebody washed it and put it away.'}]},
+    {id:'r3.bin', rect:[0.700,0.252,0.050,0.040], look:[ /*unplaced*/
+      {who:'Mara', text:'The bin is empty and lined with a fresh bag. It is the cleanest thing in the station.'}]},
+    {id:'r3.intercom', rect:[0.300,0.243,0.050,0.040], look:[ /*unplaced*/
+      {who:'Mara', text:'The intercom cord has been cut and rejoined. The join is taped badly and it holds.'}]},
     {id:'r3.back', rect:[0.86,0.24,0.12,0.20], go:'r1', look:[{who:'Mara', text:'Back to the pump room.'}]}
   ],
-  hints:[{when:function(){return true;}, lines:[
-    'The board has been wiped. Wiping is not the same as removing.',
-    'The digits were pressed into the surface. Pressure needs light at an angle.',
-    'Use the helmet lamp on the whiteboard, held low across it.']}]
+  hints:[
+    {when:function(s){ return !s.flags.codeKnown; }, lines:[
+      'The board is blank. The record notes it was wiped before you arrived.',
+      'The record has the code. It is still where it was written, and writing leaves a mark.',
+      'The digits are pressed into the board. You carry a light. Hold it flat across the surface.']},
+    {when:function(s){ return !s.flags.logRead; }, lines:[
+      'The log is open. The record notes the last entry is not finished.',
+      'The entry is the commander’s. The inquiry requires her account to the end.',
+      'Read it to the last line. The last line stops mid-word. What follows is not on the page.']},
+    {when:function(){ return true; }, lines:[
+      'The terminal is waiting. It has been waiting eleven years.',
+      'The record requires a name. A name is required to be on the crew list.',
+      'The crew list is printed in the generator room. A tag carries a name on a person. You have none.']}
+  ]
 };
 
 ROOMS.r4 = {
@@ -264,58 +419,65 @@ ROOMS.r4 = {
   ],
   objects:[
     {id:'r4.generator', rect:[0.05,0.24,0.18,0.16], look:[
-      {who:'Mara', text:'Running, and the note is a third low. The floor hums up through the boots.'},
+      {who:'Mara', text:'The note is a third low. It has been a third low a long time.'},
       {who:'Watch', text:'The generator is within tolerance.'},
       {who:'Mara', text:'It is not.'}]},
     {id:'r4.panel', rect:[0.42,0.18,0.12,0.11], look:[
       {who:'Mara', text:'Every breaker closed but one. That one has been wired around with a length of copper.'}]},
     {id:'r4.crewlist', rect:[0.12,0.16,0.15,0.08], look:[
-      {who:'Mara', text:'Four names printed on card. The last is Hale\u2019s. The space after it is clean.'},
+      {who:'Mara', text:'Four names. Hale is the last one.'},
       {who:'Watch', text:'Hale is on the crew list. Hale is not present.'},
       {who:'Mara', text:'There is a space after his name.'},
-      {who:'Watch', text:'The space is for a name. No name is in the record.'},
+      {who:'Watch', text:'The space is for a name. The record does not hold the name.'},
       {who:'Mara', text:'Somebody has wiped the dust off that space.'}]},
     {id:'r4.reader', rect:[0.60,0.26,0.09,0.08],
-     look:[{who:'Mara', text:'A slot, and a light that is amber and not red.'},
+     look:[{who:'Mara', text:'Amber. Not red.'},
            {who:'Watch', text:'Amber is not a refusal.'},
            {who:'Mara', text:'Then it is waiting.'}],
      use:function(s, item){
+       if(s.flags.logged){ return [{who:'Watch', text:'The record holds a name. It does not need a second.'}]; }
        if(item === 'tag'){
          s.flags.logged = true; VESPER.save();
-         VESPER.say([{who:'Mara', text:'Tag in the slot. Amber to green.'},
-                     {who:'Watch', text:'The record now holds a name.'},
-                     {who:'Mara', text:'It is not my name.'},
-                     {who:'Watch', text:'Your name is not required. A name is.'}]);
-         return;
+         return [
+           {who:'Mara', text:'Tag in the slot. Amber to green.'},
+           {who:'Watch', text:'The record now holds a name.'},
+           {who:'Mara', text:'It is not my name.'},
+           {who:'Watch', text:'The record does not require your name. It requires a name.'}];
        }
-       VESPER.say([{who:'Mara', text:'Nothing in the slot. Nothing happens.'},
-                   {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
-                   {who:'Mara', text:'Then it wants something I do not have.'},
-                   {who:'Watch', text:'A list of names. You are not carrying one.'}]);
+       return [
+         {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
+         {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
+         {who:'Mara', text:'Then it wants something I do not have.'},
+         {who:'Watch', text:'A list of names. You are not carrying one.'}];
      }},
     {id:'r4.pumpswitch', rect:[0.28,0.22,0.10,0.10],
      look:[{who:'Mara', text:'The switch will not close. There is a small screen above it, and the screen is blank.'}],
      use:function(s){
-       if(s.flags.power){ VESPER.say([{who:'Mara', text:'It is already live.'}]); return; }
+       if(s.flags.power){ return [{who:'Mara', text:'It is already live.'}]; }
        if(s.flags.logged){
          s.flags.power = true; VESPER.save();
-         VESPER.say([{who:'Mara', text:'Green. The switch closes.'},
-                     {who:'Watch', text:'The pump circuit is live. The pump is running.'},
-                     {who:'Mara', text:'Then the deck is equalising.'},
-                     {who:'Watch', text:'The level on deck two is rising.'}]);
-         return;
+         return [
+           {who:'Mara', text:'Green. The switch closes.'},
+           {who:'Watch', text:'The pump circuit is live. The record notes the pump is running.'},
+           {who:'Mara', text:'Then the deck is equalising.'},
+           {who:'Watch', text:'The level on deck two is rising.'}];
        }
-       VESPER.say([{who:'Mara', text:'The switch moves a centimetre and stops.'},
-                   {who:'Watch', text:'The circuit is not authorised.'},
-                   {who:'Mara', text:'Who authorises it?'},
-                   {who:'Watch', text:'The crew list does. I read it.'}]);
+       return [
+         {who:'Mara', text:'The switch moves a centimetre and stops.'},
+         {who:'Watch', text:'The circuit is not authorised.'},
+         {who:'Mara', text:'Who authorises it?'},
+         {who:'Watch', text:'The crew list does. I read it.'}];
      }},
     {id:'r4.exhaust', rect:[0.24,0.10,0.10,0.08], look:[
-      {who:'Mara', text:'The stack is too hot to hold a hand near. The heat goes up into the deck above.'}]},
+      {who:'Mara', text:'The heat goes up. Up is the way down.'},
+      {who:'Watch', text:'The deck above is at four atmospheres.'},
+      {who:'Mara', text:'Then it is warm water at four atmospheres.'}]},
     {id:'r4.defenders', rect:[0.72,0.20,0.08,0.07], look:[
       {who:'Mara', text:'Two pairs on three hooks. The label under the empty hook has been peeled off clean.'}]},
     {id:'r4.extinguisher', rect:[0.84,0.30,0.06,0.08], look:[
-      {who:'Mara', text:'Full, tagged, and the tag is nine years out of date.'}]},
+      {who:'Mara', text:'Serviced nine years ago. Two years after everyone left.'},
+      {who:'Watch', text:'The record has one service after the evacuation.'},
+      {who:'Mara', text:'Then the record stops.'}]},
     {id:'r4.drum', rect:[0.50,0.30,0.08,0.09], look:[
       {who:'Mara', text:'Half full. The bung has been levered out, and the marks in the brass are wide and flat.'}]},
     {id:'r4.gauges', rect:[0.06,0.14,0.10,0.06], look:[
@@ -324,13 +486,17 @@ ROOMS.r4 = {
   ],
   hints:[
     {when:function(s){ return !s.flags.logged; }, lines:[
-      'The switch is not authorised. The reader beside it is waiting.',
-      'The reader is a list, not a lock. It wants a name that is already written.',
-      'The crew list is on the wall behind you. The blank after Hale is the shape of a tag, and the tag is in your kit.']},
+      'The crew list is on the wall. The record notes four names and a space.',
+      'The inquiry requires a name on the list. A name is carried by a person, not spoken.',
+      'Hale’s name is the last. The space after it is blank. Hale’s tag is in his locker in the pump room.']},
+    {when:function(s){ return !s.flags.logged; }, lines:[
+      'The reader is amber. The record notes it amber before you arrived.',
+      'The reader requires a tag. A tag requires a locker, and the locker is jammed.',
+      'The locker is in the pump room and the door is bent outward. Leverage opens what a hand will not.']},
     {when:function(s){ return s.flags.logged && !s.flags.power; }, lines:[
-      'A name is in the record. The circuit is still open.',
-      'The switch is the thing that closes it. It has been waiting eleven years.',
-      'Close the pump circuit switch. Then the pump in the other room will answer.']}
+      'The switch will not close. The record notes the circuit is not authorised.',
+      'The circuit is authorised to names. The reader is the only thing on this deck that takes a name.',
+      'Read the tag first, then the switch. The screen shows what the reader took.']}
   ]
 };
 
@@ -372,7 +538,7 @@ ROOMS.r5 = {
        VESPER.say([
          {who:'Mara', text:'Three hours of air. One way down. The spool is on deck two and it has been recording for eleven years.'},
          {who:'Mara', text:'The line goes taut, and the water closes over the lamp.'}
-       ], function(){ VESPER.finish('setting1'); });
+       ], function(){ VESPER.exit('setting1','r6'); });
      },
      look:[{who:'Mara', text:'Down. Into it.'}]},
     {id:'r5.back', rect:[0.86,0.24,0.12,0.20], go:'r1', look:[{who:'Mara', text:'Back to the pump room.'}]}
@@ -386,6 +552,9 @@ ROOMS.r5 = {
   ]
 };
 
+
+
+
 </script>
 <script>
 /* Vesper — engine. No framework, no build step. */
@@ -398,7 +567,7 @@ ROOMS.r5 = {
   var state = { room:'r1', inv:['lamp'], flags:{}, t0:Date.now() };
 
   var el = {};
-  ['stage','plate','actor','sprite','shadow','lamp','panel','speaker','line','loc','kitbtn','drawer','items','hintbtn','hotspots','fade'].forEach(function(id){
+  ['stage','plate','actor','sprite','shadow','lamp','panel','speaker','line','loc','kitbtn','drawer','items','hintbtn','hotspots','fade','choices'].forEach(function(id){
     el[id] = document.getElementById(id);
   });
 
@@ -426,6 +595,30 @@ ROOMS.r5 = {
     onDone = cb || null;
     if(!typing) next();
   }
+  var choosing = false;
+  function ask(node){
+    choosing = true; typing = true;
+    el.speaker.textContent = node.who || 'Watch';
+    el.line.textContent = node.text;
+    el.panel.classList.add('show');
+    el.choices.innerHTML = '';
+    el.choices.style.display = 'flex';
+    (node.options || []).forEach(function(o){
+      var b = document.createElement('button');
+      b.className = 'choice';
+      b.textContent = o.text;
+      b.addEventListener('pointerup', function(ev){
+        ev.stopPropagation();
+        choosing = false; typing = false;
+        el.choices.style.display = 'none'; el.choices.innerHTML = '';
+        if(node.setAs){ state.flags[node.setAs] = o.value || o.text; save(); }
+        if(o.then) queue = o.then.concat(queue);
+        next();
+      });
+      el.choices.appendChild(b);
+    });
+  }
+
   function next(){
     if(!queue.length){
       typing = false;
@@ -436,11 +629,12 @@ ROOMS.r5 = {
     }
     typing = true;
     var l = queue.shift();
+    if(l.options){ ask(l); return; }
     el.speaker.textContent = l.who || 'Mara';
     el.line.textContent = l.text;
     el.panel.classList.add('show');
   }
-  el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing) next(); });
+  el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
 
   /* ---------- inventory ---------- */
   function has(id){ return state.inv.indexOf(id) >= 0; }
@@ -453,11 +647,11 @@ ROOMS.r5 = {
       var b = document.createElement('button');
       b.className = 'item' + (state.sel === id ? ' sel' : '');
       b.innerHTML = '<span class="dot"></span>' + it.name;
-      b.onclick = function(e){
+      b.addEventListener('pointerup', function(e){
         e.stopPropagation();
         state.sel = (state.sel === id) ? null : id;
         renderInv();
-      };
+      });
       el.items.appendChild(b);
     });
     el.drawer.classList.toggle('empty', state.inv.length === 0);
@@ -517,7 +711,7 @@ ROOMS.r5 = {
     el.plate.classList.toggle('placeholder', !!r.placeholder);
     el.plate.setAttribute('data-title', r.placeholder || '');
     el.loc.innerHTML = '<b>' + r.name + '</b>' + (r.sub || '');
-    pos.x = (opts && opts.at != null) ? opts.at : (r.entry != null ? r.entry : 0.35)*W;
+    pos.x = (opts && opts.at != null) ? opts.at*W : (r.entry != null ? r.entry : 0.35)*W;
     buildHotspots(r);
     renderInv(); save();
     if(r.onEnter && !state.flags['entered.'+id]){
@@ -548,6 +742,23 @@ ROOMS.r5 = {
         if(!longpressed) tap(o);
       });
       b.addEventListener('pointercancel', function(){ clearTimeout(timer); });
+      if(o.exit){
+        var m = document.createElement('div');
+        var cx = o.rect[0] + o.rect[2]/2, cy = o.rect[1] + o.rect[3]/2;
+        var side = [[cx,'left'],[1-cx,'right'],[cy,'top'],[1-cy,'bottom']]
+          .sort(function(a,b){ return a[0]-b[0]; })[0][1];
+        m.className = 'exitmark ' + side;
+        if(side === 'left' || side === 'right'){
+          m.style.top = ((o.rect[1]-0.05)*100)+'%';
+          m.style.height = ((o.rect[3]+0.10)*100)+'%';
+          m.style.width = '10%';
+        } else {
+          m.style.left = ((o.rect[0]-0.05)*100)+'%';
+          m.style.width = ((o.rect[2]+0.10)*100)+'%';
+          m.style.height = '9%';
+        }
+        el.hotspots.appendChild(m);
+      }
       el.hotspots.appendChild(b);
     });
   }
@@ -603,6 +814,10 @@ ROOMS.r5 = {
   }
 
   function useOn(item, o){
+    /* selecting the item an object says it needs is the obvious action, so it must work.
+       Without this, using the pry bar on the jammed locker is refused while a bare tap
+       opens it, which is the fiction contradicting the interaction. */
+    if(o.open && o.needs && o.needs === item) return doOpen(o);
     var fn = o.onItem && o.onItem[item];
     if(fn) return say(typeof fn === 'function' ? fn(state) : fn);
     if(o.use) return o.use(state, item);
@@ -621,49 +836,78 @@ ROOMS.r5 = {
   }
 
   /* ---------- end card ---------- */
-  var END_LINES = {
-    setting1: [
-      'The water closes over the lamp. Three hours of air and the spool is below me.',
-      'The record notes the diver has entered deck two.',
-      'That is one of us keeping a record.'
-    ]
+  var ENDINGS = {
+    setting1: {
+      heading: 'End of setting one',
+      lines: [
+        'The water closes over the lamp. Three hours of air and the spool is below me.',
+        'The record notes the diver has entered deck two.',
+        'That is one of us keeping a record.'
+      ],
+      next: 'Deck two is next'
+    },
+    setting2: {
+      heading: 'End of setting two',
+      lines: [
+        'The spool is sealed, and it is warm, and it has been turning since before I got here.',
+        'The record notes the diver is leaving deck two.',
+        'The record notes the diver is not leaving alone.'
+      ],
+      next: 'Deck one is next'
+    }
   };
+
+  /* Leave a setting: go on to the next room if it is built, otherwise close. One line
+     in the data either way, so the live build and the staging build cannot disagree. */
+  function exit(id, next){
+    if(next && ROOMS[next]){ enterRoom(next); return; }
+    finish(id);
+  }
+
+  /* rooms whose gates change mid-conversation rebuild their hotspots on demand */
+  function buildHotspotsNow(){ buildHotspots(ROOMS[state.room]); }
 
   function finish(id){
     state.flags['finished.' + id] = true; save();
-    var lines = END_LINES[id] || [];
+    var e = ENDINGS[id] || {lines: []};
     var d = document.createElement('div');
     d.style.cssText = 'position:absolute;inset:0;background:#04080a;display:flex;flex-direction:column;'
       + 'justify-content:center;align-items:center;padding:0 34px;text-align:center;'
       + 'opacity:0;transition:opacity .5s ease;z-index:20';
-    d.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
-    var t = document.createElement('div');
-    t.textContent = 'DECK TWO';
-    t.style.cssText = 'font-family:"DejaVu Sans",system-ui,sans-serif;font-size:11px;'
-      + 'letter-spacing:.32em;color:#d9a441;margin-bottom:10px';
-    d.appendChild(t);
-    var sub = document.createElement('div');
-    sub.textContent = 'end of setting one';
-    sub.style.cssText = 'font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;'
-      + 'letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.34);margin-bottom:26px';
-    d.appendChild(sub);
-    lines.forEach(function(txt, i){
+    d.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); });
+
+    /* the heading is the fact: what has ended, not where she is */
+    var h = document.createElement('div');
+    h.textContent = e.heading || '';
+    h.style.cssText = 'font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10.5px;'
+      + 'letter-spacing:.32em;text-transform:uppercase;color:#d9a441;margin-bottom:30px';
+    d.appendChild(h);
+
+    (e.lines || []).forEach(function(txt){
       var q = document.createElement('p');
       q.textContent = txt;
-      q.style.cssText = 'font-size:15px;line-height:1.5;color:#e9e5da;max-width:30ch;margin-bottom:'
-        + (i === lines.length - 1 ? '30px' : '12px');
+      q.style.cssText = 'font-size:15px;line-height:1.5;color:#e9e5da;max-width:30ch;margin-bottom:14px';
       d.appendChild(q);
     });
+
+    /* the pull forward reads as a promise, not a location, and stays plain */
+    if(e.next){
+      var n = document.createElement('div');
+      n.textContent = e.next;
+      n.style.cssText = 'font-size:13px;color:rgba(233,229,218,.5);margin:14px 0 30px';
+      d.appendChild(n);
+    }
+
     var b = document.createElement('button');
     b.textContent = 'Begin again';
     b.style.cssText = 'padding:12px 22px;border:1px solid rgba(217,164,65,.45);border-radius:8px;'
       + 'background:rgba(217,164,65,.08);color:#e9e5da;font-family:"DejaVu Sans",system-ui,sans-serif;'
       + 'font-size:13px;letter-spacing:.06em';
-    b.onclick = function(ev){
+    b.addEventListener('pointerup', function(ev){
       ev.stopPropagation();
-      try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+      try { localStorage.removeItem(SAVE_KEY); } catch(err){}
       location.reload();
-    };
+    });
     d.appendChild(b);
     el.stage.appendChild(d);
     requestAnimationFrame(function(){ d.style.opacity = 1; });
@@ -693,7 +937,7 @@ ROOMS.r5 = {
     hint();
   });
 
-  window.VESPER = {state:state, say:say, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish,
+  window.VESPER = {state:state, say:say, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish, exit:exit, buildHotspotsNow:buildHotspotsNow,
     reset:function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }};
 
   document.fonts.ready.then(boot);
