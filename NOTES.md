@@ -82,12 +82,12 @@ fifteen rooms, at roughly 550 words per room.
 ## Where the design lives
 
 The room spec, the writer's brief, the setting outlines, the object list and the two
-room briefs for the recorder room and Hale's room are **deliberately not in this
-repository**. They are held in a private store.
+room briefs for the recorder room and Hale's room are **not in this repository by
+design**. They are in the private repo, under `vesper-docs/`.
 
 This repo is public because Pages serves from it, and those documents are the project's
 internal working notes: the voice rules, the density targets, and the shape of settings
 that have not shipped yet. They do not belong where a visitor can read them.
 
-They are not needed to rebuild the game. They are needed to extend it, so ask for access
-before writing text or painting a plate.
+Anyone extending the game should ask for them before writing text or painting a plate.
+They are not needed to rebuild the game. They are needed to extend it.
