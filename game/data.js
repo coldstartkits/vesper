@@ -1,14 +1,23 @@
-/* Vesper - rooms, objects, text. R1 written; R2-R5 wired with placeholder text. */
+/* Vesper - rooms, objects, text.
+   Setting one: R1-R5. Setting two: R6-R10.
+   Rects commented "unplaced" sit on a surface with no painted silhouette: the text
+   exists but the plate does not contain the object. Repaint or cut before shipping. */
 
 var IDLE = '../idle.png';
 var POSES = ['../walk1.png','../walk2.png','../walk3.png','../walk4.png'];
+
+/* the tool store code. One place. The whiteboard reveal, the keypad and the hint
+   ladder all read this, so they cannot drift apart. */
+var STORE_CODE = '4192';
+var STORE_CODE_SPOKEN = 'Four, one, nine, two.';
 
 var ITEMS = {
   tag:     {name:'crew tag'},
   prybar:  {name:'pry bar'},
   lamp:    {name:'helmet lamp'},
   spool:   {name:'log spool'},
-  torch:   {name:'torch'}
+  torch:   {name:'torch'},
+  hose:    {name:'cut hose'}
 };
 
 function F(k){ return function(s){ return !!s.flags[k]; }; }
@@ -117,62 +126,177 @@ ROOMS.r2 = {
   plate:'../room-toolstore.png',
   entry:0.30,
   walk:{x0:0.06, x1:0.94, y0:0.440, dy:0.020, h0:0.166, dh:0.012, hs:0.75, dyOff:16},
-  onEnter:[{who:'Mara', text:'A tool store with a keypad. Somebody did not want the tools taken.'}],
+  onEnter:[
+    {who:'Watch', text:'The tool store is closed. The record shows it closed before you arrived.'},
+    {who:'Mara', text:'Noted. I need what is inside it.'},
+    {who:'Watch', text:'The record has your requirement. The record does not have a key.'}
+  ],
   objects:[
+    {id:'r2.door', rect:[0.70,0.18,0.16,0.10], look:[
+      {who:'Mara', text:'Steel door. It has been forced before and welded after. The weld is newer than the door.'},
+      {who:'Watch', text:'The repair is eleven years old. It is holding.'}]},
     {id:'r2.keypad', rect:[0.70,0.28,0.10,0.10],
-     look:[{who:'Mara', text:'Four digits. The top row is worn to the metal.'}],
+     look:[{who:'Mara', text:'Four digits. The top row is worn pale and the rest of the pad is not.'}],
      use:function(s){
-       if(s.flags.codeKnown){ s.flags.storeOpen = true; VESPER.save();
-         VESPER.say([{who:'Mara', text:'Four digits. The bolt draws back.'}]); return; }
-       VESPER.say([{who:'Mara', text:'I do not know the code. I am not going to guess four digits in a station that records everything.'}]);
+       if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'Open. The bolt is already back.'}]); return; }
+       if(s.flags.codeKnown){
+         s.flags.storeOpen = true; VESPER.save();
+         VESPER.say([
+           {who:'Mara', text:'Four digits. ' + STORE_CODE_SPOKEN},
+           {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
+           {who:'Mara', text:'The method was the code.'}]);
+         VESPER.buildHotspotsNow(); return;
+       }
+       VESPER.say([
+         {who:'Mara', text:'WATCH. The keypad.'},
+         {who:'Watch', text:'The door requires a code. The code is not in the record.'},
+         {who:'Mara', text:'Where would a code be, if it were in the record?'},
+         {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
+         {who:'Mara', text:'Then I will go and read the walls.'}]);
      }},
-    {id:'r2.door', rect:[0.70,0.18,0.16,0.10], look:[{who:'Mara', text:'Steel, forced once before, welded and painted over.'}]},
     {id:'r2.prybar', rect:[0.14,0.26,0.10,0.06], hidden:function(s){ return !s.flags.storeOpen; },
-     take:[{who:'Mara', text:'A pry bar. The only thing on the shelf not in its outline.'}], gives:'prybar'},
+     take:[{who:'Mara', text:'Pry bar. I have a use for this.'},
+           {who:'Watch', text:'Removal of station property is recorded.'},
+           {who:'Mara', text:'Record it.'}], gives:'prybar'},
+    {id:'r2.hose', rect:[0.175,0.302,0.085,0.045], hidden:function(s){ return !s.flags.storeOpen; }, /*unplaced*/
+     take:[{who:'Mara', text:'Cut hose. Somebody cut it and left it in the coil.'},
+           {who:'Watch', text:'The record has no entry for a cut hose.'},
+           {who:'Mara', text:'Then the record is behind.'}], gives:'hose'},
+    {id:'r2.torch', rect:[0.025,0.128,0.060,0.050], hidden:function(s){ return !s.flags.storeOpen; }, /*unplaced*/
+     take:[{who:'Mara', text:'Torch. Dead.'},
+           {who:'Watch', text:'The inquiry does not require a torch.'},
+           {who:'Mara', text:'Then record the torch as not required.'}], gives:'torch'},
+    {id:'r2.batteries', rect:[0.010,0.115,0.130,0.070], look:[
+      {who:'Mara', text:'A drawer of batteries. Every one is dead, and every one is dead the same way.'}]},
     {id:'r2.pegboard', rect:[0.30,0.14,0.30,0.14], look:[
-      {who:'Mara', text:'Eleven outlines, nine tools. Two gaps, and somebody has written the missing ones on the board in pencil.'}]},
+      {who:'Mara', text:'Eleven painted outlines, nine tools hanging. Two gaps, both clean-edged.'}]},
     {id:'r2.bench', rect:[0.08,0.30,0.34,0.08], look:[
-      {who:'Mara', text:'A valve, a rag, a mug. A job stopped in the middle and never picked up.'}]},
+      {who:'Mara', text:'A valve in the vice, a rag, a mug. Somebody stopped in the middle of this.'},
+      {who:'Watch', text:'The record has the repair open. The record has it open eleven years.'},
+      {who:'Mara', text:'Then the record is right.'}]},
+    {id:'r2.mug', rect:[0.395,0.293,0.055,0.030], look:[ /*unplaced*/
+      {who:'Mara', text:'Tea, evaporated to a brown stain. The mug sits on bare wood with no ring under it.'}]},
+    {id:'r2.clipboard', rect:[0.240,0.200,0.050,0.050], look:[ /*unplaced*/
+      {who:'Mara', text:'A pry bar, signed out, never signed back in.'},
+      {who:'Watch', text:'The tool is outstanding. Outstanding is not theft.'},
+      {who:'Mara', text:'Until it is.'}]},
     {id:'r2.drain', rect:[0.44,0.40,0.08,0.04], look:[
-      {who:'Mara', text:'Water going down the drain. Slowly. Something is already moving water in this station.'}]},
+      {who:'Mara', text:'The drain is taking water. The pump is dead. Something else is moving it.'},
+      {who:'Watch', text:'The record notes the deck is not level.'},
+      {who:'Mara', text:'No. It is not.'}]},
+    {id:'r2.light', rect:[0.170,0.065,0.400,0.030], look:[
+      {who:'Mara', text:'One tube flickers. The other is dead and has been dead a while.'}]},
     {id:'r2.back', rect:[0.86,0.24,0.12,0.20], go:'r1', look:[{who:'Mara', text:'Back to the pump room.'}]}
   ],
-  hints:[{when:function(){return true;}, lines:[
-    'The door is closed. The record does not open doors.',
-    'Four digits are written where writing can be removed.',
-    'The board in the crew office. Wiping does not remove pressure. Hold the lamp across it.']}]
+  hints:[
+    {when:function(s){ return !s.flags.storeOpen; }, lines:[
+      'The tool store door is locked. The record shows it locked before you arrived.',
+      'The record has no code. The code was written on the board in the office, and the board is still there.',
+      'The code is pressed into the board in the crew office. Hold the helmet lamp flat across it.']},
+    {when:function(s){ return s.flags.storeOpen && !VESPER.has('hose'); }, lines:[
+      'The hose is in this room, cut clean. The corridor on deck two will want it.',
+      'A cut end is not damage. A cut end is a fitting.',
+      'Take the coil of hose off the bench. It is the only thing in here cut to size.']}
+  ]
 };
 
 ROOMS.r3 = {
   name:'Vesper', sub:'Deck 3 / Crew office',
   plate:'../room-r3.png',
   entry:0.34,
-  walk:{x0:0.06, x1:0.94, y0:0.337, dy:0.056, h0:0.158, dh:0.012, hs:0.75, dyOff:0},
-  onEnter:[{who:'Mara', text:'Four desks for a crew of four. Three of them are tidy.'}],
+  walk:{x0:0.06, x1:0.94, y0:0.315, dy:0.022, h0:0.158, dh:0.012, hs:0.75, dyOff:16},
+  onEnter:[
+    {who:'Watch', text:'The crew office is dry. It is the driest room on this deck.'},
+    {who:'Mara', text:'Then the water is somewhere I have not been yet.'},
+    {who:'Watch', text:'The record notes the level on deck two is rising.'}
+  ],
   objects:[
     {id:'r3.whiteboard', rect:[0.124,0.132,0.174,0.065],
-     look:[{who:'Mara', text:'A whiteboard, wiped. There is a number in the corner and a smear where the rest of it was.'}],
+     look:function(s){
+       if(s.flags.codeKnown) return [{who:'Mara', text:'Four digits, pressed in. ' + STORE_CODE_SPOKEN}];
+       return [
+         {who:'Mara', text:'Something was written here. Four of something.'},
+         {who:'Watch', text:'The board is clean. The record shows it clean before you arrived.'},
+         {who:'Mara', text:'The board is not clean.'}];
+     },
      use:function(s, item){
-       if(item === 'lamp'){ s.flags.codeKnown = true; VESPER.save();
-         VESPER.say([{who:'Mara', text:'Held low, the lamp finds them. Four digits, pressed into the board by a hand that wrote hard.'},
-                     {who:'Mara', text:'Four, one, nine, two.'}]); return; }
-       VESPER.say([{who:'Mara', text:'The board is wiped. The surface is not smooth where the writing was.'}]);
+       if(item !== 'lamp'){
+         return [{who:'Mara', text:'The code has been wiped off. Where the digits were, the surface is not smooth. It catches the light.'}];
+       }
+       if(s.flags.codeKnown){
+         return [{who:'Mara', text:'Already read. ' + STORE_CODE_SPOKEN}];
+       }
+       s.flags.codeKnown = true; VESPER.save();
+       return [
+         {who:'Mara', text:'Held flat, the light finds the edges. Four digits. They were pressed, not written.'},
+         {who:'Mara', text:STORE_CODE_SPOKEN},
+         {who:'Watch', text:'The record notes a reading. The record does not note a method.'}];
      }},
-    {id:'r3.logbook', rect:[0.030,0.205,0.090,0.050], look:[
-      {who:'Mara', text:'The log. Last entry, eleven years ago, in a hand that gets smaller towards the end.'},
-      {who:'Renner', text:'If you are hearing this, the deck is already wet. Tell him the valve was never the problem.'}]},
-    {id:'r3.terminal', rect:[0.764,0.221,0.091,0.036], look:[
-      {who:'Mara', text:'WATCH s terminal. A prompt, waiting for a name, blinking at the speed of something patient.'}]},
-    {id:'r3.calendar', rect:[0.427,0.141,0.070,0.048], look:[
-      {who:'Mara', text:'A wall calendar, eleven years old. November has a ring around the fourteenth.'}]},
+    {id:'r3.marker', rect:[0.100,0.198,0.050,0.030], look:[ /*unplaced*/
+      {who:'Mara', text:'A dry marker in the tray, lid on. The board was wiped on purpose, and tidily.'}]},
+    {id:'r3.desk', rect:[0.090,0.215,0.130,0.050], look:[ /*unplaced*/
+      {who:'Mara', text:'The desk is clear and the chair is pushed in. Nobody leaves in a hurry and does that.'}]},
+    {id:'r3.logbook', rect:[0.030,0.205,0.090,0.050],
+     look:[
+       {who:'Mara', text:'The station log, open at Renner’s last entry. It stops in the middle of a word.'},
+       {who:'Renner', text:'Deck two is at four atmospheres and that gauge has been lying since Tuesday.'},
+       {who:'Renner', text:'I have written the valve up four times. Nobody reads the valve.'},
+       {who:'Renner', text:'Somebody wiped the board. It was not me. I want that in the log.'},
+       {who:'Renner', text:'The pump circuit is —'}],
+     use:function(s){
+       if(s.flags.logRead) return [{who:'Mara', text:'I have the last line. It does not get better.'}];
+       s.flags.logRead = true; VESPER.save();
+       return [
+         {who:'Mara', text:'Renner’s last entry. It does not finish.'},
+         {who:'Watch', text:'The log is station property. Reading it is recorded.'}];
+     }},
+    {id:'r3.terminal', rect:[0.764,0.221,0.091,0.036],
+     look:[{who:'Mara', text:'WATCH’s terminal. A cursor blinking in a field that wants a name.'}],
+     use:function(){
+       return [
+         {who:'Watch', text:'State your purpose.'},
+         {who:'Mara', text:'Recovery. The log spool.'},
+         {who:'Watch', text:'The record requires a name.'},
+         {who:'Mara', text:'Voss. Mara Voss.'},
+         {who:'Watch', text:'Voss is not on the crew list.'},
+         {who:'Mara', text:'Then put me on it.'},
+         {who:'Watch', text:'The crew list is a document. It does not accept instructions.'},
+         {who:'Mara', text:'What does it accept?'},
+         {who:'Watch', text:'A name already written on it.'}];
+     }},
+    {id:'r3.chair', rect:[0.084,0.255,0.050,0.045], look:[ /*unplaced*/
+      {who:'Mara', text:'The seat is worn pale at the front edge. Somebody sat forward at this desk. Often.'}]},
+    {id:'r3.window', rect:[0.530,0.110,0.200,0.100], look:[
+      {who:'Mara', text:'The hatch from here. Somebody stood at this glass and wiped a hole in it.'},
+      {who:'Watch', text:'The glass is not required to be clean.'}]},
     {id:'r3.noticeboard', rect:[0.316,0.134,0.098,0.057], look:[
-      {who:'Mara', text:'A rota, a safety poster, and a photograph with one face folded back.'}]},
+      {who:'Mara', text:'A crew photograph. One face folded back so it is not in the picture.'},
+      {who:'Watch', text:'The photograph is not part of the inquiry.'}]},
+    {id:'r3.calendar', rect:[0.427,0.141,0.070,0.048], look:[
+      {who:'Mara', text:'November the fourteenth. Ringed, in pencil, eleven years ago.'},
+      {who:'Watch', text:'The date is recorded. The reason is not.'}]},
+    {id:'r3.cup', rect:[0.550,0.243,0.040,0.025], look:[ /*unplaced*/
+      {who:'Mara', text:'A cup, clean, upside down on a coaster. Somebody washed it and put it away.'}]},
+    {id:'r3.bin', rect:[0.700,0.252,0.050,0.040], look:[ /*unplaced*/
+      {who:'Mara', text:'The bin is empty and lined with a fresh bag. It is the cleanest thing in the station.'}]},
+    {id:'r3.intercom', rect:[0.300,0.243,0.050,0.040], look:[ /*unplaced*/
+      {who:'Mara', text:'The intercom cord has been cut and rejoined. The join is taped badly and it holds.'}]},
     {id:'r3.back', rect:[0.86,0.24,0.12,0.20], go:'r1', look:[{who:'Mara', text:'Back to the pump room.'}]}
   ],
-  hints:[{when:function(){return true;}, lines:[
-    'The board has been wiped. Wiping is not the same as removing.',
-    'The digits were pressed into the surface. Pressure needs light at an angle.',
-    'Use the helmet lamp on the whiteboard, held low across it.']}]
+  hints:[
+    {when:function(s){ return !s.flags.codeKnown; }, lines:[
+      'The board is blank. The record notes it was wiped before you arrived.',
+      'The record has the code. It is still where it was written, and writing leaves a mark.',
+      'The digits are pressed into the board. You carry a light. Hold it flat across the surface.']},
+    {when:function(s){ return !s.flags.logRead; }, lines:[
+      'The log is open. The record notes the last entry is not finished.',
+      'The entry is the commander’s. The inquiry requires her account to the end.',
+      'Read it to the last line. The last line stops mid-word. What follows is not on the page.']},
+    {when:function(){ return true; }, lines:[
+      'The terminal is waiting. It has been waiting eleven years.',
+      'The record requires a name. A name is required to be on the crew list.',
+      'The crew list is printed in the generator room. A tag carries a name on a person. You have none.']}
+  ]
 };
 
 ROOMS.r4 = {
@@ -188,58 +312,65 @@ ROOMS.r4 = {
   ],
   objects:[
     {id:'r4.generator', rect:[0.05,0.24,0.18,0.16], look:[
-      {who:'Mara', text:'Running, and the note is a third low. The floor hums up through the boots.'},
+      {who:'Mara', text:'The note is a third low. It has been a third low a long time.'},
       {who:'Watch', text:'The generator is within tolerance.'},
       {who:'Mara', text:'It is not.'}]},
     {id:'r4.panel', rect:[0.42,0.18,0.12,0.11], look:[
       {who:'Mara', text:'Every breaker closed but one. That one has been wired around with a length of copper.'}]},
     {id:'r4.crewlist', rect:[0.12,0.16,0.15,0.08], look:[
-      {who:'Mara', text:'Four names printed on card. The last is Hale\u2019s. The space after it is clean.'},
+      {who:'Mara', text:'Four names. Hale is the last one.'},
       {who:'Watch', text:'Hale is on the crew list. Hale is not present.'},
       {who:'Mara', text:'There is a space after his name.'},
-      {who:'Watch', text:'The space is for a name. No name is in the record.'},
+      {who:'Watch', text:'The space is for a name. The record does not hold the name.'},
       {who:'Mara', text:'Somebody has wiped the dust off that space.'}]},
     {id:'r4.reader', rect:[0.60,0.26,0.09,0.08],
-     look:[{who:'Mara', text:'A slot, and a light that is amber and not red.'},
+     look:[{who:'Mara', text:'Amber. Not red.'},
            {who:'Watch', text:'Amber is not a refusal.'},
            {who:'Mara', text:'Then it is waiting.'}],
      use:function(s, item){
+       if(s.flags.logged){ return [{who:'Watch', text:'The record holds a name. It does not need a second.'}]; }
        if(item === 'tag'){
          s.flags.logged = true; VESPER.save();
-         VESPER.say([{who:'Mara', text:'Tag in the slot. Amber to green.'},
-                     {who:'Watch', text:'The record now holds a name.'},
-                     {who:'Mara', text:'It is not my name.'},
-                     {who:'Watch', text:'Your name is not required. A name is.'}]);
-         return;
+         return [
+           {who:'Mara', text:'Tag in the slot. Amber to green.'},
+           {who:'Watch', text:'The record now holds a name.'},
+           {who:'Mara', text:'It is not my name.'},
+           {who:'Watch', text:'The record does not require your name. It requires a name.'}];
        }
-       VESPER.say([{who:'Mara', text:'Nothing in the slot. Nothing happens.'},
-                   {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
-                   {who:'Mara', text:'Then it wants something I do not have.'},
-                   {who:'Watch', text:'A list of names. You are not carrying one.'}]);
+       return [
+         {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
+         {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
+         {who:'Mara', text:'Then it wants something I do not have.'},
+         {who:'Watch', text:'A list of names. You are not carrying one.'}];
      }},
     {id:'r4.pumpswitch', rect:[0.28,0.22,0.10,0.10],
      look:[{who:'Mara', text:'The switch will not close. There is a small screen above it, and the screen is blank.'}],
      use:function(s){
-       if(s.flags.power){ VESPER.say([{who:'Mara', text:'It is already live.'}]); return; }
+       if(s.flags.power){ return [{who:'Mara', text:'It is already live.'}]; }
        if(s.flags.logged){
          s.flags.power = true; VESPER.save();
-         VESPER.say([{who:'Mara', text:'Green. The switch closes.'},
-                     {who:'Watch', text:'The pump circuit is live. The pump is running.'},
-                     {who:'Mara', text:'Then the deck is equalising.'},
-                     {who:'Watch', text:'The level on deck two is rising.'}]);
-         return;
+         return [
+           {who:'Mara', text:'Green. The switch closes.'},
+           {who:'Watch', text:'The pump circuit is live. The record notes the pump is running.'},
+           {who:'Mara', text:'Then the deck is equalising.'},
+           {who:'Watch', text:'The level on deck two is rising.'}];
        }
-       VESPER.say([{who:'Mara', text:'The switch moves a centimetre and stops.'},
-                   {who:'Watch', text:'The circuit is not authorised.'},
-                   {who:'Mara', text:'Who authorises it?'},
-                   {who:'Watch', text:'The crew list does. I read it.'}]);
+       return [
+         {who:'Mara', text:'The switch moves a centimetre and stops.'},
+         {who:'Watch', text:'The circuit is not authorised.'},
+         {who:'Mara', text:'Who authorises it?'},
+         {who:'Watch', text:'The crew list does. I read it.'}];
      }},
     {id:'r4.exhaust', rect:[0.24,0.10,0.10,0.08], look:[
-      {who:'Mara', text:'The stack is too hot to hold a hand near. The heat goes up into the deck above.'}]},
+      {who:'Mara', text:'The heat goes up. Up is the way down.'},
+      {who:'Watch', text:'The deck above is at four atmospheres.'},
+      {who:'Mara', text:'Then it is warm water at four atmospheres.'}]},
     {id:'r4.defenders', rect:[0.72,0.20,0.08,0.07], look:[
       {who:'Mara', text:'Two pairs on three hooks. The label under the empty hook has been peeled off clean.'}]},
     {id:'r4.extinguisher', rect:[0.84,0.30,0.06,0.08], look:[
-      {who:'Mara', text:'Full, tagged, and the tag is nine years out of date.'}]},
+      {who:'Mara', text:'Serviced nine years ago. Two years after everyone left.'},
+      {who:'Watch', text:'The record has one service after the evacuation.'},
+      {who:'Mara', text:'Then the record stops.'}]},
     {id:'r4.drum', rect:[0.50,0.30,0.08,0.09], look:[
       {who:'Mara', text:'Half full. The bung has been levered out, and the marks in the brass are wide and flat.'}]},
     {id:'r4.gauges', rect:[0.06,0.14,0.10,0.06], look:[
@@ -248,13 +379,17 @@ ROOMS.r4 = {
   ],
   hints:[
     {when:function(s){ return !s.flags.logged; }, lines:[
-      'The switch is not authorised. The reader beside it is waiting.',
-      'The reader is a list, not a lock. It wants a name that is already written.',
-      'The crew list is on the wall behind you. The blank after Hale is the shape of a tag, and the tag is in your kit.']},
+      'The crew list is on the wall. The record notes four names and a space.',
+      'The inquiry requires a name on the list. A name is carried by a person, not spoken.',
+      'Hale’s name is the last. The space after it is blank. Hale’s tag is in his locker in the pump room.']},
+    {when:function(s){ return !s.flags.logged; }, lines:[
+      'The reader is amber. The record notes it amber before you arrived.',
+      'The reader requires a tag. A tag requires a locker, and the locker is jammed.',
+      'The locker is in the pump room and the door is bent outward. Leverage opens what a hand will not.']},
     {when:function(s){ return s.flags.logged && !s.flags.power; }, lines:[
-      'A name is in the record. The circuit is still open.',
-      'The switch is the thing that closes it. It has been waiting eleven years.',
-      'Close the pump circuit switch. Then the pump in the other room will answer.']}
+      'The switch will not close. The record notes the circuit is not authorised.',
+      'The circuit is authorised to names. The reader is the only thing on this deck that takes a name.',
+      'Read the tag first, then the switch. The screen shows what the reader took.']}
   ]
 };
 
@@ -296,7 +431,7 @@ ROOMS.r5 = {
        VESPER.say([
          {who:'Mara', text:'Three hours of air. One way down. The spool is on deck two and it has been recording for eleven years.'},
          {who:'Mara', text:'The line goes taut, and the water closes over the lamp.'}
-       ], function(){ VESPER.finish('setting1'); });
+       ], function(){ VESPER.exit('setting1','r6'); });
      },
      look:[{who:'Mara', text:'Down. Into it.'}]},
     {id:'r5.back', rect:[0.86,0.24,0.12,0.20], go:'r1', look:[{who:'Mara', text:'Back to the pump room.'}]}
@@ -310,13 +445,242 @@ ROOMS.r5 = {
   ]
 };
 
+ROOMS.r6 = {
+  name:'Vesper', sub:'Deck 2 / Landing',
+  plate:'../room-r6.png', placeholder:'plate not painted',
+  entry:0.24,
+  walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
+  onEnter:[
+    {who:'Watch', text:'The landing is flooded to one metre forty. The record notes the level is stable.'},
+    {who:'Mara', text:'Stable.'},
+    {who:'Watch', text:'Stable is not falling.'},
+    {who:'Mara', text:'Two hundred and ten.'},
+    {who:'Watch', text:'The record notes the figure.'},
+    {who:'Mara', text:'Say it back to me in an hour.'},
+    {who:'Watch', text:'I will say it when it changes.'}
+  ],
+  objects:[
+    {id:'r6.stair', rect:[0.38,0.46,0.18,0.16],
+     look:[{who:'Mara', text:'The stair goes down and I cannot see where to.'},
+           {who:'Watch', text:'The stair is recorded as twelve steps.'},
+           {who:'Mara', text:'Then eleven of them are guesswork.'}],
+     use:function(s){
+       if(!s.flags.caseLeft){
+         VESPER.say([{who:'Mara', text:'Not with the case. One hand for the line, one for whatever I find.'}]);
+         return;
+       }
+       VESPER.enterRoom('r7');
+     }},
+    {id:'r6.hatch', rect:[0.08,0.14,0.16,0.24], go:'r5',
+     look:[{who:'Mara', text:'It came down on its own weight. The pump is still pushing, so it will go back up.'},
+           {who:'Watch', text:'The hatch remains open in the record.'}]},
+    {id:'r6.gauge', rect:[0.62,0.30,0.08,0.06], look:[
+      {who:'Mara', text:'Two hundred and ten. I say the number out loud. The gauge does not need me to.'}]},
+    {id:'r6.line', rect:[0.30,0.28,0.06,0.22], look:[
+      {who:'Mara', text:'The line runs from my belt to the hatch ring. Not much of it is left on the reel.'}]},
+    {id:'r6.current', rect:[0.72,0.34,0.14,0.10], look:[
+      {who:'Mara', text:'The water at the corridor mouth is coming at me.'},
+      {who:'Watch', text:'The current is recorded as outflow.'},
+      {who:'Mara', text:'Then the record has it backwards.'}]},
+    {id:'r6.locker', rect:[0.14,0.40,0.12,0.08], look:[
+      {who:'Mara', text:'A locker on its side, floating, door open. The hinges have seized.'},
+      {who:'Watch', text:'The locker is recorded as secured.'},
+      {who:'Mara', text:'It is not secured now.'}]},
+    {id:'r6.sign', rect:[0.50,0.20,0.14,0.06], look:[
+      {who:'Mara', text:'DECK 2. There is a second word under it.'},
+      {who:'Watch', text:'The record notes the sign was amended.'},
+      {who:'Mara', text:'Somebody painted it out and left the paint.'}]},
+    {id:'r6.lamp', rect:[0.44,0.32,0.07,0.06], look:[
+      {who:'Mara', text:'The lamp is under a metre of water and still burning.'},
+      {who:'Watch', text:'The lamp is on the emergency bus.'},
+      {who:'Mara', text:'Then the bus reaches down here.'}]},
+    {id:'r6.scum', rect:[0.20,0.24,0.12,0.05], look:[
+      {who:'Mara', text:'A scum line at head height, above the water. The water has been higher than this.'}]},
+    {id:'r6.case', rect:[0.80,0.44,0.10,0.07],
+     look:[{who:'Mara', text:'My own case, on the grating above the waterline. It is the only thing here that is mine.'}],
+     use:function(s){
+       if(s.flags.caseLeft){ VESPER.say([{who:'Mara', text:'Already down. It will still be here.'}]); return; }
+       s.flags.caseLeft = true; VESPER.save();
+       VESPER.say([
+         {who:'Mara', text:'The case stays here. One hand for the line, one for whatever I find.'},
+         {who:'Watch', text:'The record notes the case was left.'},
+         {who:'Mara', text:'Note it. It will still be here.'}]);
+       VESPER.buildHotspotsNow();
+     }}
+  ],
+  hints:[
+    {when:function(s){ return !s.flags.caseLeft; }, lines:[
+      'The case is still on the grating. The record notes it is still on the grating.',
+      'The stair is twelve steps and the line reaches the bottom of it. The line does not reach the corridor.',
+      'Set the case down at the hatch. One hand for the line, one hand for whatever you find.']},
+    {when:function(s){ return s.flags.caseLeft; }, lines:[
+      'The water at the corridor mouth is moving. The record notes outflow.',
+      'Outflow requires a pump below. The pump below is not on this deck.',
+      'The current runs one way and the line is anchored the other. Hold the line and go down the stair.']}
+  ]
+};
 
-/* ---------- setting two: R9 recorder room, R10 Hale ---------- */
+ROOMS.r7 = {
+  name:'Vesper', sub:'Deck 2 / Long corridor',
+  plate:'../room-r7.png', placeholder:'plate not painted',
+  entry:0.22,
+  walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
+  onEnter:[
+    {who:'Watch', text:'The corridor is flooded to the ceiling for nine metres.'},
+    {who:'Mara', text:'And the door at the end?'},
+    {who:'Watch', text:'The door is recorded as closed.'},
+    {who:'Mara', text:'One hundred and forty.'},
+    {who:'Watch', text:'The record notes the figure.'},
+    {who:'Mara', text:'It goes down. Everything else down here comes at me.'}
+  ],
+  objects:[
+    {id:'r7.flood', rect:[0.36,0.30,0.24,0.18],
+     look:[{who:'Mara', text:'Ceiling to floor, nine metres, and a door at the end with light behind it.'},
+           {who:'Watch', text:'The door is closed. The light is in the recorder room.'},
+           {who:'Mara', text:'Then somebody left the light on eleven years ago.'}]},
+    {id:'r7.airline', rect:[0.20,0.12,0.60,0.05], look:[
+      {who:'Mara', text:'Air line along the ceiling. Intact. It stops at a coupling with nothing on it.'},
+      {who:'Watch', text:'The air line is not recorded as broken.'},
+      {who:'Mara', text:'It is not broken. It is unfinished.'}]},
+    {id:'r7.hose', rect:[0.66,0.16,0.10,0.07],
+     look:[{who:'Mara', text:'The coupling wants a hose. Clean end, threaded collar.'},
+           {who:'Watch', text:'The record notes no hose on this deck.'},
+           {who:'Mara', text:'Noted.'}],
+     use:function(s, item){
+       if(s.flags.airlineLive){ VESPER.say([{who:'Mara', text:'Live. The far end is breathing.'}]); return; }
+       if(item === 'hose'){
+         s.flags.airlineLive = true; VESPER.save();
+         VESPER.say([
+           {who:'Mara', text:'Clean cut end, threaded collar. It takes.'},
+           {who:'Watch', text:'The air line is live. The record notes a supply at the far end.'},
+           {who:'Mara', text:'Then the middle is a place I can stand in.'}]);
+         VESPER.buildHotspotsNow(); return;
+       }
+       VESPER.say([{who:'Mara', text:'It wants a hose and I am not carrying one.'}]);
+     }},
+    {id:'r7.door', rect:[0.70,0.30,0.14,0.14],
+     look:[{who:'Mara', text:'A wheel under the water and a window with light in it.'},
+           {who:'Watch', text:'The recorder room is lit. The recorder room has been lit eleven years.'},
+           {who:'Mara', text:'Eleven years of light, and nobody in the room.'}],
+     use:function(s){
+       if(s.flags.airlineLive){ VESPER.enterRoom('r8'); return; }
+       VESPER.say([{who:'Mara', text:'Nine metres of it. I get one breath and the far end is not one breath.'}]);
+     }},
+    {id:'r7.grate', rect:[0.44,0.42,0.10,0.05], look:[
+      {who:'Mara', text:'The grate is putting water out, one direction, no change in it.'},
+      {who:'Watch', text:'The grate is recorded as a drain.'},
+      {who:'Mara', text:'It is running the wrong way for a drain.'}]},
+    {id:'r7.marks', rect:[0.26,0.26,0.10,0.06], look:[
+      {who:'Mara', text:'Groups of five, in pencil, at shoulder height.'},
+      {who:'Watch', text:'The marks are not in the record.'},
+      {who:'Mara', text:'Then whoever made them did not tell you.'}]},
+    {id:'r7.coat', rect:[0.12,0.30,0.09,0.09], look:[
+      {who:'Mara', text:'A coat on a pipe. Smaller than the one upstairs. The shoulder is torn out, not worn out.'},
+      {who:'Watch', text:'The coat is not in the record.'},
+      {who:'Mara', text:'Then the record was not standing here.'}]},
+    {id:'r7.light', rect:[0.50,0.24,0.14,0.05], look:[
+      {who:'Mara', text:'The tube is half under and it flickers with the water.'},
+      {who:'Watch', text:'The fitting is rated for immersion.'},
+      {who:'Mara', text:'Somebody thought about this room before it flooded.'}]},
+    {id:'r7.back', rect:[0.00,0.12,0.08,0.22], go:'r6', look:[{who:'Mara', text:'Back to the landing.'}]}
+  ],
+  hints:[
+    {when:function(s){ return !s.flags.airlineLive; }, lines:[
+      'The coupling is bare. The record notes the air line is intact.',
+      'The coupling requires a hose. No hose is recorded on this deck.',
+      'The tool store above has a hose cut clean. The cut end is the end the coupling wants.']},
+    {when:function(s){ return s.flags.airlineLive; }, lines:[
+      'The middle is full. The record notes nine metres.',
+      'Nine metres is more than one breath. The record notes an air line along the ceiling.',
+      'The line is live. Swim the ceiling and breathe as you go. The far door has a wheel.']}
+  ]
+};
+
+ROOMS.r8 = {
+  name:'Vesper', sub:'Deck 2 / Sample store',
+  plate:'../room-r8.png', placeholder:'plate not painted',
+  entry:0.28,
+  walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
+  onEnter:[
+    {who:'Watch', text:'The sample store is a controlled space. The record requires it logged.'},
+    {who:'Mara', text:'Logged by who?'},
+    {who:'Watch', text:'By whoever is in it. You are in it.'},
+    {who:'Mara', text:'Ninety.'},
+    {who:'Watch', text:'The record notes ninety. The record does not note the way back.'},
+    {who:'Mara', text:'Then I will note it for you.'}
+  ],
+  objects:[
+    {id:'r8.rack', rect:[0.10,0.20,0.30,0.14], look:[
+      {who:'Mara', text:'Every tube labelled. Every tube empty. One hand on all of them.'},
+      {who:'Watch', text:'The record notes the samples were removed.'},
+      {who:'Mara', text:'All of them.'}]},
+    {id:'r8.drawer', rect:[0.44,0.30,0.16,0.08],
+     look:function(s){
+       if(s.flags.sealBroken) return [{who:'Mara', text:'Open, and empty. The record has it as logged.'}];
+       return [
+         {who:'Mara', text:'Wire round the handle, lead tag, WATCH\u2019s number on it.'},
+         {who:'Watch', text:'The seal is mine. The drawer is not.'},
+         {who:'Mara', text:'Whose is the drawer?'}];
+     },
+     use:function(s){
+       if(s.flags.sealBroken){ VESPER.say([{who:'Mara', text:'Logged and open. There was nothing in it.'}]); return; }
+       s.flags.sealBroken = true; VESPER.save();
+       VESPER.say([
+         {who:'Mara', text:'One sealed drawer, logging it.'},
+         {who:'Watch', text:'State the contents.'},
+         {who:'Mara', text:'I cannot see the contents. The seal is yours.'},
+         {who:'Watch', text:'The record requires the contents. The seal may be broken.'},
+         {who:'Mara', text:'You are giving me your own seal.'},
+         {who:'Watch', text:'I am stating a requirement.'},
+         {who:'Mara', text:'The wire comes off. The drawer is empty.'},
+         {who:'Watch', text:'The seal is broken. The record notes the contents were not in it.'}
+       ], function(){ VESPER.buildHotspotsNow(); });
+     }},
+    {id:'r8.ledger', rect:[0.60,0.26,0.12,0.06], look:[
+      {who:'Mara', text:'The last page has one line on it. Below the line, white paper to the bottom.'}]},
+    {id:'r8.sink', rect:[0.74,0.30,0.10,0.07], look:[
+      {who:'Mara', text:'Clean sink, dripping tap, dry bowl.'},
+      {who:'Watch', text:'The sink is in the record as clean.'},
+      {who:'Mara', text:'Clean is not the same as dry.'}]},
+    {id:'r8.fridge', rect:[0.22,0.32,0.10,0.10], look:[
+      {who:'Mara', text:'The fridge is open and warm. The light inside is on.'},
+      {who:'Watch', text:'The fridge was on the emergency bus.'},
+      {who:'Mara', text:'It is warm now.'}]},
+    {id:'r8.notes', rect:[0.50,0.22,0.08,0.05], look:[
+      {who:'Mara', text:'The same sentence four times. Different words each time.'},
+      {who:'Watch', text:'The notes are not in the record.'},
+      {who:'Mara', text:'Somebody was trying to get it right.'}]},
+    {id:'r8.window', rect:[0.84,0.16,0.12,0.10], look:[
+      {who:'Mara', text:'Nothing outside. The glass is thicker than the wall.'},
+      {who:'Watch', text:'The window is rated to four thousand metres.'},
+      {who:'Mara', text:'Careful people built this room.'}]},
+    {id:'r8.boots', rect:[0.34,0.44,0.08,0.05], look:[
+      {who:'Mara', text:'Boots by the door, standing, full of water.'},
+      {who:'Watch', text:'The boots are not in the record.'},
+      {who:'Mara', text:'Wet boots fall over. These are standing.'}]},
+    {id:'r8.door', rect:[0.06,0.14,0.10,0.24],
+     look:[{who:'Mara', text:'The door on to the recorder room.'}],
+     use:function(s){
+       if(s.flags.sealBroken){ VESPER.enterRoom('r9'); return; }
+       VESPER.say([{who:'Watch', text:'The record requires this room logged before the next one is entered.'}]);
+     }},
+    {id:'r8.back', rect:[0.88,0.12,0.10,0.22], go:'r7', look:[{who:'Mara', text:'Back to the corridor.'}]}
+  ],
+  hints:[
+    {when:function(s){ return !s.flags.sealBroken; }, lines:[
+      'The drawer is sealed. The record requires it logged.',
+      'The record requires the contents. A seal is a requirement, not a lock.',
+      'State the drawer and break the seal. The record takes the contents after.']}
+  ]
+};
+
+
+
 ROOMS.r9 = {
   name:'Vesper', sub:'Deck 2 / Recorder room',
   plate:'../room-r9.png',
   entry:0.30,
-  walk:{x0:0.06, x1:0.94, y0:0.343, dy:0.038, h0:0.158, dh:0.014, hs:0.75, dyOff:0},
+  walk:{x0:0.06, x1:0.94, y0:0.345, dy:0.030, h0:0.158, dh:0.014, hs:0.75, dyOff:0},
   onEnter:[
     {who:'Watch', text:'You are in the recorder room. The record is kept here.'},
     {who:'Mara', text:'Kept, or made?'},
@@ -361,7 +725,7 @@ ROOMS.r9 = {
        VESPER.say([{who:'Mara', text:'Dogged from this side.'},
                    {who:'Watch', text:'The door does not open while a seal is unanswered.'}]);
      }},
-    {id:'r9.back', rect:[0.00,0.18,0.08,0.22], go:'r5', look:[{who:'Mara', text:'Back toward the shaft.'}]}
+    {id:'r9.back', rect:[0.00,0.18,0.08,0.22], go:'r8', look:[{who:'Mara', text:'Back toward the shaft.'}]}
   ],
   hints:[{when:function(s){ return !s.flags.sealAnswered; }, lines:[
     'The record wants the contents of a drawer it would not open.',
@@ -373,7 +737,7 @@ ROOMS.r10 = {
   name:'Vesper', sub:'Deck 2 / Hale',
   plate:'../room-r10.png',
   entry:0.34,
-  walk:{x0:0.06, x1:0.94, y0:0.330, dy:0.038, h0:0.158, dh:0.014, hs:0.75, dyOff:0},
+  walk:{x0:0.06, x1:0.94, y0:0.335, dy:0.030, h0:0.158, dh:0.014, hs:0.75, dyOff:0},
   onEnter:[
     {who:'Hale', text:'You came through the store.'},
     {who:'Mara', text:'I came through the store.'},
@@ -413,6 +777,14 @@ ROOMS.r10 = {
       {who:'Hale', text:'I played it once. It is the last eleven minutes of the deck before the water.'},
       {who:'Mara', text:'Whose voice?'},
       {who:'Hale', text:'Renner\u2019s.'}]},
+    {id:'r10.shaft', rect:[0.80,0.10,0.14,0.22], hidden:function(s){ return !s.flags.haleChoice; },
+     look:[{who:'Mara', text:'The shaft up. A ladder, a long climb, and then the surface.'}],
+     use:function(s){
+       VESPER.say([
+         {who:'Mara', text:'The spool is sealed and it is recording. Whatever I say on the way up is on it.'},
+         {who:'Hale', text:'Then say something worth eleven years.'}
+       ], function(){ VESPER.exit('setting2'); });
+     }},
     {id:'r10.back', rect:[0.00,0.08,0.10,0.22], go:'r9', look:[{who:'Mara', text:'Back to the recorder room.'}]}
   ],
   hints:[{when:function(){ return true; }, lines:[
