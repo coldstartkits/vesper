@@ -113,3 +113,19 @@ that what is under the pointer is the thing itself.
 
 The three runs that produced false results that day are written up in HANDOVER.md,
 section 7, in the order they will be made again.
+
+## Decisions waiting to be done
+
+**One plate: the pump room.** It needs a keypad painted beside the locker and a doorway
+for the tool store. It has one round hatch, one locker and a crate, and the game asks the
+player to open a tool store and use a keypad, neither of which is in the picture. Decided
+16 December: do not repaint now, because a repaint is not worth holding the game for. The
+keypad's line was changed instead to describe what the plate does show, the locker handle
+and four worn patches where a hand has gone, so the puzzle stands without a drawn pad.
+The repaint goes on the January list as one plate rather than three.
+
+**Exit markers.** Exits are marked with a warm spill at the screen edge nearest the door,
+because a spill drawn over the exit rect lands on machinery on these plates. It is honest
+about being UI, and it is barely visible. Left as is: the player who could not find the
+doors found them by sweeping in under a minute, so this is polish rather than a wall.
+Revisit if a playtest says otherwise.
