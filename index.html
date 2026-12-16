@@ -57,7 +57,7 @@
      window the stage gives up a little height, gets an edge, and the game gets a title. */
   .desktoptitle{display:none}
   @media (min-aspect-ratio: 1/2){
-    :root{--stageh:calc(100dvh - 104px)}
+    :root{--stageh:calc(100dvh - 132px)}
     body{background:#070d10}
     .stage{height:min(var(--stageh),216.3vw)!important;
       box-shadow:0 0 0 1px rgba(233,229,218,.10),0 24px 70px rgba(0,0,0,.75)}
@@ -162,7 +162,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'The red wheel turns freely. The valve was never the problem.'}]},
     {id:'r1.gauges', rect:[0.06,0.10,0.13,0.08], look:[
       {who:'Mara', text:'Brass gauges, all at zero. All but one, which sits at four and does not move.'}]},
-    {id:'r1.locker', rect:[0.80,0.16,0.14,0.22], open:[
+    {id:'r1.locker', rect:[0.855,0.170,0.125,0.200], open:[
       {who:'Mara', text:'The door gives with a sound like a held breath. Hale s kit. His tag is on the hook.'}],
      needs:'prybar', gives:'tag',
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
@@ -190,7 +190,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'My kit. Four hours of air, one way out, and nothing in it I did not bring.'}]},
     {id:'r1.crate', rect:[0.62,0.34,0.08,0.05], look:[
       {who:'Mara', text:'Pipe fittings, sorted by size, labelled. One slot empty, and the label is still there.'}]},
-    {id:'r1.toR2', exit:true, rect:[0.895,0.195,0.105,0.160],
+    {id:'r1.toR2', exit:true, rect:[0.925,0.400,0.075,0.200],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.enterRoom('r2'); return; }
        VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
@@ -198,7 +198,7 @@ ROOMS.r1 = {
                    {who:'Watch', text:'Your requirement is recorded. A key is not.'}]);
      },
      look:[{who:'Mara', text:'The tool store door. There is a keypad beside it.'}]},
-    {id:'r1.keypad', rect:[0.775,0.235,0.095,0.105],
+    {id:'r1.keypad', rect:[0.775,0.235,0.070,0.100],
      look:[{who:'Mara', text:'The locker handle, and four pale patches worn into the paint beside it.'},
            {who:'Mara', text:'A hand went there often enough to take the finish off. There is no pad on it now.'}],
      use:function(s){
@@ -215,8 +215,8 @@ ROOMS.r1 = {
                    {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
                    {who:'Mara', text:'Then I will go and read the walls.'}]);
      }},
-    {id:'r1.toR3', exit:true, rect:[0.01,0.13,0.06,0.18], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
-    {id:'r1.toR4', exit:true, rect:[0.34,0.10,0.10,0.06], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
+    {id:'r1.toR3', exit:true, rect:[0.000,0.430,0.060,0.200], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
+    {id:'r1.toR4', exit:true, rect:[0.300,0.000,0.160,0.075], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
   ],
   hints:[
     {when:F('pumpRunning'), lines:['The deck is equalised. The hatch is open.']},
