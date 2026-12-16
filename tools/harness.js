@@ -14,6 +14,8 @@
  *   3. the chain can be walked from the start to an ending
  *   4. the pages that actually ship start where the game starts and load their art from
  *      assets/ rather than carrying it inlined
+ *   5. the shipped build, which is not the staging build: it keeps five rooms and the
+ *      hatch has to end setting one rather than leading nowhere
  * It is static plus a state walk. It does not replace playing the game in a browser
  * from a cleared save; it stops the build before that.
  */
@@ -47,11 +49,11 @@ check(startRoom === 'r1', 'the game starts in the pump room (engine says ' + sta
    skip: this loop used to walk deploy/stage and deploy/full, neither of which exists in this
    repo, and skipped whatever was absent, so these assertions had never once run. A check that
    cannot fail is not a check. */
-const SHIPPED = [
+const SHIPPED_PAGES = [
   { file: 'staging/index.html', root: false },
   { file: 'index.html',         root: true  }
 ];
-for(const s of SHIPPED){
+for(const s of SHIPPED_PAGES){
   const p = path.join(root, s.file);
   const present = fs.existsSync(p);
   check(present, s.file + ' exists (a build that is not there is a failure, not a skip)');
@@ -165,6 +167,21 @@ for(const s of steps){
   }catch(e){ check(false, s.room + ' ' + s.object + ': ' + e.message); }
 }
 check(finished !== null, 'the chain reaches an ending (' + finished + ')');
+
+/* ---------- 5. the build that ships ----------
+   build-full.py strips setting two's rooms, so the hatch's way down has to end setting one
+   instead of leading nowhere. This is the check that was missing when the live build could
+   not be finished by hand: everything above walks the staging configuration, where r6 exists,
+   and the shipped file is not the same file. */
+const shipped = Object.keys(ROOMS).filter(k => ['r6','r7','r8','r9','r10'].indexOf(k) < 0);
+check(shipped.length === 5, 'the shipped build keeps five rooms, found ' + shipped.length);
+for(const k of ['r6','r7','r8','r9','r10']) delete ROOMS[k];
+finished = null;
+state.flags.hatchOpen = true; state.room = 'r5';
+const wheel = (ROOMS.r5.objects || []).find(o => o.id === 'r5.wheel');
+check(!!wheel, 'the hatch wheel exists in the shipped build');
+wheel.use(state);
+check(finished === 'setting1', 'in the shipped build the hatch ends setting one (got ' + finished + ')');
 
 console.log('\nrooms ' + Object.keys(ROOMS).length + ' | steps ' + steps.length + ' | lines ' + spoken + ' | failures ' + fails);
 process.exit(fails ? 1 : 0);

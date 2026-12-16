@@ -26,15 +26,15 @@
      as the room's own lamplight, so each marker also carries a chevron pointing out. */
   .exitmark{position:absolute;pointer-events:none}
   .exitmark:before{content:'';position:absolute;inset:0;filter:blur(3px)}
-  .exitmark.left:before{background:linear-gradient(to right,rgba(217,164,65,.22),rgba(217,164,65,0))}
-  .exitmark.right:before{background:linear-gradient(to left,rgba(217,164,65,.22),rgba(217,164,65,0))}
-  .exitmark.top:before{background:linear-gradient(to bottom,rgba(217,164,65,.18),rgba(217,164,65,0))}
-  .exitmark.bottom:before{background:linear-gradient(to top,rgba(217,164,65,.18),rgba(217,164,65,0))}
-  .exitmark:after{content:'';position:absolute;width:0;height:0;border:5px solid transparent}
-  .exitmark.left:after{left:6px;top:50%;margin-top:-5px;border-right-color:rgba(233,199,130,.62)}
-  .exitmark.right:after{right:6px;top:50%;margin-top:-5px;border-left-color:rgba(233,199,130,.62)}
-  .exitmark.top:after{top:7px;left:50%;margin-left:-5px;border-bottom-color:rgba(233,199,130,.55)}
-  .exitmark.bottom:after{bottom:7px;left:50%;margin-left:-5px;border-top-color:rgba(233,199,130,.55)}
+  .exitmark.left:before{background:linear-gradient(to right,rgba(233,190,90,.42),rgba(217,164,65,0))}
+  .exitmark.right:before{background:linear-gradient(to left,rgba(233,190,90,.42),rgba(217,164,65,0))}
+  .exitmark.top:before{background:linear-gradient(to bottom,rgba(233,190,90,.36),rgba(217,164,65,0))}
+  .exitmark.bottom:before{background:linear-gradient(to top,rgba(233,190,90,.36),rgba(217,164,65,0))}
+  .exitmark:after{content:'';position:absolute;width:0;height:0;border:7px solid transparent}
+  .exitmark.left:after{left:6px;top:50%;margin-top:-5px;border-right-color:rgba(240,206,140,.92)}
+  .exitmark.right:after{right:6px;top:50%;margin-top:-5px;border-left-color:rgba(240,206,140,.92)}
+  .exitmark.top:after{top:7px;left:50%;margin-left:-5px;border-bottom-color:rgba(240,206,140,.85)}
+  .exitmark.bottom:after{bottom:7px;left:50%;margin-left:-5px;border-top-color:rgba(240,206,140,.85)}
   .loc{position:absolute;top:calc(16px + env(safe-area-inset-top));left:18px;max-width:calc(100% - 116px);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:8.5px;letter-spacing:.13em;line-height:1.45;text-transform:uppercase;color:rgba(233,229,218,.5)}
   .loc b{display:block;font-weight:400;color:rgba(233,229,218,.82);font-size:9.5px;letter-spacing:.13em}
   .topright{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:6;display:flex;gap:6px}
@@ -161,14 +161,14 @@ ROOMS.r1 = {
        if(s.flags.power){ s.flags.pumpRunning = true; VESPER.save();
          VESPER.say([{who:'Mara', text:'It turns over on the third try. Somewhere below, the water starts moving the other way.'}]);
          return; }
-       VESPER.say([{who:'Mara', text:'No power on this circuit. The bus is WATCH s, and WATCH wants a name.'}]);
+       VESPER.say([{who:'Mara', text:'No power on this circuit. The bus is WATCH’s, and WATCH wants a name.'}]);
      }},
     {id:'r1.valve', rect:[0.13,0.235,0.08,0.08], look:[
       {who:'Mara', text:'The red wheel turns freely. The valve was never the problem.'}]},
     {id:'r1.gauges', rect:[0.06,0.10,0.13,0.08], look:[
       {who:'Mara', text:'Brass gauges, all at zero. All but one, which sits at four and does not move.'}]},
     {id:'r1.locker', rect:[0.855,0.170,0.125,0.200], open:[
-      {who:'Mara', text:'The door gives with a sound like a held breath. Hale s kit. His tag is on the hook.'}],
+      {who:'Mara', text:'The door gives with a sound like a held breath. Hale’s kit. His tag is on the hook.'}],
      needs:'prybar', gives:'tag',
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
     {id:'r1.case', rect:[0.74,0.33,0.09,0.05], look:[
@@ -182,7 +182,7 @@ ROOMS.r1 = {
     {id:'r1.tidemark', rect:[0.20,0.33,0.10,0.05], look:[
       {who:'Mara', text:'A scum line on the bulkhead. It has been at this height a long time. It is rising.'}]},
     {id:'r1.grille', rect:[0.33,0.16,0.07,0.05], look:[
-      {who:'Mara', text:'A speaker grille in the bulkhead. WATCH speaks from here.'}],
+      {who:'Mara', text:'A speaker grille in the bulkhead. WATCH’speaks from here.'}],
      use:function(){
        VESPER.say([
          {who:'Mara', text:'WATCH. I am here for the log spool. I need deck two.'},
@@ -227,8 +227,8 @@ ROOMS.r1 = {
     {when:F('pumpRunning'), lines:['The deck is equalised. The hatch is open.']},
     {when:not('power'), lines:[
       'The pump circuit is closed to you. The record has no name to open it with.',
-      'A name is on the crew list. The crew list is in the generator room.',
-      'Hale s tag is in the locker in this room. The locker is jammed. A pry bar is in the tool store. The tool store wants four digits, and the digits are on the board in the office, under the lamp.']},
+      'A name has to come off a tag. Hale’s tag is in the locker in this room.',
+      'Hale’s tag is in the locker in this room. The locker is jammed. A pry bar is in the tool store. The tool store wants four digits, and the digits are on the board in the office, under the lamp.']},
     {when:F('power'), lines:['The bus is live. The pump is waiting for you to ask it.']}
   ]
 };
@@ -244,11 +244,11 @@ ROOMS.r2 = {
     {who:'Watch', text:'The record has your requirement. The record does not have a key.'}
   ],
   objects:[
-    {id:'r2.door', rect:[0.70,0.18,0.16,0.10], look:[
+    {id:'r2.door', rect:[0.70,0.18,0.16,0.14],
+     look:[
       {who:'Mara', text:'Steel door. It has been forced before and welded after. The weld is newer than the door.'},
-      {who:'Watch', text:'The repair is eleven years old. It is holding.'}]},
-    {id:'r2.keypad', rect:[0.70,0.28,0.10,0.10],
-     look:[{who:'Mara', text:'Four digits. The top row is worn pale and the rest of the pad is not.'}],
+      {who:'Watch', text:'The repair is eleven years old. It is holding.'},
+      {who:'Mara', text:'And the keypad beside it. Four digits, and the top row is worn pale.'}],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'Open. The bolt is already back.'}]); return; }
        if(s.flags.codeKnown){
@@ -407,7 +407,7 @@ ROOMS.r3 = {
     {when:function(){ return true; }, lines:[
       'The terminal is waiting. It has been waiting eleven years.',
       'The record requires a name. A name is required to be on the crew list.',
-      'The crew list is printed in the generator room. A tag carries a name on a person. You have none.']}
+      'The reader takes a tag in its slot. Hale’s tag is in his locker in the pump room, and the locker is jammed.']}
   ]
 };
 
@@ -491,7 +491,7 @@ ROOMS.r4 = {
   ],
   hints:[
     {when:function(s){ return !s.flags.logged; }, lines:[
-      'The crew list is on the wall. The record notes four names and a space.',
+      'The reader takes a tag, not a list. Hale’s tag is in his locker in the pump room.',
       'The inquiry requires a name on the list. A name is carried by a person, not spoken.',
       'Hale’s name is the last. The space after it is blank. Hale’s tag is in his locker in the pump room.']},
     {when:function(s){ return !s.flags.logged; }, lines:[
@@ -690,13 +690,13 @@ ROOMS.r5 = {
     el.sprite.src = moving ? POSES[Math.floor(anim*9)%4] : IDLE;
   }
 
-  var queued = null;
+  var queued = [];
   function walkTo(x, cb){
     var w = walkBand();
     x = Math.max(w.x0*W, Math.min(w.x1*W, x));
     /* A second tap while she is walking used to replace the first and lose it, so a
        player who tapped twice concluded the game had ignored them. Remember it instead. */
-    if(target && cb){ queued = {x:x, cb:cb}; return; }
+    if(target && cb){ if(queued.length < 4) queued.push({x:x, cb:cb}); return; }
     target = {x:x, cb:cb||null};
   }
 
@@ -709,7 +709,7 @@ ROOMS.r5 = {
         pos.x = target.x; walking = false;
         var cb = target.cb; target = null;
         if(cb) cb();
-        if(queued){ var q = queued; queued = null; walkTo(q.x, q.cb); }
+        if(queued.length){ var q = queued.shift(); walkTo(q.x, q.cb); }
       }
       else { pos.x += Math.sign(dx)*step; walking = true; anim += dt; }
     } else walking = false;
@@ -736,10 +736,14 @@ ROOMS.r5 = {
 
   function buildHotspots(r){
     el.hotspots.innerHTML = '';
+    var built = [];
     (r.objects||[]).forEach(function(o){
       if(o.hidden && o.hidden(state)) return;
       var b = document.createElement('div');
       b.className = 'hot';
+      /* the exit band runs to the edge of the room and overlaps whatever is painted there,
+         so it has to sit under the things the player is meant to tap */
+      b.style.zIndex = o.exit ? 1 : 2;
       b.style.left = (o.rect[0]*100)+'%';
       b.style.top = (o.rect[1]*100)+'%';
       b.style.width = (o.rect[2]*100)+'%';
@@ -762,6 +766,7 @@ ROOMS.r5 = {
         var side = [[cx,'left'],[1-cx,'right'],[cy,'top'],[1-cy,'bottom']]
           .sort(function(a,b){ return a[0]-b[0]; })[0][1];
         m.className = 'exitmark ' + side;
+        m.style.zIndex = 0;
         if(side === 'left' || side === 'right'){
           /* the glow has to sit on the edge the exit is nearest, or it points the wrong way */
           m.style.left = (side === 'left' ? 0 : 90)+'%';
@@ -773,10 +778,17 @@ ROOMS.r5 = {
           m.style.width = ((o.rect[2]+0.10)*100)+'%';
           m.style.height = '9%';
         }
-        el.hotspots.appendChild(m);
+        built.push({b:b, m:m, a:o.rect[2]*o.rect[3]});
+        return;
       }
-      el.hotspots.appendChild(b);
+      built.push({b:b, a:o.rect[2]*o.rect[3]});
     });
+    /* The biggest rectangle is the wall and the smallest is the thing drawn on it. Appending
+       in data order let a wide area swallow the object painted inside it: the paper on the
+       generator-room wall was dead across its face because the exit band was appended after
+       it. Big first, small last, so the small thing is the thing you touch. */
+    built.sort(function(p, q){ return q.a - p.a; });
+    built.forEach(function(e){ if(e.m) el.hotspots.appendChild(e.m); el.hotspots.appendChild(e.b); });
   }
 
   function walkPointFor(o){ return (o.rect[0] + o.rect[2]/2) * W; }

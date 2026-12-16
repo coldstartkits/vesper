@@ -123,13 +123,13 @@
     el.sprite.src = moving ? POSES[Math.floor(anim*9)%4] : IDLE;
   }
 
-  var queued = null;
+  var queued = [];
   function walkTo(x, cb){
     var w = walkBand();
     x = Math.max(w.x0*W, Math.min(w.x1*W, x));
     /* A second tap while she is walking used to replace the first and lose it, so a
        player who tapped twice concluded the game had ignored them. Remember it instead. */
-    if(target && cb){ queued = {x:x, cb:cb}; return; }
+    if(target && cb){ if(queued.length < 4) queued.push({x:x, cb:cb}); return; }
     target = {x:x, cb:cb||null};
   }
 
@@ -142,7 +142,7 @@
         pos.x = target.x; walking = false;
         var cb = target.cb; target = null;
         if(cb) cb();
-        if(queued){ var q = queued; queued = null; walkTo(q.x, q.cb); }
+        if(queued.length){ var q = queued.shift(); walkTo(q.x, q.cb); }
       }
       else { pos.x += Math.sign(dx)*step; walking = true; anim += dt; }
     } else walking = false;
@@ -169,10 +169,14 @@
 
   function buildHotspots(r){
     el.hotspots.innerHTML = '';
+    var built = [];
     (r.objects||[]).forEach(function(o){
       if(o.hidden && o.hidden(state)) return;
       var b = document.createElement('div');
       b.className = 'hot';
+      /* the exit band runs to the edge of the room and overlaps whatever is painted there,
+         so it has to sit under the things the player is meant to tap */
+      b.style.zIndex = o.exit ? 1 : 2;
       b.style.left = (o.rect[0]*100)+'%';
       b.style.top = (o.rect[1]*100)+'%';
       b.style.width = (o.rect[2]*100)+'%';
@@ -195,6 +199,7 @@
         var side = [[cx,'left'],[1-cx,'right'],[cy,'top'],[1-cy,'bottom']]
           .sort(function(a,b){ return a[0]-b[0]; })[0][1];
         m.className = 'exitmark ' + side;
+        m.style.zIndex = 0;
         if(side === 'left' || side === 'right'){
           /* the glow has to sit on the edge the exit is nearest, or it points the wrong way */
           m.style.left = (side === 'left' ? 0 : 90)+'%';
@@ -206,10 +211,17 @@
           m.style.width = ((o.rect[2]+0.10)*100)+'%';
           m.style.height = '9%';
         }
-        el.hotspots.appendChild(m);
+        built.push({b:b, m:m, a:o.rect[2]*o.rect[3]});
+        return;
       }
-      el.hotspots.appendChild(b);
+      built.push({b:b, a:o.rect[2]*o.rect[3]});
     });
+    /* The biggest rectangle is the wall and the smallest is the thing drawn on it. Appending
+       in data order let a wide area swallow the object painted inside it: the paper on the
+       generator-room wall was dead across its face because the exit band was appended after
+       it. Big first, small last, so the small thing is the thing you touch. */
+    built.sort(function(p, q){ return q.a - p.a; });
+    built.forEach(function(e){ if(e.m) el.hotspots.appendChild(e.m); el.hotspots.appendChild(e.b); });
   }
 
   function walkPointFor(o){ return (o.rect[0] + o.rect[2]/2) * W; }
