@@ -104,7 +104,12 @@ the served byte length, then play it from a cleared save to an end card.
 The harness fails the build on three things that reached the public URL on 16 December:
 an item an object requires that nothing grants, an engine that does not rebuild hotspots
 after a use, and a chain that does not reach an ending. Its first line says why: a test
-that can do something a player cannot is testing a game nobody plays.
+that can do something a player cannot is testing a game nobody plays, and a test that only
+passes once you stop asking the question is worse, because it reports that the thing works.
+
+`tools/tap-test.js` is the other half and needs a browser: paste it into a built page and it
+walks every hotspot, every kit item and every header button, taps the centre, and checks
+that what is under the pointer is the thing itself.
 
 The three runs that produced false results that day are written up in HANDOVER.md,
 section 7, in the order they will be made again.
