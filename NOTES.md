@@ -83,11 +83,13 @@ fifteen rooms, at roughly 550 words per room.
 
 The room spec, the writer's brief, the setting outlines, the object list and the two
 room briefs for the recorder room and Hale's room are **not in this repository by
-design**. They are in the private repo, under `vesper-docs/`.
+design**. They are in the private repo `coldstartkits/fablevane-reels`, under
+`vesper-docs/` at its root.
 
 This repo is public because Pages serves from it, and those documents are the project's
 internal working notes: the voice rules, the density targets, and the shape of settings
 that have not shipped yet. They do not belong where a visitor can read them.
 
-Anyone extending the game should ask for them before writing text or painting a plate.
-They are not needed to rebuild the game. They are needed to extend it.
+That repo is private, so you cannot open it without access. Ask for the documents before
+writing text or painting a plate, because they are behind a door. They are not needed to
+rebuild the game. They are needed to extend it.
