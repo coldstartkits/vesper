@@ -21,6 +21,11 @@
   .lamp{position:absolute;left:0;top:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(255,201,128,.20) 0%,rgba(255,190,110,.08) 45%,transparent 72%);filter:blur(2px)}
   .hotspots{position:absolute;inset:0;z-index:2}
   .hot{position:absolute;border-radius:6px}
+  /* an exit has to read as an opening: a warm spill of light from beyond the wall */
+  .exitmark{position:absolute;pointer-events:none;border-radius:5px;opacity:.85;
+    background:linear-gradient(to right,rgba(217,164,65,0) 0%,rgba(217,164,65,.10) 28%,rgba(217,164,65,.20) 50%,rgba(217,164,65,.10) 72%,rgba(217,164,65,0) 100%);
+    box-shadow:inset 0 0 14px 3px rgba(217,164,65,.10),0 0 16px 2px rgba(217,164,65,.05);
+    filter:blur(1.5px)}
   .loc{position:absolute;top:16px;left:18px;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.5)}
   .loc b{display:block;font-weight:400;color:rgba(233,229,218,.82);font-size:10.5px;letter-spacing:.18em}
   .topright{position:absolute;top:12px;right:12px;z-index:6;display:flex;gap:6px}
@@ -131,13 +136,8 @@ ROOMS.r1 = {
   ],
   objects:[
     {id:'r1.hatch', rect:[0.52,0.24,0.22,0.14], look:[
-      {who:'Mara', text:'The hatch to deck two. Shut, and the paint is broken at the grip of the wheel.'}],
-     use:function(s){
-       if(s.flags.pumpRunning){ VESPER.enterRoom('r5'); return; }
-       VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
-     }},
-    {id:'r1.wheel', rect:[0.52,0.24,0.22,0.14],
-     look:[{who:'Mara', text:'Brass, worn smooth in the middle. Hands did that, not water.'}],
+      {who:'Mara', text:'The hatch to deck two. Shut, and the paint is broken at the grip of the wheel.'},
+      {who:'Mara', text:'Brass, worn smooth in the middle. Hands did that, not water.'}],
      use:function(s){
        if(s.flags.pumpRunning){ VESPER.enterRoom('r5'); return; }
        VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
@@ -182,7 +182,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'My kit. Four hours of air, one way out, and nothing in it I did not bring.'}]},
     {id:'r1.crate', rect:[0.62,0.34,0.08,0.05], look:[
       {who:'Mara', text:'Pipe fittings, sorted by size, labelled. One slot empty, and the label is still there.'}]},
-    {id:'r1.toR2', rect:[0.895,0.195,0.105,0.160],
+    {id:'r1.toR2', exit:true, rect:[0.895,0.195,0.105,0.160],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.enterRoom('r2'); return; }
        VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
@@ -190,7 +190,7 @@ ROOMS.r1 = {
                    {who:'Watch', text:'Your requirement is recorded. A key is not.'}]);
      },
      look:[{who:'Mara', text:'The tool store door. There is a keypad beside it.'}]},
-    {id:'r1.keypad', rect:[0.80,0.26,0.06,0.08],
+    {id:'r1.keypad', rect:[0.775,0.235,0.095,0.105],
      look:[{who:'Mara', text:'Four digits. The top row is worn pale and the rest of the pad is not.'}],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'It is already open.'}]); return; }
@@ -206,8 +206,8 @@ ROOMS.r1 = {
                    {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
                    {who:'Mara', text:'Then I will go and read the walls.'}]);
      }},
-    {id:'r1.toR3', rect:[0.01,0.13,0.06,0.18], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
-    {id:'r1.toR4', rect:[0.34,0.10,0.10,0.06], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
+    {id:'r1.toR3', exit:true, rect:[0.01,0.13,0.06,0.18], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
+    {id:'r1.toR4', exit:true, rect:[0.34,0.10,0.10,0.06], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
   ],
   hints:[
     {when:F('pumpRunning'), lines:['The deck is equalised. The hatch is open.']},
@@ -943,14 +943,14 @@ ROOMS.r10 = {
       var b = document.createElement('button');
       b.className = 'choice';
       b.textContent = o.text;
-      b.onclick = function(ev){
+      b.addEventListener('pointerup', function(ev){
         ev.stopPropagation();
         choosing = false; typing = false;
         el.choices.style.display = 'none'; el.choices.innerHTML = '';
         if(node.setAs){ state.flags[node.setAs] = o.value || o.text; save(); }
         if(o.then) queue = o.then.concat(queue);
         next();
-      };
+      });
       el.choices.appendChild(b);
     });
   }
@@ -983,11 +983,11 @@ ROOMS.r10 = {
       var b = document.createElement('button');
       b.className = 'item' + (state.sel === id ? ' sel' : '');
       b.innerHTML = '<span class="dot"></span>' + it.name;
-      b.onclick = function(e){
+      b.addEventListener('pointerup', function(e){
         e.stopPropagation();
         state.sel = (state.sel === id) ? null : id;
         renderInv();
-      };
+      });
       el.items.appendChild(b);
     });
     el.drawer.classList.toggle('empty', state.inv.length === 0);
@@ -1078,6 +1078,15 @@ ROOMS.r10 = {
         if(!longpressed) tap(o);
       });
       b.addEventListener('pointercancel', function(){ clearTimeout(timer); });
+      if(o.exit){
+        var m = document.createElement('div');
+        m.className = 'exitmark';
+        m.style.left = (o.rect[0]*100)+'%';
+        m.style.top = (o.rect[1]*100)+'%';
+        m.style.width = (o.rect[2]*100)+'%';
+        m.style.height = (o.rect[3]*100)+'%';
+        el.hotspots.appendChild(m);
+      }
       el.hotspots.appendChild(b);
     });
   }
@@ -1222,11 +1231,11 @@ ROOMS.r10 = {
     b.style.cssText = 'padding:12px 22px;border:1px solid rgba(217,164,65,.45);border-radius:8px;'
       + 'background:rgba(217,164,65,.08);color:#e9e5da;font-family:"DejaVu Sans",system-ui,sans-serif;'
       + 'font-size:13px;letter-spacing:.06em';
-    b.onclick = function(ev){
+    b.addEventListener('pointerup', function(ev){
       ev.stopPropagation();
       try { localStorage.removeItem(SAVE_KEY); } catch(err){}
       location.reload();
-    };
+    });
     d.appendChild(b);
     el.stage.appendChild(d);
     requestAnimationFrame(function(){ d.style.opacity = 1; });
