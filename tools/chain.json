@@ -1,0 +1,153 @@
+[
+ {
+  "room": "r1",
+  "object": "r1.toR3",
+  "expectRoom": "r3"
+ },
+ {
+  "room": "r3",
+  "object": "r3.whiteboard",
+  "blocked": true
+ },
+ {
+  "room": "r3",
+  "object": "r3.whiteboard",
+  "item": "lamp",
+  "expectFlag": "codeKnown"
+ },
+ {
+  "room": "r3",
+  "object": "r3.back",
+  "expectRoom": "r1"
+ },
+ {
+  "room": "r1",
+  "object": "r1.keypad",
+  "expectFlag": "storeOpen"
+ },
+ {
+  "room": "r1",
+  "object": "r1.toR2",
+  "expectRoom": "r2"
+ },
+ {
+  "room": "r2",
+  "object": "r2.prybar",
+  "expectItem": "prybar"
+ },
+ {
+  "room": "r2",
+  "object": "r2.back",
+  "expectRoom": "r1"
+ },
+ {
+  "room": "r1",
+  "object": "r1.locker",
+  "expectItem": "tag"
+ },
+ {
+  "room": "r1",
+  "object": "r1.toR4",
+  "expectRoom": "r4"
+ },
+ {
+  "room": "r4",
+  "object": "r4.reader",
+  "item": "tag",
+  "expectFlag": "logged"
+ },
+ {
+  "room": "r4",
+  "object": "r4.pumpswitch",
+  "expectFlag": "power"
+ },
+ {
+  "room": "r4",
+  "object": "r4.back",
+  "expectRoom": "r1"
+ },
+ {
+  "room": "r1",
+  "object": "r1.pump",
+  "expectFlag": "pumpRunning"
+ },
+ {
+  "room": "r1",
+  "object": "r1.hatch",
+  "expectRoom": "r5"
+ },
+ {
+  "room": "r5",
+  "object": "r5.wheel",
+  "expectFlag": "hatchOpen"
+ },
+ {
+  "room": "r5",
+  "object": "r5.descend"
+ },
+ {
+  "room": "r6",
+  "object": "r6.stair",
+  "blocked": true
+ },
+ {
+  "room": "r6",
+  "object": "r6.case",
+  "expectFlag": "caseLeft"
+ },
+ {
+  "room": "r6",
+  "object": "r6.stair",
+  "expectRoom": "r7"
+ },
+ {
+  "room": "r7",
+  "object": "r7.door",
+  "blocked": true
+ },
+ {
+  "room": "r7",
+  "object": "r7.hose",
+  "item": "hose",
+  "expectFlag": "airlineLive"
+ },
+ {
+  "room": "r7",
+  "object": "r7.door",
+  "expectRoom": "r8"
+ },
+ {
+  "room": "r8",
+  "object": "r8.door",
+  "blocked": true
+ },
+ {
+  "room": "r8",
+  "object": "r8.drawer",
+  "expectFlag": "sealBroken"
+ },
+ {
+  "room": "r8",
+  "object": "r8.door",
+  "expectRoom": "r9"
+ },
+ {
+  "room": "r9",
+  "object": "r9.register",
+  "expectFlag": "sealAnswered"
+ },
+ {
+  "room": "r9",
+  "object": "r9.hatch",
+  "expectRoom": "r10"
+ },
+ {
+  "room": "r10",
+  "object": "r10.why",
+  "expectFlag": "haleChoice"
+ },
+ {
+  "room": "r10",
+  "object": "r10.shaft"
+ }
+]
