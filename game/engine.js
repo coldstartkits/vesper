@@ -48,14 +48,14 @@
       var b = document.createElement('button');
       b.className = 'choice';
       b.textContent = o.text;
-      b.onclick = function(ev){
+      b.addEventListener('pointerup', function(ev){
         ev.stopPropagation();
         choosing = false; typing = false;
         el.choices.style.display = 'none'; el.choices.innerHTML = '';
         if(node.setAs){ state.flags[node.setAs] = o.value || o.text; save(); }
         if(o.then) queue = o.then.concat(queue);
         next();
-      };
+      });
       el.choices.appendChild(b);
     });
   }
@@ -88,11 +88,11 @@
       var b = document.createElement('button');
       b.className = 'item' + (state.sel === id ? ' sel' : '');
       b.innerHTML = '<span class="dot"></span>' + it.name;
-      b.onclick = function(e){
+      b.addEventListener('pointerup', function(e){
         e.stopPropagation();
         state.sel = (state.sel === id) ? null : id;
         renderInv();
-      };
+      });
       el.items.appendChild(b);
     });
     el.drawer.classList.toggle('empty', state.inv.length === 0);
@@ -175,6 +175,23 @@
         if(!longpressed) tap(o);
       });
       b.addEventListener('pointercancel', function(){ clearTimeout(timer); });
+      if(o.exit){
+        var m = document.createElement('div');
+        var cx = o.rect[0] + o.rect[2]/2, cy = o.rect[1] + o.rect[3]/2;
+        var side = [[cx,'left'],[1-cx,'right'],[cy,'top'],[1-cy,'bottom']]
+          .sort(function(a,b){ return a[0]-b[0]; })[0][1];
+        m.className = 'exitmark ' + side;
+        if(side === 'left' || side === 'right'){
+          m.style.top = ((o.rect[1]-0.05)*100)+'%';
+          m.style.height = ((o.rect[3]+0.10)*100)+'%';
+          m.style.width = '10%';
+        } else {
+          m.style.left = ((o.rect[0]-0.05)*100)+'%';
+          m.style.width = ((o.rect[2]+0.10)*100)+'%';
+          m.style.height = '9%';
+        }
+        el.hotspots.appendChild(m);
+      }
       el.hotspots.appendChild(b);
     });
   }
@@ -230,6 +247,10 @@
   }
 
   function useOn(item, o){
+    /* selecting the item an object says it needs is the obvious action, so it must work.
+       Without this, using the pry bar on the jammed locker is refused while a bare tap
+       opens it, which is the fiction contradicting the interaction. */
+    if(o.open && o.needs && o.needs === item) return doOpen(o);
     var fn = o.onItem && o.onItem[item];
     if(fn) return say(typeof fn === 'function' ? fn(state) : fn);
     if(o.use) return o.use(state, item);
@@ -315,11 +336,11 @@
     b.style.cssText = 'padding:12px 22px;border:1px solid rgba(217,164,65,.45);border-radius:8px;'
       + 'background:rgba(217,164,65,.08);color:#e9e5da;font-family:"DejaVu Sans",system-ui,sans-serif;'
       + 'font-size:13px;letter-spacing:.06em';
-    b.onclick = function(ev){
+    b.addEventListener('pointerup', function(ev){
       ev.stopPropagation();
       try { localStorage.removeItem(SAVE_KEY); } catch(err){}
       location.reload();
-    };
+    });
     d.appendChild(b);
     el.stage.appendChild(d);
     requestAnimationFrame(function(){ d.style.opacity = 1; });
