@@ -257,8 +257,27 @@
         'That is one of us keeping a record.'
       ],
       next: 'Deck two is next'
+    },
+    setting2: {
+      heading: 'End of setting two',
+      lines: [
+        'The spool is sealed, and it is warm, and it has been turning since before I got here.',
+        'The record notes the diver is leaving deck two.',
+        'The record notes the diver is not leaving alone.'
+      ],
+      next: 'Deck one is next'
     }
   };
+
+  /* Leave a setting: go on to the next room if it is built, otherwise close. One line
+     in the data either way, so the live build and the staging build cannot disagree. */
+  function exit(id, next){
+    if(next && ROOMS[next]){ enterRoom(next); return; }
+    finish(id);
+  }
+
+  /* rooms whose gates change mid-conversation rebuild their hotspots on demand */
+  function buildHotspotsNow(){ buildHotspots(ROOMS[state.room]); }
 
   function finish(id){
     state.flags['finished.' + id] = true; save();
@@ -330,7 +349,7 @@
     hint();
   });
 
-  window.VESPER = {state:state, say:say, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish,
+  window.VESPER = {state:state, say:say, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish, exit:exit, buildHotspotsNow:buildHotspotsNow,
     reset:function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }};
 
   document.fonts.ready.then(boot);
