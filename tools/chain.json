@@ -83,7 +83,9 @@
  },
  {
   "room": "r5",
-  "object": "r5.descend"
+  "object": "r5.wheel",
+  "note": "the hatch is the way down: the second use leaves by exit(setting1, r6), which is the flooded landing here and the end card in the shipped build, where setting two is stripped",
+  "expectRoom": "r6"
  },
  {
   "room": "r6",
