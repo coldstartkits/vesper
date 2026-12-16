@@ -21,11 +21,14 @@
   .lamp{position:absolute;left:0;top:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(255,201,128,.20) 0%,rgba(255,190,110,.08) 45%,transparent 72%);filter:blur(2px)}
   .hotspots{position:absolute;inset:0;z-index:2}
   .hot{position:absolute;border-radius:6px}
-  /* an exit has to read as an opening: a warm spill of light from beyond the wall */
-  .exitmark{position:absolute;pointer-events:none;border-radius:5px;opacity:.85;
-    background:linear-gradient(to right,rgba(217,164,65,0) 0%,rgba(217,164,65,.10) 28%,rgba(217,164,65,.20) 50%,rgba(217,164,65,.10) 72%,rgba(217,164,65,0) 100%);
-    box-shadow:inset 0 0 14px 3px rgba(217,164,65,.10),0 0 16px 2px rgba(217,164,65,.05);
-    filter:blur(1.5px)}
+  /* A way on is off-frame by nature: you walk at the edge and leave. So the marker hugs
+     the screen edge nearest the exit rather than painting a door onto the wall, which on
+     these plates lands on machinery and draws the eye to the wrong thing. */
+  .exitmark{position:absolute;pointer-events:none;filter:blur(3px)}
+  .exitmark.left{left:0;background:linear-gradient(to right,rgba(217,164,65,.20),rgba(217,164,65,0))}
+  .exitmark.right{right:0;background:linear-gradient(to left,rgba(217,164,65,.20),rgba(217,164,65,0))}
+  .exitmark.top{top:0;background:linear-gradient(to bottom,rgba(217,164,65,.16),rgba(217,164,65,0))}
+  .exitmark.bottom{bottom:0;background:linear-gradient(to top,rgba(217,164,65,.16),rgba(217,164,65,0))}
   .loc{position:absolute;top:16px;left:18px;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.5)}
   .loc b{display:block;font-weight:400;color:rgba(233,229,218,.82);font-size:10.5px;letter-spacing:.18em}
   .topright{position:absolute;top:12px;right:12px;z-index:6;display:flex;gap:6px}
@@ -1080,11 +1083,19 @@ ROOMS.r10 = {
       b.addEventListener('pointercancel', function(){ clearTimeout(timer); });
       if(o.exit){
         var m = document.createElement('div');
-        m.className = 'exitmark';
-        m.style.left = (o.rect[0]*100)+'%';
-        m.style.top = (o.rect[1]*100)+'%';
-        m.style.width = (o.rect[2]*100)+'%';
-        m.style.height = (o.rect[3]*100)+'%';
+        var cx = o.rect[0] + o.rect[2]/2, cy = o.rect[1] + o.rect[3]/2;
+        var side = [[cx,'left'],[1-cx,'right'],[cy,'top'],[1-cy,'bottom']]
+          .sort(function(a,b){ return a[0]-b[0]; })[0][1];
+        m.className = 'exitmark ' + side;
+        if(side === 'left' || side === 'right'){
+          m.style.top = ((o.rect[1]-0.05)*100)+'%';
+          m.style.height = ((o.rect[3]+0.10)*100)+'%';
+          m.style.width = '10%';
+        } else {
+          m.style.left = ((o.rect[0]-0.05)*100)+'%';
+          m.style.width = ((o.rect[2]+0.10)*100)+'%';
+          m.style.height = '9%';
+        }
         el.hotspots.appendChild(m);
       }
       el.hotspots.appendChild(b);
