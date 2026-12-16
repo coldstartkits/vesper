@@ -210,7 +210,7 @@ ROOMS.r1 = {
                    {who:'Mara', text:'Noted. I need what is inside it.'},
                    {who:'Watch', text:'The door takes four digits. No code is in the record.'}]);
      },
-     look:[{who:'Mara', text:'The tool store door. There is a keypad beside it, four digits, and the top row is worn pale.'}]},
+     look:[{who:'Mara', text:'The tool store door. The catch beside it takes four digits, and the paint is worn pale where a hand went.'}]},
     {id:'r1.toR3', exit:true, rect:[0.000,0.430,0.060,0.200], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
     {id:'r1.toR4', exit:true, rect:[0.300,0.000,0.160,0.075], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
   ],
@@ -239,7 +239,7 @@ ROOMS.r2 = {
      look:[
       {who:'Mara', text:'Steel door. It has been forced before and welded after. The weld is newer than the door.'},
       {who:'Watch', text:'The repair is eleven years old. It is holding.'},
-      {who:'Mara', text:'And the keypad beside it. Four digits, and the top row is worn pale.'}],
+      {who:'Mara', text:'And the catch beside it. Four digits, and the paint worn pale where a hand went.'}],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'Open. The bolt is already back.'}]); return; }
        if(s.flags.codeKnown){
