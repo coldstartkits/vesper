@@ -620,6 +620,55 @@ ROOMS.r5 = {
     say([{who:'Watch', text:h.lines[lvl]}]);
   }
 
+  /* ---------- end card ---------- */
+  var END_LINES = {
+    setting1: [
+      'The water closes over the lamp. Three hours of air and the spool is below me.',
+      'The record notes the diver has entered deck two.',
+      'That is one of us keeping a record.'
+    ]
+  };
+
+  function finish(id){
+    state.flags['finished.' + id] = true; save();
+    var lines = END_LINES[id] || [];
+    var d = document.createElement('div');
+    d.style.cssText = 'position:absolute;inset:0;background:#04080a;display:flex;flex-direction:column;'
+      + 'justify-content:center;align-items:center;padding:0 34px;text-align:center;'
+      + 'opacity:0;transition:opacity .5s ease;z-index:20';
+    d.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    var t = document.createElement('div');
+    t.textContent = 'DECK TWO';
+    t.style.cssText = 'font-family:"DejaVu Sans",system-ui,sans-serif;font-size:11px;'
+      + 'letter-spacing:.32em;color:#d9a441;margin-bottom:10px';
+    d.appendChild(t);
+    var sub = document.createElement('div');
+    sub.textContent = 'end of setting one';
+    sub.style.cssText = 'font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;'
+      + 'letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.34);margin-bottom:26px';
+    d.appendChild(sub);
+    lines.forEach(function(txt, i){
+      var q = document.createElement('p');
+      q.textContent = txt;
+      q.style.cssText = 'font-size:15px;line-height:1.5;color:#e9e5da;max-width:30ch;margin-bottom:'
+        + (i === lines.length - 1 ? '30px' : '12px');
+      d.appendChild(q);
+    });
+    var b = document.createElement('button');
+    b.textContent = 'Begin again';
+    b.style.cssText = 'padding:12px 22px;border:1px solid rgba(217,164,65,.45);border-radius:8px;'
+      + 'background:rgba(217,164,65,.08);color:#e9e5da;font-family:"DejaVu Sans",system-ui,sans-serif;'
+      + 'font-size:13px;letter-spacing:.06em';
+    b.onclick = function(ev){
+      ev.stopPropagation();
+      try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+      location.reload();
+    };
+    d.appendChild(b);
+    el.stage.appendChild(d);
+    requestAnimationFrame(function(){ d.style.opacity = 1; });
+  }
+
   /* ---------- boot ---------- */
   function boot(){ measure();
     load();
@@ -644,7 +693,7 @@ ROOMS.r5 = {
     hint();
   });
 
-  window.VESPER = {state:state, say:say, give:give, take:take, has:has, enterRoom:enterRoom, save:save,
+  window.VESPER = {state:state, say:say, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish,
     reset:function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }};
 
   document.fonts.ready.then(boot);
