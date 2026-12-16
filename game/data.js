@@ -37,13 +37,12 @@ ROOMS.r1 = {
   ],
   objects:[
     {id:'r1.hatch', rect:[0.52,0.24,0.22,0.14], look:[
-      {who:'Mara', text:'The hatch to deck two. Shut, and the paint is broken at the grip of the wheel.'}],
+      {who:'Mara', text:'The hatch to deck two. Shut, and the paint is broken at the grip of the wheel.'},
+      {who:'Mara', text:'Brass, worn smooth in the middle. Hands did that, not water.'}],
      use:function(s){
        if(s.flags.pumpRunning){ VESPER.enterRoom('r5'); return; }
        VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
      }},
-    {id:'r1.wheel', rect:[0.575,0.30,0.10,0.10], look:[
-      {who:'Mara', text:'Brass, worn smooth in the middle. Hands did that, not water.'}]},
     {id:'r1.pump', rect:[0.02,0.20,0.20,0.22], look:[
       {who:'Mara', text:'The pump. Dead, and the casing is warm, which is the wrong way round.'}],
      use:function(s){
@@ -84,7 +83,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'My kit. Four hours of air, one way out, and nothing in it I did not bring.'}]},
     {id:'r1.crate', rect:[0.62,0.34,0.08,0.05], look:[
       {who:'Mara', text:'Pipe fittings, sorted by size, labelled. One slot empty, and the label is still there.'}]},
-    {id:'r1.toR2', rect:[0.895,0.195,0.105,0.160],
+    {id:'r1.toR2', exit:true, rect:[0.895,0.195,0.105,0.160],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.enterRoom('r2'); return; }
        VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
@@ -92,7 +91,7 @@ ROOMS.r1 = {
                    {who:'Watch', text:'Your requirement is recorded. A key is not.'}]);
      },
      look:[{who:'Mara', text:'The tool store door. There is a keypad beside it.'}]},
-    {id:'r1.keypad', rect:[0.80,0.26,0.06,0.08],
+    {id:'r1.keypad', rect:[0.775,0.235,0.095,0.105],
      look:[{who:'Mara', text:'Four digits. The top row is worn pale and the rest of the pad is not.'}],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'It is already open.'}]); return; }
@@ -108,8 +107,8 @@ ROOMS.r1 = {
                    {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
                    {who:'Mara', text:'Then I will go and read the walls.'}]);
      }},
-    {id:'r1.toR3', rect:[0.01,0.13,0.06,0.18], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
-    {id:'r1.toR4', rect:[0.34,0.10,0.10,0.06], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
+    {id:'r1.toR3', exit:true, rect:[0.01,0.13,0.06,0.18], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
+    {id:'r1.toR4', exit:true, rect:[0.34,0.10,0.10,0.06], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
   ],
   hints:[
     {when:F('pumpRunning'), lines:['The deck is equalised. The hatch is open.']},
