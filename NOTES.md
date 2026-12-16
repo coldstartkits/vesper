@@ -93,3 +93,18 @@ that have not shipped yet. They do not belong where a visitor can read them.
 That repo is private, so you cannot open it without access. Ask for the documents before
 writing text or painting a plate, because they are behind a door. They are not needed to
 rebuild the game. They are needed to extend it.
+
+## Publishing, and the harness
+
+Live is an output of this repo, not a file to edit. From the Friday build onwards nothing
+reaches the URL except through `tools/publish.md`: change `game/`, run
+`node tools/harness.js`, build from `game/`, copy the output to the root, commit, compare
+the served byte length, then play it from a cleared save to an end card.
+
+The harness fails the build on three things that reached the public URL on 16 December:
+an item an object requires that nothing grants, an engine that does not rebuild hotspots
+after a use, and a chain that does not reach an ending. Its first line says why: a test
+that can do something a player cannot is testing a game nobody plays.
+
+The three runs that produced false results that day are written up in HANDOVER.md,
+section 7, in the order they will be made again.
