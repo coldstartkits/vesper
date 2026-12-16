@@ -29,6 +29,11 @@
 
   /* ---------- talking ---------- */
   var queue = [], onDone = null, typing = false;
+  /* A use may either call say itself or return the lines to say. Both are in the data,
+     and the engine used to throw the returned ones away, so four objects moved their
+     flags in silence and the two biggest beats of the story happened mute. */
+  function emit(r){ if(!r) return; say(Array.isArray(r) ? r : [r]); }
+
   function say(lines, cb){
     queue = queue.concat(lines.map(function(l){
       return typeof l === 'string' ? {who:'Mara', text:l} : l;
@@ -118,9 +123,13 @@
     el.sprite.src = moving ? POSES[Math.floor(anim*9)%4] : IDLE;
   }
 
+  var queued = null;
   function walkTo(x, cb){
     var w = walkBand();
     x = Math.max(w.x0*W, Math.min(w.x1*W, x));
+    /* A second tap while she is walking used to replace the first and lose it, so a
+       player who tapped twice concluded the game had ignored them. Remember it instead. */
+    if(target && cb){ queued = {x:x, cb:cb}; return; }
     target = {x:x, cb:cb||null};
   }
 
@@ -128,8 +137,13 @@
   function loop(now){
     var dt = Math.min(0.05, (now-last)/1000); last = now;
     if(target){
-      var dx = target.x - pos.x, step = 62*dt;
-      if(Math.abs(dx) <= step){ pos.x = target.x; walking = false; var cb = target.cb; target = null; if(cb) cb(); }
+      var dx = target.x - pos.x, step = 132*dt;
+      if(Math.abs(dx) <= step){
+        pos.x = target.x; walking = false;
+        var cb = target.cb; target = null;
+        if(cb) cb();
+        if(queued){ var q = queued; queued = null; walkTo(q.x, q.cb); }
+      }
       else { pos.x += Math.sign(dx)*step; walking = true; anim += dt; }
     } else walking = false;
     place(pos.x, walking);
@@ -182,6 +196,8 @@
           .sort(function(a,b){ return a[0]-b[0]; })[0][1];
         m.className = 'exitmark ' + side;
         if(side === 'left' || side === 'right'){
+          /* the glow has to sit on the edge the exit is nearest, or it points the wrong way */
+          m.style.left = (side === 'left' ? 0 : 90)+'%';
           m.style.top = ((o.rect[1]-0.05)*100)+'%';
           m.style.height = ((o.rect[3]+0.10)*100)+'%';
           m.style.width = '10%';
@@ -214,7 +230,7 @@
     if(o.go && !o.use){ VESPER.enterRoom(o.go); return; }
     if(o.take){ return doTake(o); }
     if(o.open){ return doOpen(o); }
-    if(o.use){ var r = o.use(state); buildHotspots(ROOMS[state.room]); return r; }
+    if(o.use){ var r = o.use(state); emit(r); buildHotspots(ROOMS[state.room]); return; }
     look(o);
   }
 
@@ -253,7 +269,7 @@
     if(o.open && o.needs && o.needs === item) return doOpen(o);
     var fn = o.onItem && o.onItem[item];
     if(fn) return say(typeof fn === 'function' ? fn(state) : fn);
-    if(o.use) return o.use(state, item);
+    if(o.use){ var r = o.use(state, item); emit(r); return; }
     say(['Nothing happens. ' + ITEMS[item].name + ' is not the answer to that.']);
   }
 

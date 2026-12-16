@@ -1122,6 +1122,8 @@ ROOMS.r10 = {
           .sort(function(a,b){ return a[0]-b[0]; })[0][1];
         m.className = 'exitmark ' + side;
         if(side === 'left' || side === 'right'){
+          /* the glow has to sit on the edge the exit is nearest, or it points the wrong way */
+          m.style.left = (side === 'left' ? 0 : 90)+'%';
           m.style.top = ((o.rect[1]-0.05)*100)+'%';
           m.style.height = ((o.rect[3]+0.10)*100)+'%';
           m.style.width = '10%';

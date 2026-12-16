@@ -134,3 +134,12 @@ because a spill drawn over the exit rect lands on machinery on these plates. It 
 about being UI, and it is barely visible. Left as is: the player who could not find the
 doors found them by sweeping in under a minute, so this is polish rather than a wall.
 Revisit if a playtest says otherwise.
+
+## 16 Dec, after the tap verification
+Exit markers were being drawn on the left edge of every room, whatever edge the exit
+was on: the marker div got `top`, `height` and `width` but no `left`, so it fell back to
+its static position at the start of the hotspot layer. In r3 the chevron sat at the left
+while the way out was at the right. Fixed in `game/engine.js` (left edge for `left`, 90%
+for `right`). Stage rebuilt at 202,295 bytes, harness green.
+Not published: this session has no GitHub credentials, so `git push` asks for a username.
+The fix is committed locally only; `deploy/stage/index.html` holds the build.
