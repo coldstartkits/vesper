@@ -1,0 +1,337 @@
+/* Vesper — engine. No framework, no build step. */
+(function(){
+  'use strict';
+
+  var SAVE_KEY = 'vesper.save.v1';
+  var W = 390, H = 844;
+
+  var state = { room:'r1', inv:[], flags:{}, t0:Date.now() };
+
+  var el = {};
+  ['stage','plate','actor','sprite','shadow','lamp','panel','speaker','line','loc','kitbtn','drawer','items','hintbtn','hotspots','fade','choices'].forEach(function(id){
+    el[id] = document.getElementById(id);
+  });
+
+  /* ---------- save ---------- */
+  function save(){
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({room:state.room, inv:state.inv, flags:state.flags})); } catch(e){}
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return false;
+      var s = JSON.parse(raw);
+      if(!s || !s.room || !ROOMS[s.room]) return false;
+      state.room = s.room; state.inv = s.inv||[]; state.flags = s.flags||{};
+      return true;
+    } catch(e){ return false; }
+  }
+
+  /* ---------- talking ---------- */
+  var queue = [], onDone = null, typing = false;
+  function say(lines, cb){
+    queue = queue.concat(lines.map(function(l){
+      return typeof l === 'string' ? {who:'Mara', text:l} : l;
+    }));
+    onDone = cb || null;
+    if(!typing) next();
+  }
+  var choosing = false;
+  function ask(node){
+    choosing = true; typing = true;
+    el.speaker.textContent = node.who || 'Watch';
+    el.line.textContent = node.text;
+    el.panel.classList.add('show');
+    el.choices.innerHTML = '';
+    el.choices.style.display = 'flex';
+    (node.options || []).forEach(function(o){
+      var b = document.createElement('button');
+      b.className = 'choice';
+      b.textContent = o.text;
+      b.onclick = function(ev){
+        ev.stopPropagation();
+        choosing = false; typing = false;
+        el.choices.style.display = 'none'; el.choices.innerHTML = '';
+        if(node.setAs){ state.flags[node.setAs] = o.value || o.text; save(); }
+        if(o.then) queue = o.then.concat(queue);
+        next();
+      };
+      el.choices.appendChild(b);
+    });
+  }
+
+  function next(){
+    if(!queue.length){
+      typing = false;
+      el.panel.classList.remove('show');
+      var cb = onDone; onDone = null;
+      if(cb) cb();
+      return;
+    }
+    typing = true;
+    var l = queue.shift();
+    if(l.options){ ask(l); return; }
+    el.speaker.textContent = l.who || 'Mara';
+    el.line.textContent = l.text;
+    el.panel.classList.add('show');
+  }
+  el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
+
+  /* ---------- inventory ---------- */
+  function has(id){ return state.inv.indexOf(id) >= 0; }
+  function give(id){ if(!has(id)){ state.inv.push(id); renderInv(); save(); } }
+  function take(id){ state.inv = state.inv.filter(function(i){ return i !== id; }); renderInv(); save(); }
+  function renderInv(){
+    el.items.innerHTML = '';
+    state.inv.forEach(function(id){
+      var it = ITEMS[id]; if(!it) return;
+      var b = document.createElement('button');
+      b.className = 'item' + (state.sel === id ? ' sel' : '');
+      b.innerHTML = '<span class="dot"></span>' + it.name;
+      b.onclick = function(e){
+        e.stopPropagation();
+        state.sel = (state.sel === id) ? null : id;
+        renderInv();
+      };
+      el.items.appendChild(b);
+    });
+    el.drawer.classList.toggle('empty', state.inv.length === 0);
+  }
+
+  /* ---------- movement ---------- */
+  var pos = {x:0}, target = null, walking = false, anim = 0;
+  function walkBand(){ return ROOMS[state.room].walk; }
+  function yAt(x){ var w = walkBand(); return (w.y0 + (x/W)*w.dy) * H + (w.dyOff||0); }
+  function hAt(x){ var w = walkBand(); return (w.h0 + (x/W)*w.dh) * H * (w.hs||1); }
+
+  function place(x, moving){
+    var h = hAt(x), y = yAt(x);
+    var bob = moving ? Math.sin(anim*Math.PI*2*1.6)*1.6 : 0;
+    el.sprite.style.height = h + 'px';
+    el.actor.style.transform = 'translate(' + x + 'px,' + (y + bob) + 'px) translate(-50%,-100%)';
+    var sw = h*0.62, sh = h*0.11;
+    el.shadow.style.width = sw+'px'; el.shadow.style.height = sh+'px';
+    el.shadow.style.transform = 'translate(' + (x-sw/2) + 'px,' + (y-sh*0.45) + 'px)';
+    var lw = h*1.05, lh = h*0.34;
+    el.lamp.style.width = lw+'px'; el.lamp.style.height = lh+'px';
+    el.lamp.style.transform = 'translate(' + (x-lw/2) + 'px,' + (y-lh*0.55) + 'px)';
+    el.sprite.src = moving ? POSES[Math.floor(anim*9)%4] : IDLE;
+  }
+
+  function walkTo(x, cb){
+    var w = walkBand();
+    x = Math.max(w.x0*W, Math.min(w.x1*W, x));
+    target = {x:x, cb:cb||null};
+  }
+
+  var last = performance.now();
+  function loop(now){
+    var dt = Math.min(0.05, (now-last)/1000); last = now;
+    if(target){
+      var dx = target.x - pos.x, step = 62*dt;
+      if(Math.abs(dx) <= step){ pos.x = target.x; walking = false; var cb = target.cb; target = null; if(cb) cb(); }
+      else { pos.x += Math.sign(dx)*step; walking = true; anim += dt; }
+    } else walking = false;
+    place(pos.x, walking);
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- rooms ---------- */
+  function enterRoom(id, opts){
+    state.room = id;
+    var r = ROOMS[id];
+    el.plate.style.backgroundImage = 'url("' + r.plate + '")';
+    el.plate.classList.toggle('placeholder', !!r.placeholder);
+    el.plate.setAttribute('data-title', r.placeholder || '');
+    el.loc.innerHTML = '<b>' + r.name + '</b>' + (r.sub || '');
+    pos.x = (opts && opts.at != null) ? opts.at*W : (r.entry != null ? r.entry : 0.35)*W;
+    buildHotspots(r);
+    renderInv(); save();
+    if(r.onEnter && !state.flags['entered.'+id]){
+      state.flags['entered.'+id] = true;
+      say(r.onEnter);
+    }
+  }
+
+  function buildHotspots(r){
+    el.hotspots.innerHTML = '';
+    (r.objects||[]).forEach(function(o){
+      if(o.hidden && o.hidden(state)) return;
+      var b = document.createElement('div');
+      b.className = 'hot';
+      b.style.left = (o.rect[0]*100)+'%';
+      b.style.top = (o.rect[1]*100)+'%';
+      b.style.width = (o.rect[2]*100)+'%';
+      b.style.height = (o.rect[3]*100)+'%';
+      var timer = null, longpressed = false;
+      b.addEventListener('pointerdown', function(e){
+        e.stopPropagation();
+        longpressed = false;
+        timer = setTimeout(function(){ longpressed = true; look(o); }, 420);
+      });
+      b.addEventListener('pointerup', function(e){
+        e.stopPropagation();
+        clearTimeout(timer);
+        if(!longpressed) tap(o);
+      });
+      b.addEventListener('pointercancel', function(){ clearTimeout(timer); });
+      el.hotspots.appendChild(b);
+    });
+  }
+
+  function walkPointFor(o){ return (o.rect[0] + o.rect[2]/2) * W; }
+
+  function tap(o){
+    var x = walkPointFor(o);
+    var w = walkBand();
+    x = Math.max(w.x0*W, Math.min(w.x1*W, x));
+    walkTo(x, function(){ act(o); });
+  }
+
+  function act(o){
+    if(state.sel){
+      var item = state.sel;
+      state.sel = null; renderInv();
+      return useOn(item, o);
+    }
+    if(o.go && !o.use){ VESPER.enterRoom(o.go); return; }
+    if(o.take){ return doTake(o); }
+    if(o.open){ return doOpen(o); }
+    if(o.use){ return o.use(state); }
+    look(o);
+  }
+
+  function look(o){
+    var lines = typeof o.look === 'function' ? o.look(state) : o.look;
+    if(lines) say(lines);
+  }
+
+  function doTake(o){
+    var lines = typeof o.take === 'function' ? o.take(state) : o.take;
+    if(o.gives){ give(o.gives); }
+    if(lines) say(lines);
+    if(o.onTaken) o.onTaken(state);
+    buildHotspots(ROOMS[state.room]);
+    save();
+  }
+
+  function doOpen(o){
+    var need = o.needs;
+    if(need && !has(need)){
+      return say(typeof o.locked === 'function' ? o.locked(state) : o.locked);
+    }
+    if(need) take(need);
+    if(o.gives) give(o.gives);
+    var lines = typeof o.open === 'function' ? o.open(state) : o.open;
+    if(lines) say(lines);
+    if(o.onOpen) o.onOpen(state);
+    buildHotspots(ROOMS[state.room]);
+    save();
+  }
+
+  function useOn(item, o){
+    var fn = o.onItem && o.onItem[item];
+    if(fn) return say(typeof fn === 'function' ? fn(state) : fn);
+    if(o.use) return o.use(state, item);
+    say(['Nothing happens. ' + ITEMS[item].name + ' is not the answer to that.']);
+  }
+
+  /* ---------- hints ---------- */
+  function hint(){
+    var r = ROOMS[state.room];
+    var h = (r.hints||[]).filter(function(x){ return x.when(state); })[0];
+    if(!h) return say([{who:'Watch', text:'The record notes nothing outstanding.'}]);
+    state.hintLevel = (state.hintLevel||0);
+    var lvl = Math.min(state.hintLevel, h.lines.length-1);
+    state.hintLevel = Math.min(lvl+1, h.lines.length-1);
+    say([{who:'Watch', text:h.lines[lvl]}]);
+  }
+
+  /* ---------- end card ---------- */
+  var ENDINGS = {
+    setting1: {
+      heading: 'End of setting one',
+      lines: [
+        'The water closes over the lamp. Three hours of air and the spool is below me.',
+        'The record notes the diver has entered deck two.',
+        'That is one of us keeping a record.'
+      ],
+      next: 'Deck two is next'
+    }
+  };
+
+  function finish(id){
+    state.flags['finished.' + id] = true; save();
+    var e = ENDINGS[id] || {lines: []};
+    var d = document.createElement('div');
+    d.style.cssText = 'position:absolute;inset:0;background:#04080a;display:flex;flex-direction:column;'
+      + 'justify-content:center;align-items:center;padding:0 34px;text-align:center;'
+      + 'opacity:0;transition:opacity .5s ease;z-index:20';
+    d.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); });
+
+    /* the heading is the fact: what has ended, not where she is */
+    var h = document.createElement('div');
+    h.textContent = e.heading || '';
+    h.style.cssText = 'font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10.5px;'
+      + 'letter-spacing:.32em;text-transform:uppercase;color:#d9a441;margin-bottom:30px';
+    d.appendChild(h);
+
+    (e.lines || []).forEach(function(txt){
+      var q = document.createElement('p');
+      q.textContent = txt;
+      q.style.cssText = 'font-size:15px;line-height:1.5;color:#e9e5da;max-width:30ch;margin-bottom:14px';
+      d.appendChild(q);
+    });
+
+    /* the pull forward reads as a promise, not a location, and stays plain */
+    if(e.next){
+      var n = document.createElement('div');
+      n.textContent = e.next;
+      n.style.cssText = 'font-size:13px;color:rgba(233,229,218,.5);margin:14px 0 30px';
+      d.appendChild(n);
+    }
+
+    var b = document.createElement('button');
+    b.textContent = 'Begin again';
+    b.style.cssText = 'padding:12px 22px;border:1px solid rgba(217,164,65,.45);border-radius:8px;'
+      + 'background:rgba(217,164,65,.08);color:#e9e5da;font-family:"DejaVu Sans",system-ui,sans-serif;'
+      + 'font-size:13px;letter-spacing:.06em';
+    b.onclick = function(ev){
+      ev.stopPropagation();
+      try { localStorage.removeItem(SAVE_KEY); } catch(err){}
+      location.reload();
+    };
+    d.appendChild(b);
+    el.stage.appendChild(d);
+    requestAnimationFrame(function(){ d.style.opacity = 1; });
+  }
+
+  /* ---------- boot ---------- */
+  function boot(){
+    load();
+    var q = new URLSearchParams(location.search);
+    if(q.get('room') && ROOMS[q.get('room')]){ state.room = q.get('room'); }
+    renderInv();
+    enterRoom(state.room, {at:0.22});
+    requestAnimationFrame(loop);
+  }
+
+  el.stage.addEventListener('pointerdown', function(e){
+    var r = el.stage.getBoundingClientRect();
+    var x = (e.clientX - r.left) * (W/r.width);
+    if(!typing) walkTo(x);
+  });
+  el.kitbtn.addEventListener('pointerdown', function(e){
+    e.stopPropagation();
+    el.drawer.classList.toggle('open');
+  });
+  el.hintbtn.addEventListener('pointerdown', function(e){
+    e.stopPropagation();
+    hint();
+  });
+
+  window.VESPER = {state:state, say:say, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish,
+    reset:function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }};
+
+  document.fonts.ready.then(boot);
+})();
