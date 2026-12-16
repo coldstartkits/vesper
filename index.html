@@ -198,28 +198,19 @@ ROOMS.r1 = {
     {id:'r1.toR2', exit:true, rect:[0.925,0.400,0.075,0.200],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.enterRoom('r2'); return; }
-       VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
-                   {who:'Mara', text:'Noted. I need what is inside it.'},
-                   {who:'Watch', text:'Your requirement is recorded. A key is not.'}]);
-     },
-     look:[{who:'Mara', text:'The tool store door. There is a keypad beside it.'}]},
-    {id:'r1.keypad', rect:[0.775,0.235,0.070,0.100],
-     look:[{who:'Mara', text:'The locker handle, and four pale patches worn into the paint beside it.'},
-           {who:'Mara', text:'A hand went there often enough to take the finish off. There is no pad on it now.'}],
-     use:function(s){
-       if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'It is already open.'}]); return; }
        if(s.flags.codeKnown){
          s.flags.storeOpen = true; VESPER.save();
-         VESPER.say([{who:'Watch', text:'The tool store is open. The method was not force.'},
-                     {who:'Mara', text:'The method was the code.'}]);
-         return;
+         VESPER.say([
+           {who:'Mara', text:'Four digits into the catch beside the door. ' + STORE_CODE_SPOKEN},
+           {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
+           {who:'Mara', text:'The method was the code. The door is back.'}]);
+         VESPER.buildHotspotsNow(); return;
        }
-       VESPER.say([{who:'Mara', text:'WATCH. The keypad.'},
-                   {who:'Watch', text:'The door requires a code. No code is in the record.'},
-                   {who:'Mara', text:'Where would a code be, if it were in the record?'},
-                   {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
-                   {who:'Mara', text:'Then I will go and read the walls.'}]);
-     }},
+       VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
+                   {who:'Mara', text:'Noted. I need what is inside it.'},
+                   {who:'Watch', text:'The door takes four digits. No code is in the record.'}]);
+     },
+     look:[{who:'Mara', text:'The tool store door. There is a keypad beside it, four digits, and the top row is worn pale.'}]},
     {id:'r1.toR3', exit:true, rect:[0.000,0.430,0.060,0.200], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
     {id:'r1.toR4', exit:true, rect:[0.300,0.000,0.160,0.075], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
   ],
@@ -548,7 +539,7 @@ ROOMS.r5 = {
       'The gauge is falling. The hatch is the thing between you and the rest of the contract.',
       'The wheel turns once the pressure is off it. The pressure is off it.',
       'Turn the hatch wheel. Then decide whether the water is a reason or a door.']},
-    {when:function(s){ return s.flags.hatchOpen; }, lines:['The hatch is open. The way down is water, and the water is going down.']}
+    {when:function(s){ return s.flags.hatchOpen; }, lines:['The hatch is open. It will take my weight. The hatch is the way down.']}
   ]
 };
 
@@ -741,7 +732,6 @@ ROOMS.r5 = {
       if(o.hidden && o.hidden(state)) return;
       var b = document.createElement('div');
       b.className = 'hot';
-      b.setAttribute('data-id', o.id);
       /* the exit band runs to the edge of the room and overlaps whatever is painted there,
          so it has to sit under the things the player is meant to tap */
       b.style.zIndex = o.exit ? 1 : 2;

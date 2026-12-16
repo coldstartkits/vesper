@@ -22,8 +22,9 @@
  },
  {
   "room": "r1",
-  "object": "r1.keypad",
-  "expectFlag": "storeOpen"
+  "object": "r1.toR2",
+  "expectFlag": "storeOpen",
+  "note": "the store door takes the code"
  },
  {
   "room": "r1",
