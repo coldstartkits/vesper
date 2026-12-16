@@ -19,22 +19,23 @@
   .actor img{display:block;width:auto;height:auto;filter:brightness(.86) saturate(.74) contrast(1.08)}
   .shadow{position:absolute;left:0;top:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.15) 68%,transparent 78%);filter:blur(1px)}
   .lamp{position:absolute;left:0;top:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(255,201,128,.20) 0%,rgba(255,190,110,.08) 45%,transparent 72%);filter:blur(2px)}
-  .hotspots{position:absolute;inset:0}
+  .hotspots{position:absolute;inset:0;z-index:2}
   .hot{position:absolute;border-radius:6px}
   .loc{position:absolute;top:16px;left:18px;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.5)}
   .loc b{display:block;font-weight:400;color:rgba(233,229,218,.82);font-size:10.5px;letter-spacing:.18em}
-  .topright{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+  .topright{position:absolute;top:12px;right:12px;z-index:6;display:flex;gap:6px}
   .btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(233,229,218,.18);background:rgba(6,12,14,.42);display:flex;align-items:center;justify-content:center;color:rgba(233,229,218,.72);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:11px;letter-spacing:.06em}
   .btn svg{width:17px;height:17px}
-  .panel{position:absolute;left:0;right:0;bottom:0;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
-  .panel.show{opacity:1;transform:none}
+  .btn.wide{width:auto;padding:0 13px;font-size:10px;letter-spacing:.16em}
+  .panel{position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
+  .panel.show{opacity:1;transform:none;pointer-events:auto}
   .speaker{font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
   .line{font-size:17px;line-height:1.38;color:var(--ink);max-width:33ch}
   .choices{display:none;flex-direction:column;gap:8px;margin-top:12px}
   .choice{text-align:left;padding:11px 14px;border:1px solid rgba(217,164,65,.45);border-radius:8px;background:rgba(217,164,65,.08);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:14px;line-height:1.3}
   .rule{margin-top:12px;height:1px;background:rgba(233,229,218,.10)}
   .foot{margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(233,229,218,.32)}
-  .drawer{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 18px;background:rgba(3,7,9,.95);border-top:1px solid rgba(233,229,218,.10);transform:translateY(100%);transition:transform .25s ease}
+  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:rgba(3,7,9,.95);border-top:1px solid rgba(233,229,218,.10);transform:translateY(100%);transition:transform .25s ease}
   .drawer.open{transform:none}
   .items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
   .item{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:12px;letter-spacing:.04em}
@@ -55,7 +56,7 @@
 
   <div class="loc" id="loc"></div>
   <div class="topright">
-    <div class="btn" id="hintbtn" title="Ask Watch">W</div>
+    <div class="btn wide" id="hintbtn" title="Ask Watch for a hint">HINT</div>
     <div class="btn" id="kitbtn" title="Kit">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
         <path d="M4 8h16l-1.4 11.2a1 1 0 0 1-1 .8H6.4a1 1 0 0 1-1-.8L4 8Z"/>
@@ -135,8 +136,12 @@ ROOMS.r1 = {
        if(s.flags.pumpRunning){ VESPER.enterRoom('r5'); return; }
        VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
      }},
-    {id:'r1.wheel', rect:[0.575,0.30,0.10,0.10], look:[
-      {who:'Mara', text:'Brass, worn smooth in the middle. Hands did that, not water.'}]},
+    {id:'r1.wheel', rect:[0.52,0.24,0.22,0.14],
+     look:[{who:'Mara', text:'Brass, worn smooth in the middle. Hands did that, not water.'}],
+     use:function(s){
+       if(s.flags.pumpRunning){ VESPER.enterRoom('r5'); return; }
+       VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
+     }},
     {id:'r1.pump', rect:[0.02,0.20,0.20,0.22], look:[
       {who:'Mara', text:'The pump. Dead, and the casing is warm, which is the wrong way round.'}],
      use:function(s){
@@ -895,7 +900,7 @@ ROOMS.r10 = {
   var SAVE_KEY = 'vesper.save.v1';
   var W = 390, H = 844;
 
-  var state = { room:'r9', inv:[], flags:{}, t0:Date.now() };
+  var state = { room:'r9', inv:['lamp'], flags:{}, t0:Date.now() };
 
   var el = {};
   ['stage','plate','actor','sprite','shadow','lamp','panel','speaker','line','loc','kitbtn','drawer','items','hintbtn','hotspots','fade','choices'].forEach(function(id){
@@ -1095,7 +1100,7 @@ ROOMS.r10 = {
     if(o.go && !o.use){ VESPER.enterRoom(o.go); return; }
     if(o.take){ return doTake(o); }
     if(o.open){ return doOpen(o); }
-    if(o.use){ return o.use(state); }
+    if(o.use){ var r = o.use(state); buildHotspots(ROOMS[state.room]); return r; }
     look(o);
   }
 
@@ -1128,6 +1133,10 @@ ROOMS.r10 = {
   }
 
   function useOn(item, o){
+    /* selecting the item an object says it needs is the obvious action, so it must work.
+       Without this, using the pry bar on the jammed locker is refused while a bare tap
+       opens it, which is the fiction contradicting the interaction. */
+    if(o.open && o.needs && o.needs === item) return doOpen(o);
     var fn = o.onItem && o.onItem[item];
     if(fn) return say(typeof fn === 'function' ? fn(state) : fn);
     if(o.use) return o.use(state, item);
@@ -1255,4 +1264,4 @@ ROOMS.r10 = {
 
 </script>
 </body>
-  </html>
+</html>
