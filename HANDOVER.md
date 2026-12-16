@@ -192,6 +192,12 @@ could do something the player could not.
    the hotspot was never added. It survived because the test set the flag and reloaded,
    and a reload rebuilds everything.
 
+A test that only passes once you stop asking the question is worse than no test, because
+it produces a report that says the thing works. On 16 December a scripted run reported
+`NO ITEM crew tag` and the script was changed until the item appeared. The item appeared
+because the script was calling the handler directly. The game was broken and the report
+said it worked.
+
 `tools/harness.js` now fails on all three. It was proved by breaking it: remove the lamp
 from the starting inventory and it stops; remove the hotspot rebuild and it stops.
 
@@ -208,3 +214,19 @@ from the starting inventory and it stops; remove the hotspot rebuild and it stop
    build throws, which is how the first TypeError got out.
 
 Publishing is in `tools/publish.md`. Live is an output of the repo, not a file to edit.
+
+### The fifth, and the general form
+
+The kit could not be tapped. The dialogue panel sat over the drawer in the same strip,
+stayed in the DOM when it had nothing to say, and swallowed every tap on an item. So the
+lamp could not be selected by thumb, and the lamp is the first gate of the game.
+
+Fixed by `pointer-events:none` on an idle panel, the drawer above the panel, and the
+drawer clearing the home indicator. And guarded by `tools/tap-test.js`, which walks every
+hotspot, every kit item and every header button, dispatches a real tap at the centre, and
+asserts that `document.elementFromPoint` returns the element itself. A handler test cannot
+see this class of defect; a coordinate can.
+
+It found two more the same afternoon: the hatch and its wheel occupied the same rect so
+one shadowed the other, and the kit items answered `click` while every other control
+answered `pointerup`. Both are fixed; the game has one interaction model now.
