@@ -65,7 +65,7 @@ for(const s of SHIPPED_PAGES){
      nothing was looking at: it opened in the recorder room, then it carried 210px JPEGs
      inlined as base64 and the rooms went soft. Both faults were in this file and nowhere
      else, so this is the file that gets checked. */
-  const refs = [...new Set(html.match(/assets\/[A-Za-z0-9._-]+\.png/g) || [])];
+  const refs = [...new Set(html.match(/assets\/[A-Za-z0-9._-]+\.(?:png|webp)/g) || [])];
   check(refs.length > 0, s.file + ' references assets/ (' + refs.length + ' files)');
   for(const r of refs) check(fs.existsSync(path.join(root, r)), s.file + ' references ' + r + ' and it exists');
   const inlined = (html.match(/data:image\/[a-z]+;base64,/g) || []).length;

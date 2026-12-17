@@ -158,3 +158,19 @@ that reads like a report about the present. On 17 December an hour went on actin
 written seventy minutes before the fixes it asked for were published. The live page is at
 https://coldstartkits.github.io/vesper/ and `curl -s URL | wc -c` plus `sha256sum` names it in
 two seconds.
+
+## 17 Dec, the plates as WebP
+The plates were PNG: 9.59 MB for ten files, and a room took about five seconds to appear, so
+rooms opened black. Re-encoded as WebP at the same pixel dimensions, quality 82, method 6:
+
+  room-pump   1,757,003 -> 139,846   12.6x      walk1  308,230 -> 50,586   6.1x
+  room-r3     1,317,787 ->  98,252   13.4x      walk2  288,248 -> 46,928   6.1x
+  room-r4     1,498,523 -> 107,318   14.0x      walk3  329,556 -> 53,914   6.1x
+  room-r5     1,614,241 -> 127,124   12.7x      walk4  329,104 -> 53,318   6.2x
+  toolstore   1,794,329 -> 154,584   11.6x      idle   354,338 -> 65,122   5.4x
+  total       9,591,359 -> 896,992   10.7x
+
+Checked at 1:1 against the PNG in the busiest plate: no visible difference in the gradients,
+the grain or the edges. The root page preloads the pump-room plate and the idle sprite and
+lets the rest arrive on entry, at about a tenth of the weight. The PNGs stay in assets/ for
+now; nothing references them.

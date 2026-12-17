@@ -76,6 +76,8 @@
   }
   .fade.on{opacity:1}
 </style>
+<link rel="preload" as="image" href="assets/room-pump.webp">
+<link rel="preload" as="image" href="assets/idle.webp">
 </head>
 <body>
 <div class="desktoptitle"><b>Vesper</b><span>a short game about a flooded station and the record it kept</span></div>
@@ -115,8 +117,8 @@
    Rects commented "unplaced" sit on a surface with no painted silhouette: the text
    exists but the plate does not contain the object. Repaint or cut before shipping. */
 
-var IDLE = 'assets/idle.png';
-var POSES = ['assets/walk1.png','assets/walk2.png','assets/walk3.png','assets/walk4.png'];
+var IDLE = 'assets/idle.webp';
+var POSES = ['assets/walk1.webp','assets/walk2.webp','assets/walk3.webp','assets/walk4.webp'];
 
 /* the tool store code. One place. The whiteboard reveal, the keypad and the hint
    ladder all read this, so they cannot drift apart. */
@@ -139,7 +141,7 @@ var ROOMS = {};
 
 ROOMS.r1 = {
   name:'Vesper', sub:'Deck 3 / Pump room',
-  plate:'assets/room-pump.png',
+  plate:'assets/room-pump.webp',
   entry:0.24,
   walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
   onEnter:[
@@ -169,7 +171,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'Brass gauges, all at zero. All but one, which sits at four and does not move.'}]},
     {id:'r1.locker', rect:[0.855,0.170,0.125,0.200], open:[
       {who:'Mara', text:'The door gives with a sound like a held breath. Hale’s kit. His tag is on the hook.'},
-      {who:'Mara', text:'Hale. I know the name. I did not know it was hanging on a hook down here.'},
+      {who:'Mara', text:'Hale. I know the name.'},
       {who:'Watch', text:'Acquaintance is not part of the inquiry.'},
       {who:'Mara', text:'No. It is part of mine.'}],
      needs:'prybar', gives:'tag',
@@ -229,7 +231,7 @@ ROOMS.r1 = {
 
 ROOMS.r2 = {
   name:'Vesper', sub:'Deck 3 / Tool store',
-  plate:'assets/room-toolstore.png',
+  plate:'assets/room-toolstore.webp',
   entry:0.30,
   walk:{x0:0.06, x1:0.94, y0:0.440, dy:0.020, h0:0.166, dh:0.012, hs:0.75, dyOff:16},
   onEnter:[
@@ -308,7 +310,7 @@ ROOMS.r2 = {
 
 ROOMS.r3 = {
   name:'Vesper', sub:'Deck 3 / Crew office',
-  plate:'assets/room-r3.png',
+  plate:'assets/room-r3.webp',
   entry:0.34,
   walk:{x0:0.06, x1:0.94, y0:0.315, dy:0.022, h0:0.158, dh:0.012, hs:0.75, dyOff:16},
   onEnter:[
@@ -381,7 +383,7 @@ ROOMS.r3 = {
          {who:'Mara', text:'The crew photograph. One face folded back so it is not in the picture.'},
          {who:'Watch', text:'The photograph is not part of the inquiry.'},
          {who:'Mara', text:'I have his tag in my pocket. The fold is his face.'},
-         {who:'Mara', text:'Somebody folded him out of the picture and left him on a hook. That was a decision.'},
+         {who:'Mara', text:'Somebody folded him out of the picture and left him on a hook.'},
          {who:'Watch', text:'The record notes the fold. The record does not note a decision.'}];
        return [
          {who:'Mara', text:'A crew photograph. One face folded back so it is not in the picture.'},
@@ -416,7 +418,7 @@ ROOMS.r3 = {
 
 ROOMS.r4 = {
   name:'Vesper', sub:'Deck 3 / Generator room',
-  plate:'assets/room-r4.png',
+  plate:'assets/room-r4.webp',
   entry:0.28,
   walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
   onEnter:[
@@ -453,7 +455,6 @@ ROOMS.r4 = {
            {who:'Watch', text:'The record does not require your name. It requires a name.'},
            {who:'Watch', text:'Eleven years I have held a space open for one.'},
            {who:'Mara', text:'You wanted a name. Any name.'},
-           {who:'Watch', text:'I wanted the inquiry to close.'},
            {who:'Mara', text:'It is not closed. It is signed.'}];
        }
        return [
@@ -514,7 +515,7 @@ ROOMS.r4 = {
 
 ROOMS.r5 = {
   name:'Vesper', sub:'Deck 3 / Hatch',
-  plate:'assets/room-r5.png',
+  plate:'assets/room-r5.webp',
   entry:0.30,
   walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
   onEnter:[

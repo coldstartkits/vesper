@@ -57,7 +57,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'Brass gauges, all at zero. All but one, which sits at four and does not move.'}]},
     {id:'r1.locker', rect:[0.855,0.170,0.125,0.200], open:[
       {who:'Mara', text:'The door gives with a sound like a held breath. Hale’s kit. His tag is on the hook.'},
-      {who:'Mara', text:'Hale. I know the name. I did not know it was hanging on a hook down here.'},
+      {who:'Mara', text:'Hale. I know the name.'},
       {who:'Watch', text:'Acquaintance is not part of the inquiry.'},
       {who:'Mara', text:'No. It is part of mine.'}],
      needs:'prybar', gives:'tag',
@@ -269,7 +269,7 @@ ROOMS.r3 = {
          {who:'Mara', text:'The crew photograph. One face folded back so it is not in the picture.'},
          {who:'Watch', text:'The photograph is not part of the inquiry.'},
          {who:'Mara', text:'I have his tag in my pocket. The fold is his face.'},
-         {who:'Mara', text:'Somebody folded him out of the picture and left him on a hook. That was a decision.'},
+         {who:'Mara', text:'Somebody folded him out of the picture and left him on a hook.'},
          {who:'Watch', text:'The record notes the fold. The record does not note a decision.'}];
        return [
          {who:'Mara', text:'A crew photograph. One face folded back so it is not in the picture.'},
@@ -341,7 +341,6 @@ ROOMS.r4 = {
            {who:'Watch', text:'The record does not require your name. It requires a name.'},
            {who:'Watch', text:'Eleven years I have held a space open for one.'},
            {who:'Mara', text:'You wanted a name. Any name.'},
-           {who:'Watch', text:'I wanted the inquiry to close.'},
            {who:'Mara', text:'It is not closed. It is signed.'}];
        }
        return [
