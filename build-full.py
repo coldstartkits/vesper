@@ -1,7 +1,8 @@
 import pathlib, re
 
-g = pathlib.Path('/downloads/vesper/game')
-d = pathlib.Path('/downloads/vesper/deploy/full')
+root = pathlib.Path(__file__).resolve().parent
+g = root / 'game'
+d = root / 'deploy' / 'full'
 html = (g / 'index.html').read_text()
 data = (g / 'data.js').read_text()
 eng = (g / 'engine.js').read_text()
