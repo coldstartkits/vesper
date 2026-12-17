@@ -150,3 +150,11 @@ away, and that build was committed to the repo root, so the public page opened o
 The builder no longer touches the start room and asserts `r1`; the harness asserts `r1` in
 the engine and in both built files. HANDOVER section 8 records why: a test that jumps to a
 room never sees the room the game starts in.
+
+## 17 Dec, the rule about playtests
+Every playtest brief names the build it is playing, by hash or by publish time, and every report
+opens with the build it saw. A playtest against a build nobody named is a report about the past
+that reads like a report about the present. On 17 December an hour went on acting on a report
+written seventy minutes before the fixes it asked for were published. The live page is at
+https://coldstartkits.github.io/vesper/ and `curl -s URL | wc -c` plus `sha256sum` names it in
+two seconds.

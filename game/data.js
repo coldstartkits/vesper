@@ -56,7 +56,10 @@ ROOMS.r1 = {
     {id:'r1.gauges', rect:[0.06,0.10,0.13,0.08], look:[
       {who:'Mara', text:'Brass gauges, all at zero. All but one, which sits at four and does not move.'}]},
     {id:'r1.locker', rect:[0.855,0.170,0.125,0.200], open:[
-      {who:'Mara', text:'The door gives with a sound like a held breath. Hale’s kit. His tag is on the hook.'}],
+      {who:'Mara', text:'The door gives with a sound like a held breath. Hale’s kit. His tag is on the hook.'},
+      {who:'Mara', text:'Hale. I know the name. I did not know it was hanging on a hook down here.'},
+      {who:'Watch', text:'Acquaintance is not part of the inquiry.'},
+      {who:'Mara', text:'No. It is part of mine.'}],
      needs:'prybar', gives:'tag',
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
     {id:'r1.case', rect:[0.74,0.33,0.09,0.05], look:[
@@ -260,9 +263,18 @@ ROOMS.r3 = {
     {id:'r3.window', rect:[0.530,0.110,0.200,0.100], look:[
       {who:'Mara', text:'The hatch from here. Somebody stood at this glass and wiped a hole in it.'},
       {who:'Watch', text:'The glass is not required to be clean.'}]},
-    {id:'r3.noticeboard', rect:[0.316,0.134,0.098,0.057], look:[
-      {who:'Mara', text:'A crew photograph. One face folded back so it is not in the picture.'},
-      {who:'Watch', text:'The photograph is not part of the inquiry.'}]},
+    {id:'r3.noticeboard', rect:[0.316,0.134,0.098,0.057],
+     look:function(s){
+       if(VESPER.has('tag')) return [
+         {who:'Mara', text:'The crew photograph. One face folded back so it is not in the picture.'},
+         {who:'Watch', text:'The photograph is not part of the inquiry.'},
+         {who:'Mara', text:'I have his tag in my pocket. The fold is his face.'},
+         {who:'Mara', text:'Somebody folded him out of the picture and left him on a hook. That was a decision.'},
+         {who:'Watch', text:'The record notes the fold. The record does not note a decision.'}];
+       return [
+         {who:'Mara', text:'A crew photograph. One face folded back so it is not in the picture.'},
+         {who:'Watch', text:'The photograph is not part of the inquiry.'}];
+     }},
     {id:'r3.calendar', rect:[0.427,0.141,0.070,0.048], look:[
       {who:'Mara', text:'November the fourteenth. Ringed, in pencil, eleven years ago.'},
       {who:'Watch', text:'The date is recorded. The reason is not.'}]},
@@ -326,7 +338,11 @@ ROOMS.r4 = {
            {who:'Mara', text:'Tag in the slot. Amber to green.'},
            {who:'Watch', text:'The record now holds a name.'},
            {who:'Mara', text:'It is not my name.'},
-           {who:'Watch', text:'The record does not require your name. It requires a name.'}];
+           {who:'Watch', text:'The record does not require your name. It requires a name.'},
+           {who:'Watch', text:'Eleven years I have held a space open for one.'},
+           {who:'Mara', text:'You wanted a name. Any name.'},
+           {who:'Watch', text:'I wanted the inquiry to close.'},
+           {who:'Mara', text:'It is not closed. It is signed.'}];
        }
        return [
          {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
