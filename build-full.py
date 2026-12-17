@@ -2,7 +2,6 @@ import pathlib, re
 
 root = pathlib.Path(__file__).resolve().parent
 g = root / 'game'
-d = root / 'deploy' / 'full'
 html = (g / 'index.html').read_text()
 data = (g / 'data.js').read_text()
 eng = (g / 'engine.js').read_text()
@@ -48,5 +47,5 @@ html = html.replace('<meta name="viewport" content="width=device-width,initial-s
 html = html.replace('<script src="data.js"></script>\n<script src="engine.js"></script>',
   '<script>\n' + data + '\n</script>\n<script>\n' + eng + '\n</script>\n'
   '<script data-goatcounter="https://coldstartkits.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>')
-(d / 'index.html').write_text(html)
+(root / 'index.html').write_text(html)
 print('rebuilt full', len(html) // 1024, 'KB', 'has idle 404 path:', '../idle.png' in html)
