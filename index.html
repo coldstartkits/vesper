@@ -22,6 +22,10 @@
      which squashes the plate. The aspect lives in one place, in the engine. */
   .stage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:390px;height:844px;overflow:hidden;background:#04080a;font-family:"DejaVu Serif",Georgia,serif}
   .plate{position:absolute;inset:0;background-size:100% 100%;background-position:center}
+  /* a room change has to feel like one. Without a cue the player's first thought on
+     arriving somewhere new is that the game broke. */
+  @keyframes roomin{from{opacity:.15;transform:scale(1.015)}to{opacity:1;transform:none}}
+  .plate.enter{animation:roomin .30s ease-out}
   .plate.placeholder{background:radial-gradient(120% 90% at 50% 35%,#16323a 0%,#0a161c 55%,#04080a 100%)}
   .plate.placeholder:after{content:attr(data-title);position:absolute;left:0;right:0;top:44%;text-align:center;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.28)}
   .scrim{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,transparent 45%,rgba(2,6,8,.5) 100%);pointer-events:none}
@@ -39,7 +43,9 @@
   .exitmark.right:before{background:linear-gradient(to left,rgba(233,190,90,.42),rgba(217,164,65,0))}
   .exitmark.top:before{background:linear-gradient(to bottom,rgba(233,190,90,.36),rgba(217,164,65,0))}
   .exitmark.bottom:before{background:linear-gradient(to top,rgba(233,190,90,.36),rgba(217,164,65,0))}
-  .exitmark:after{content:'';position:absolute;width:0;height:0;border:7px solid transparent}
+  /* the chevron was the same value as the lamp glare and the rivets around it: at 1:1 on a
+     phone it was a smudge. Bigger, brighter, and seated on a shadow so it reads on any paint. */
+  .exitmark:after{content:'';position:absolute;width:0;height:0;border:10px solid transparent;filter:drop-shadow(0 0 6px rgba(0,0,0,.95)) drop-shadow(0 0 3px rgba(240,206,140,.85))}
   .exitmark.left:after{left:6px;top:50%;margin-top:-5px;border-right-color:rgba(240,206,140,.92)}
   .exitmark.right:after{right:6px;top:50%;margin-top:-5px;border-left-color:rgba(240,206,140,.92)}
   .exitmark.top:after{top:7px;left:50%;margin-left:-5px;border-bottom-color:rgba(240,206,140,.85)}
@@ -66,7 +72,7 @@
   .choice{text-align:left;padding:11px 14px;border:1px solid rgba(217,164,65,.45);border-radius:8px;background:rgba(217,164,65,.08);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:14px;line-height:1.3}
   .rule{margin-top:12px;height:1px;background:rgba(233,229,218,.10)}
   .foot{margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(233,229,218,.32)}
-  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:rgba(3,7,9,.95);border-top:1px solid rgba(233,229,218,.10);transform:translateY(100%);transition:transform .25s ease}
+  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:#04080a;border-top:1px solid rgba(233,229,218,.14);box-shadow:0 -14px 28px rgba(0,0,0,.55);transform:translateY(100%);transition:transform .25s ease}
   .drawer.open{transform:none}
   .items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
   .item{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:12px;letter-spacing:.04em}
@@ -196,7 +202,8 @@ ROOMS.r1 = {
       {who:'Mara', text:'The door gives with a sound like a held breath. Hale’s kit. His tag is on the hook.'},
       {who:'Mara', text:'Hale. I know the name.'},
       {who:'Watch', text:'Acquaintance is not part of the inquiry.'},
-      {who:'Mara', text:'No. It is part of mine.'}],
+      {who:'Mara', text:'No. It is part of mine.'},
+      {who:'Mara', text:'His tag is on the hook. I take it.'}],
      needs:'prybar', gives:'tag', already:'lockerOpen',
      reopened:[{who:'Mara', text:'Open. The bolt is already back. Hale’s kit is still on the shelf.'}],
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
@@ -218,24 +225,24 @@ ROOMS.r1 = {
        /* the door is painted and the door takes the code, so the door opens the pad.
           A player with the digits types them; a player without them types what they
           think and is told, in the station's voice, that it is wrong. */
+       /* one object, one interaction: the pad opens on the first tap and the line plays
+          behind it. Two taps of narration before anything happens read as a dead door. */
        VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
-                   {who:'Mara', text:'The catch takes four digits. The paint there is worn pale.'}],
-         function(){
-           VESPER.keypad({answer: STORE_CODE, onDone: function(ok){
-             if(ok){
-               s.flags.storeOpen = true; VESPER.save();
-               VESPER.say([
-                 {who:'Mara', text:'Four digits into the catch beside the door. ' + STORE_CODE_SPOKEN},
-                 {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
-                 {who:'Mara', text:'The method was the code. The door is back.'}]);
-               VESPER.buildHotspotsNow();
-             } else {
-               VESPER.say([
-                 {who:'Watch', text:'The door remains closed. That is not the code.'},
-                 {who:'Mara', text:'Then it is four other digits.'}]);
-             }
-           }});
-         });
+                   {who:'Mara', text:'The catch takes four digits. The paint there is worn pale.'}]);
+       VESPER.keypad({answer: STORE_CODE, onDone: function(ok){
+         if(ok){
+           s.flags.storeOpen = true; VESPER.save();
+           VESPER.say([
+             {who:'Mara', text:'Four digits into the catch beside the door. ' + STORE_CODE_SPOKEN},
+             {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
+             {who:'Mara', text:'The method was the code. The door is back.'}]);
+           VESPER.buildHotspotsNow();
+         } else {
+           VESPER.say([
+             {who:'Watch', text:'The door remains closed. That is not the code.'},
+             {who:'Mara', text:'Then it is four other digits.'}]);
+         }
+       }});
      },
      look:[{who:'Mara', text:'The tool store door. The catch beside it takes four digits, and the paint is worn pale where a hand went.'}]},
     {id:'r1.toR3', exit:true, rect:[0.000,0.430,0.060,0.200], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
@@ -292,14 +299,15 @@ ROOMS.r2 = {
          {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
          {who:'Mara', text:'Then I will go and read the walls.'}]);
      }},
-    {id:'r2.prybar', rect:[0.14,0.26,0.10,0.06], hidden:function(s){ return !s.flags.storeOpen; },
+    {id:'r2.prybar', rect:[0.14,0.26,0.10,0.06], hidden:function(s){ return !s.flags.storeOpen || s.flags.tookPrybar; },
+     onTaken:function(s){ s.flags.tookPrybar = true; VESPER.save(); },
      take:[{who:'Mara', text:'Pry bar. I have a use for this.'},
            {who:'Watch', text:'Removal of station property is recorded.'},
            {who:'Mara', text:'Record it.'}], gives:'prybar'},
     {id:'r2.hose', rect:[0.175,0.302,0.085,0.045], hidden:function(s){ return !s.flags.storeOpen; }, /*unplaced*/
-     take:[{who:'Mara', text:'Cut hose. Somebody cut it and left it in the coil.'},
+     look:[{who:'Mara', text:'A cut hose, coiled and left where it was cut.'},
            {who:'Watch', text:'The record has no entry for a cut hose.'},
-           {who:'Mara', text:'Then the record is behind.'}], gives:'hose'},
+           {who:'Mara', text:'Then the record is behind.'}]},
     {id:'r2.batteries', rect:[0.010,0.115,0.130,0.070], look:[
       {who:'Mara', text:'A drawer of batteries. Every one is dead, and every one is dead the same way.'}]},
     {id:'r2.pegboard', rect:[0.30,0.14,0.30,0.14], look:[
@@ -334,7 +342,7 @@ ROOMS.r2 = {
 ROOMS.r3 = {
   name:'Vesper', sub:'Deck 3 / Crew office',
   plate:'assets/room-r3.webp',
-  entry:0.34,
+  entry:0.58,
   walk:{x0:0.06, x1:0.94, y0:0.315, dy:0.022, h0:0.158, dh:0.012, hs:0.75, dyOff:16},
   onEnter:[
     {who:'Watch', text:'The crew office is dry. It is the driest room on this deck.'},
@@ -384,8 +392,8 @@ ROOMS.r3 = {
      look:[{who:'Mara', text:'WATCH’s terminal. A cursor blinking in a field that wants a name.'}],
      use:function(s){
        if(s.flags.terminalUsed) return [
-         {who:'Watch', text:'The record is waiting for a name it already has.'},
-         {who:'Mara', text:'Then the record can wait with it.'}];
+         {who:'Watch', text:'This terminal is not for the diver. Nothing you say to it will be entered.'},
+         {who:'Mara', text:'Then I will stop saying things to it.'}];
        s.flags.terminalUsed = true; VESPER.save();
        return [
          {who:'Watch', text:'State your purpose.'},
@@ -456,39 +464,31 @@ ROOMS.r4 = {
       {who:'Mara', text:'The note is a third low. It has been a third low a long time.'},
       {who:'Watch', text:'The generator is within tolerance.'},
       {who:'Mara', text:'It is not.'}]},
-    {id:'r4.panel', rect:[0.42,0.18,0.12,0.11], look:[
-      {who:'Mara', text:'Every breaker closed but one. That one has been wired around with a length of copper.'}]},
-    {id:'r4.crewlist', rect:[0.12,0.16,0.15,0.08], look:[
-      {who:'Mara', text:'Four names. Hale is the last one.'},
-      {who:'Watch', text:'Hale is on the crew list. Hale is not present.'},
-      {who:'Mara', text:'There is a space after his name.'},
-      {who:'Watch', text:'The space is for a name. The record does not hold the name.'},
-      {who:'Mara', text:'Somebody has wiped the dust off that space.'}]},
-    {id:'r4.reader', rect:[0.60,0.26,0.09,0.08],
-     look:[{who:'Mara', text:'Amber. Not red.'},
+        {id:'r4.reader', rect:[0.60,0.222,0.09,0.075],
+     look:[{who:'Mara', text:'A slot and a lamp over it. The lamp is amber. Amber is not red.'},
            {who:'Watch', text:'Amber is not a refusal.'},
            {who:'Mara', text:'Then it is waiting.'}],
-     use:function(s, item){
-       if(s.flags.logged){ return [{who:'Watch', text:'The record holds a name. It does not need a second.'}]; }
-       if(item === 'tag'){
-         s.flags.logged = true; VESPER.save();
-         return [
-           {who:'Mara', text:'Tag in the slot. Amber to green.'},
-           {who:'Watch', text:'The record now holds a name.'},
-           {who:'Mara', text:'It is not my name.'},
-           {who:'Watch', text:'The record does not require your name. It requires a name.'},
-           {who:'Watch', text:'Eleven years I have held a space open for one.'},
-           {who:'Mara', text:'You wanted a name. Any name.'},
-           {who:'Mara', text:'It is not closed. It is signed.'}];
-       }
-       return [
-         {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
-         {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
-         {who:'Mara', text:'Then it wants something I do not have.'},
-         {who:'Watch', text:'A list of names. You are not carrying one.'}];
-     }},
-    {id:'r4.pumpswitch', rect:[0.28,0.22,0.10,0.10],
-     look:[{who:'Mara', text:'The switch will not close. There is a small screen above it, and the screen is blank.'}],
+     needs:'tag', already:'logged',
+     open:[
+       {who:'Mara', text:'Tag in the slot. The name is held.'},
+       {who:'Watch', text:'The record now holds a name.'},
+       {who:'Mara', text:'It is not my name.'},
+       {who:'Watch', text:'The record does not require your name. It requires a name.'},
+       {who:'Watch', text:'Eleven years I have held a space open for one.'},
+       {who:'Mara', text:'You wanted a name. Any name.'},
+       {who:'Mara', text:'It is not closed. It is signed.'},
+       {who:'Mara', text:'The name holds. The switch beside it has waited a long time for one.'}],
+     reopened:[{who:'Watch', text:'The record holds a name. It does not need a second.'}],
+     locked:[
+       {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
+       {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
+       {who:'Mara', text:'Then it wants something I do not have.'},
+       {who:'Watch', text:'A list of names. You are not carrying one.'}]},
+    {id:'r4.sw1', rect:[0.318,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
+    {id:'r4.sw2', rect:[0.318,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever has not moved in years. The dust on it is even.'}]},
+    {id:'r4.sw3', rect:[0.318,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, up. No label. The paint around it is worn on one side only.'}]},
+    {id:'r4.sw4', rect:[0.318,0.322,0.04,0.03], look:[{who:'Mara', text:'This one is wired, but the wire goes nowhere. It ends in a coil.'}]},
+    {id:'r4.sw5', rect:[0.36,0.226,0.04,0.03], look:[{who:'Mara', text:'The switch will not close. There is a small screen above it, and the screen is blank.'}],
      use:function(s){
        if(s.flags.power){ return [{who:'Mara', text:'It is already live.'}]; }
        if(s.flags.logged){
@@ -501,18 +501,31 @@ ROOMS.r4 = {
        }
        return [
          {who:'Mara', text:'The switch moves a centimetre and stops.'},
-         {who:'Watch', text:'The circuit is not authorised.'},
-         {who:'Mara', text:'Who authorises it?'},
-         {who:'Watch', text:'The crew list does. I read it.'}];
+         {who:'Watch', text:'The circuit is not authorised.'}];
      }},
-    {id:'r4.exhaust', rect:[0.24,0.10,0.10,0.08], look:[
+    {id:'r4.sw6', rect:[0.36,0.258,0.04,0.03], look:[{who:'Mara', text:'A lever, down, and a scratch beside it, like somebody counted.'}]},
+    {id:'r4.sw7', rect:[0.36,0.29,0.04,0.03], look:[{who:'Mara', text:'The lever is bent. It was forced once and it did not survive it.'}]},
+    {id:'r4.sw8', rect:[0.36,0.322,0.04,0.03], look:[{who:'Mara', text:'A blank plate where a lever was. Two screws and a shadow.'}]},
+    {id:'r4.sw9', rect:[0.4,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever moves freely and nothing happens anywhere.'}]},
+    {id:'r4.sw10', rect:[0.4,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever is sealed with a wire and a blank lead tag. The seal is not mine to break.'}]},
+    {id:'r4.sw11', rect:[0.4,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, down, and the paint behind it is the same colour as the paint in front.'}]},
+    {id:'r4.sw12', rect:[0.4,0.322,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
+{id:'r4.exhaust', rect:[0.24,0.10,0.10,0.08], look:[
       {who:'Mara', text:'The heat goes up. Up is the way down.'},
       {who:'Watch', text:'The deck above is at four atmospheres.'},
       {who:'Mara', text:'Then it is warm water at four atmospheres.'}]},
     {id:'r4.defenders', rect:[0.72,0.20,0.08,0.07], look:[
       {who:'Mara', text:'Two pairs on three hooks. The label under the empty hook has been peeled off clean.'}]},
-    {id:'r4.extinguisher', rect:[0.84,0.30,0.06,0.08], look:[
-      {who:'Mara', text:'Serviced nine years ago. Two years after everyone left.'},
+    /* the crew list, back on the riveted plate the handover names: measured at 2x the
+       plate is plate x 108-205, y 243-300. The old box was down on the drive belt. */
+    {id:'r4.crewlist', rect:[0.140,0.145,0.125,0.036], look:[
+      {who:'Mara', text:'Four names under the header. Three have gone soft with damp and there is nothing left to read. Hale’s is the last one, and somebody has wiped the dust off it.'},
+      {who:'Watch', text:'Hale is on the crew list. Hale is not present.'},
+      {who:'Mara', text:'There is a space after his name.'},
+      {who:'Watch', text:'The space is for a name. The record does not hold the name.'},
+      {who:'Mara', text:'Somebody has wiped the dust off that space.'}]},
+    {id:'r4.notice', rect:[0.792,0.219,0.113,0.074], look:[
+      {who:'Mara', text:'A service sheet, pinned. Serviced nine years ago. Two years after everyone left.'},
       {who:'Watch', text:'The record has one service after the evacuation.'},
       {who:'Mara', text:'Then the record stops.'}]},
     {id:'r4.drum', rect:[0.50,0.30,0.08,0.09], look:[
@@ -595,6 +608,14 @@ ROOMS.r5 = {
   var W = 390, H = 844;
 
   var state = { room:'r1', inv:['lamp'], flags:{}, t0:Date.now() };
+  /* ?trace=1 keeps a record of what each tap resolved to and which branch it took. A tap
+     that does nothing leaves no trace anywhere else, and two of tonight's faults were
+     silent in exactly that way. Off unless the flag is in the URL. */
+  var TRACE = /(?:^|[?&])trace=1(?:&|$)/.test(location.search);
+  function tr(){
+    if(!TRACE) return;
+    (window.__trace = window.__trace || []).push([].slice.call(arguments));
+  }
   /* which object last spoke. A tap on the thing that is already talking advances its
      line; a tap on anything else answers that thing now. Without this the door's two
      lines restart every time the player taps the door, and the pad never opens. */
@@ -686,6 +707,12 @@ ROOMS.r5 = {
     placeDrawer();
   }
   el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
+  var foot = document.querySelector('.panel .foot');
+  if(foot) foot.addEventListener('pointerdown', function(e){
+    e.stopPropagation();
+    if(typing && !choosing){ next(); return; }
+    el.panel.classList.remove('done'); el.panel.classList.remove('show'); placeDrawer();
+  });
   /* TAP TO CONTINUE does not say where, so anywhere that is not a control has to work.
      A player who taps the picture on the first line of the game and gets nothing has
      decided the build is broken before the story starts. */
@@ -694,16 +721,38 @@ ROOMS.r5 = {
   /* the tap a player made, answered by the object it is nearest to. Two boxes can
      overlap on a plate (the hose sits over the pry bar on the bench) and the later box
      would win; distance settles it. */
+  /* a way out is the strip along the edge it is drawn on. The band the data draws for an
+     exit can cover a third of the wall, and the paper on the generator-room wall was
+     unreadable across its top sixty pixels because that band ran over it. */
+  function edgeBand(rc){
+    var BW = 0.09, BH = 0.11;
+    var cx = rc[0] + rc[2]/2, cy = rc[1] + rc[3]/2;
+    var clampY = function(v){ return Math.max(0, Math.min(1-BH, v)); };
+    var clampX = function(v){ return Math.max(0, Math.min(1-BW, v)); };
+    /* a plate's exit band rarely lands on exactly 1.0: the crew office's right exit ends at
+       0.98, so a test for 0.999 classified it as a top exit and put its hit area on the
+       ceiling, which is why the right chevron was dead for forty taps. */
+    if(rc[0] + rc[2] >= 0.95) return [1-BW, clampY(cy - BH/2), BW, BH];
+    if(rc[0] <= 0.05)         return [0, clampY(cy - BH/2), BW, BH];
+    if(rc[1] + rc[3] >= 0.95) return [clampX(cx - BW/2), 1-BH, BW, BH];
+    return [clampX(cx - BW/2), clampY(cy - BH/2), BW, BH];
+  }
+
   function objectAt(x, y){
     var r = ROOMS[state.room], best = null, bestD = Infinity;
     var PADX = 0.018*W, PADY = 0.018*H;
     (r.objects||[]).forEach(function(o){
       if(o.hidden && o.hidden(state)) return;
-      var x0 = o.rect[0]*W - PADX, x1 = (o.rect[0]+o.rect[2])*W + PADX;
-      var y0 = o.rect[1]*H - PADY, y1 = (o.rect[1]+o.rect[3])*H + PADY;
+      var rc = o.exit ? edgeBand(o.rect) : o.rect;
+      var x0 = rc[0]*W - PADX, x1 = (rc[0]+rc[2])*W + PADX;
+      var y0 = rc[1]*H - PADY, y1 = (rc[1]+rc[3])*H + PADY;
       if(x < x0 || x > x1 || y < y0 || y > y1) return;
       var cx = (o.rect[0]+o.rect[2]/2)*W, cy = (o.rect[1]+o.rect[3]/2)*H;
       var d = (x-cx)*(x-cx) + (y-cy)*(y-cy);
+      /* an exit band runs along the edge and swallows whatever is painted inside it: the
+         notice on the generator-room wall threw the player out of the room. Anything that
+         is not a band wins against a band, and distance settles it inside a class. */
+      if(o.exit) d += 1e9;
       if(d < bestD){ bestD = d; best = o; }
     });
     return best;
@@ -711,7 +760,13 @@ ROOMS.r5 = {
 
   /* ---------- inventory ---------- */
   function has(id){ return state.inv.indexOf(id) >= 0; }
-  function give(id){ if(!has(id)){ state.inv.push(id); renderInv(); save(); } }
+  function give(id){
+    if(has(id)) return;
+    state.inv.push(id); renderInv();
+    el.drawer.classList.add('open');
+    placeDrawer();
+    save();
+  }
   function take(id){ state.inv = state.inv.filter(function(i){ return i !== id; }); renderInv(); save(); }
   /* the panel is pinned to the bottom of the stage, and the tray was pinned to the same
      edge underneath it, so on a phone the chips were laid out below the viewport: present,
@@ -719,7 +774,13 @@ ROOMS.r5 = {
      currently is, and follows it as the panel grows and shrinks. */
   function placeDrawer(){
     var h = 0;
-    if(el.panel.classList.contains('show') || el.panel.classList.contains('done')) h = el.panel.offsetHeight;
+    /* only while it is open: closed, the tray belongs off the bottom edge, not lying over
+       the first line of the panel. Open, it sits on top of the panel so it cannot eat the
+       line the player is reading. */
+    if(el.drawer.classList.contains('open') &&
+       (el.panel.classList.contains('show') || el.panel.classList.contains('done'))){
+      h = el.panel.offsetHeight;
+    }
     el.drawer.style.bottom = h + 'px';
   }
 
@@ -730,7 +791,8 @@ ROOMS.r5 = {
       var b = document.createElement('button');
       b.className = 'item' + (state.sel === id ? ' sel' : '');
       b.innerHTML = '<span class="dot"></span>' + it.name;
-      b.addEventListener('pointerup', function(e){
+      /* pointerdown, so a second tap reliably puts the item away */
+      b.addEventListener('pointerdown', function(e){
         e.stopPropagation();
         state.sel = (state.sel === id) ? null : id;
         renderInv();
@@ -800,8 +862,11 @@ ROOMS.r5 = {
   }
 
   /* ---------- rooms ---------- */
+  var busyUntil = 0;
   function enterRoom(id, opts){
+    tr('room', id);
     speakingId = null;
+    busyUntil = Date.now() + 340;   /* nothing takes a tap while the room comes up */
     /* the previous room's last line must not follow the player through the door */
     queue = []; typing = false; onDone = null; choosing = false;
     el.panel.classList.remove('show');
@@ -816,8 +881,11 @@ ROOMS.r5 = {
     state.room = id;
     var r = ROOMS[id];
     el.plate.style.backgroundImage = r.placeholder ? 'none' : 'url("' + r.plate + '")';
-    el.plate.classList.toggle('placeholder', !!r.placeholder);
-    el.plate.setAttribute('data-title', r.placeholder || '');
+    el.plate.classList.remove('enter');
+    void el.plate.offsetWidth;          /* restart the cue even for a repeat visit */
+    el.plate.classList.add('enter');
+    el.plate.classList.remove('placeholder');
+    el.plate.removeAttribute('data-title');
     el.loc.innerHTML = '<b>' + r.name + '</b>' + (r.sub || '');
     pos.x = (opts && opts.at != null) ? opts.at*W : (r.entry != null ? r.entry : 0.35)*W;
     buildHotspots(r);
@@ -870,6 +938,11 @@ ROOMS.r5 = {
           m.style.left = ((o.rect[0]-0.05)*100)+'%';
           m.style.width = ((o.rect[2]+0.10)*100)+'%';
           m.style.height = '9%';
+          /* without this the marker had no top and was laid out against the top of the
+             room, behind the header: the one exit that is not on a side edge was the one
+             with nothing drawn at it. */
+          if(side === 'top') m.style.top = (o.rect[1]*100)+'%';
+          else m.style.bottom = (o.rect[1]*100)+'%';
         }
         built.push({b:b, m:m, a:o.rect[2]*o.rect[3]});
         return;
@@ -900,12 +973,16 @@ ROOMS.r5 = {
 
   function act(o){
     speakingId = o.id;
+    tr('act', o.id, 'sel=' + (state.sel||'none'), 'go=' + (o.go||'none'), 'use=' + (!!o.use), 'open=' + (!!o.open));
     if(state.sel){
       var item = state.sel;
       state.sel = null; renderInv();
       return useOn(item, o);
     }
-    if(o.go && !o.use){ VESPER.enterRoom(o.go); return; }
+    if(o.go && !o.use){
+      if(!reachable(o.go)){ say([{who:'Mara', text:'That way is not built yet. Not tonight.'}]); return; }
+      VESPER.enterRoom(o.go); return;
+    }
     if(o.take){ return doTake(o); }
     if(o.open){ return doOpen(o); }
     if(o.use){ var r = o.use(state); emit(r); buildHotspots(ROOMS[state.room]); return; }
@@ -956,7 +1033,12 @@ ROOMS.r5 = {
     var fn = o.onItem && o.onItem[item];
     if(fn) return say(typeof fn === 'function' ? fn(state) : fn);
     if(o.use){ var r = o.use(state, item); emit(r); return; }
-    say(['Nothing happens. ' + ITEMS[item].name + ' is not the answer to that.']);
+    /* the refusal must not replace the description: a player holding something could not
+       read the room at all. The object speaks first, the refusal is the second line. */
+    var own = typeof o.look === 'function' ? o.look(state) : o.look;
+    var lines = (own || []).slice();
+    lines.push({who:'Mara', text:'Not this one. That wants something else.'});
+    say(lines);
   }
 
   /* ---------- the door takes digits ---------- */
@@ -1036,9 +1118,14 @@ ROOMS.r5 = {
   /* Leave a setting: go on to the next room if it is built, otherwise close. One line
      in the data either way, so the live build and the staging build cannot disagree. */
   function exit(id, next){
-    if(next && ROOMS[next]){ enterRoom(next); return; }
+    /* an unpainted room is not a room: the end of a setting closes even if the next
+       setting's rooms exist in the data as placeholders. That is how setting one's ladder
+       walked the player into a black screen with PLATE NOT PAINTED on it. */
+    if(next && ROOMS[next] && !ROOMS[next].placeholder){ enterRoom(next); return; }
     finish(id);
   }
+
+  function reachable(id){ return !!(ROOMS[id] && !ROOMS[id].placeholder); }
 
   /* rooms whose gates change mid-conversation rebuild their hotspots on demand */
   function buildHotspotsNow(){ buildHotspots(ROOMS[state.room]); }
@@ -1094,14 +1181,21 @@ ROOMS.r5 = {
      and every hotspot is a percentage of the stage, so the two only agree while the stage
      has that aspect. */
   var PLATE_AR = 773/1672;
-  function fitStage(){
-    var w = Math.min(window.innerWidth, window.innerHeight*PLATE_AR, 520);
+  var lastFitW = 0;
+  function fitStage(force){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    /* the phone's URL bar changes innerHeight during play, and refitting on that moved the
+       art under the player's thumb: a switch that was third down was somewhere else once a
+       longer line opened. Only a change of width refits. */
+    if(!force && lastFitW && Math.abs(vw - lastFitW) < 40) return;
+    lastFitW = vw;
+    var w = Math.min(vw, vh*PLATE_AR, 520);
     el.stage.style.width = w + 'px';
     el.stage.style.height = (w/PLATE_AR) + 'px';
     placeDrawer();
   }
-  window.addEventListener('resize', fitStage);
-  window.addEventListener('orientationchange', fitStage);
+  window.addEventListener('resize', function(){ fitStage(false); });
+  window.addEventListener('orientationchange', function(){ fitStage(true); });
 
   function boot(){ measure();
     fitStage();
@@ -1115,6 +1209,7 @@ ROOMS.r5 = {
 
   el.stage.addEventListener('pointerdown', function(e){
     try{
+      if(Date.now() < busyUntil) return;
       var t = e.target;
       if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad, #panel')) return;
       var r = el.stage.getBoundingClientRect();
@@ -1122,12 +1217,20 @@ ROOMS.r5 = {
       var x = (e.clientX - r.left) * (W/r.width);
       var y = (e.clientY - r.top) * (H/r.height);
       var o = objectAt(x, y);
+      tr('tap', Math.round(x), Math.round(y), o ? o.id : null);
       if(o){
         if(typing && !choosing && speakingId === o.id){ next(); return; }
         tap(o);
         return;
       }
       if(typing && !choosing){ next(); return; }
+      /* nothing pending: a tap on the room dismisses the finished line, so a dead tap and
+         a live one cannot look the same. There is no third state. */
+      if(el.panel.classList.contains('done')){
+        el.panel.classList.remove('done');
+        el.panel.classList.remove('show');
+        placeDrawer();
+      }
       walkTo(x);
     }catch(err){
       if(window.console && console.error) console.error('tap failed', err);
@@ -1137,6 +1240,7 @@ ROOMS.r5 = {
     e.stopPropagation();
     placeDrawer();
     el.drawer.classList.toggle('open');
+    el.drawer.addEventListener('transitionend', placeDrawer, { once:true });
   });
   el.hintbtn.addEventListener('pointerdown', function(e){
     e.stopPropagation();
