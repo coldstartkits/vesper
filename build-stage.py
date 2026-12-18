@@ -1,45 +1,21 @@
-import pathlib, base64, re
-from PIL import Image
-import io, os
+"""Build the staging page: the same game as the root build, served from /staging/.
 
-root = pathlib.Path('/downloads/vesper')
-out = root / 'deploy' / 'stage'
-out.mkdir(parents=True, exist_ok=True)
+A review build that differs from the shipping build is not a review build, so this script
+produces the same page as build-full.py with three differences and no others: it is written
+to staging/index.html, its asset URLs are one level up, and it carries a noindex meta.
 
-def plate(src, w=210, q=40):
-    if not os.path.exists(src):
-        # a room with no painted plate yet renders as the engine's placeholder
-        return ''
-    im = Image.open(src).convert('RGB')
-    h = round(im.height * w / im.width)
-    im = im.resize((w, h), Image.LANCZOS)
-    b = io.BytesIO(); im.save(b, 'JPEG', quality=q, optimize=True, progressive=True)
-    return 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
+It used to base64-embed JPEG plates and WebP sprites, which meant the page could only be
+built on a box that still had the source PNGs - and those were deleted when the plates became
+WebP. So staging could not be rebuilt from a clone at all. It now references the WebP assets
+the same way the root build does.
+"""
+import pathlib, re
 
-def sprite(src, h=200, q=55):
-    im = Image.open(src).convert('RGBA')
-    w = round(im.width * h / im.height)
-    im = im.resize((w, h), Image.LANCZOS)
-    b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6)
-    return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
-
-names = {'room-pump': 'pump', 'room-toolstore': 'toolstore', 'room-r3': 'r3',
-         'room-r4': 'r4', 'room-r5': 'r5', 'room-r9': 'r9', 'room-r10': 'r10', 'idle': 'idle',
-         'walk1': 'walk1', 'walk2': 'walk2', 'walk3': 'walk3', 'walk4': 'walk4',
-         'room-r6': 'r6', 'room-r7': 'r7', 'room-r8': 'r8'}
-
-defs = []
-for stem, var in names.items():
-    src = root / (stem + '.png')
-    uri = plate(src) if stem.startswith('room-') else sprite(src)
-    defs.append('var IMG_%s = "%s";' % (var, uri))
-
-data = (root / 'game' / 'data.js').read_text()
-eng = (root / 'game' / 'engine.js').read_text()
-html = (root / 'game' / 'index.html').read_text()
-
-data = re.sub(r"'\.\./([a-z0-9\-]+)\.png'", lambda m: 'IMG_' + names[m.group(1)], data)
-data = '\n'.join(defs) + '\n' + data
+root = pathlib.Path(__file__).resolve().parent
+g = root / 'game'
+html = (g / 'index.html').read_text()
+data = (g / 'data.js').read_text()
+eng = (g / 'engine.js').read_text()
 
 anchor = "  var pos = {x:0}, target = null, walking = false, anim = 0;"
 eng = eng.replace(anchor, anchor + """
@@ -57,6 +33,9 @@ eng = eng.replace("enterRoom(state.room, {at:0.22});", "enterRoom(state.room);")
 eng = eng.replace("""    el.plate.style.backgroundImage = 'url("' + r.plate + '")';""",
                   """    el.plate.style.backgroundImage = r.placeholder ? 'none' : 'url("' + r.plate + '")';""")
 
+# plates are WebP at the same pixel size, one level up from /staging/
+data = re.sub(r"'\.\./([a-z0-9\-]+)\.png'", lambda m: "'../assets/%s.webp'" % m.group(1), data)
+
 old_stage = ".stage{position:relative;width:100vw;height:100vh;max-width:520px;margin:0 auto;overflow:hidden;background:#04080a;font-family:\"DejaVu Serif\",Georgia,serif}"
 html = html.replace(old_stage, ".stage{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);height:100vh;height:100dvh;height:min(100dvh,216.3vw);aspect-ratio:773/1672;width:auto;overflow:hidden;background:#04080a;font-family:\"DejaVu Serif\",Georgia,serif}")
 html = html.replace('<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
@@ -65,13 +44,13 @@ html = html.replace('<meta name="viewport" content="width=device-width,initial-s
 html = html.replace('<script src="data.js"></script>\n<script src="engine.js"></script>',
   '<script>\n' + data + '\n</script>\n<script>\n' + eng + '\n</script>')
 
-# The staging build starts where the game starts. It used to open in the recorder room
-# so a walk test was one tap away, and that made staging a different game from the one
-# being shipped: on 16 Dec that build was committed to the repo root and the public page
-# opened on deck two. A review build that differs from the shipping build is not a review
-# build. Assert the start room instead of moving it.
-assert "var state = { room:'r1'" in html, 'staging build does not start in r1; the engine initial-state line changed'
+# The staging build starts where the game starts. It once opened in the recorder room so a
+# walk test was one tap away, and that made staging a different game from the one being
+# shipped: on 16 Dec that build reached the repo root and the public page opened on deck two.
+# Assert the start room instead of moving it.
+assert "var state = { room:'r1'" in eng, 'staging build does not start in r1; the engine initial-state line changed'
 
-(out / 'index.html').write_text(html)
-size = (out / 'index.html').stat().st_size
-print('stage build', size, 'bytes', round(size / 1024), 'KB')
+out = root / 'staging' / 'index.html'
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(html)
+print('stage build', len(html), 'bytes', round(len(html) / 1024), 'KB')
