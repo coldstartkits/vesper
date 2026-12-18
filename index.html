@@ -666,12 +666,25 @@ ROOMS.r5 = {
   /* TAP TO CONTINUE does not say where, so anywhere that is not a control has to work.
      A player who taps the picture on the first line of the game and gets nothing has
      decided the build is broken before the story starts. */
-  el.stage.addEventListener('pointerdown', function(e){
-    if(!typing || choosing) return;
-    var t = e.target;
-    if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad')) return;
-    next();
-  });
+
+
+  /* the tap a player made, answered by the object it is nearest to. Two boxes can
+     overlap on a plate (the hose sits over the pry bar on the bench) and the later box
+     would win; distance settles it. */
+  function objectAt(x, y){
+    var r = ROOMS[state.room], best = null, bestD = Infinity;
+    var PADX = 0.018*W, PADY = 0.018*H;
+    (r.objects||[]).forEach(function(o){
+      if(o.hidden && o.hidden(state)) return;
+      var x0 = o.rect[0]*W - PADX, x1 = (o.rect[0]+o.rect[2])*W + PADX;
+      var y0 = o.rect[1]*H - PADY, y1 = (o.rect[1]+o.rect[3])*H + PADY;
+      if(x < x0 || x > x1 || y < y0 || y > y1) return;
+      var cx = (o.rect[0]+o.rect[2]/2)*W, cy = (o.rect[1]+o.rect[3]/2)*H;
+      var d = (x-cx)*(x-cx) + (y-cy)*(y-cy);
+      if(d < bestD){ bestD = d; best = o; }
+    });
+    return best;
+  }
 
   /* ---------- inventory ---------- */
   function has(id){ return state.inv.indexOf(id) >= 0; }
@@ -790,20 +803,9 @@ ROOMS.r5 = {
       b.style.top = (py*100)+'%';
       b.style.width = (Math.min(1, o.rect[0]+o.rect[2]+PAD) - px)*100+'%';
       b.style.height = (Math.min(1, o.rect[1]+o.rect[3]+PAD) - py)*100+'%';
-      var timer = null, longpressed = false;
-      b.addEventListener('pointerdown', function(e){
-        e.stopPropagation();
-        longpressed = false;
-        timer = setTimeout(function(){ longpressed = true; look(o); }, 420);
-      });
-      b.addEventListener('pointerup', function(e){
-        e.stopPropagation();
-        clearTimeout(timer);
-        if(longpressed) return;
-        if(typing && !choosing && speakingId === o.id){ next(); return; }
-        tap(o);
-      });
-      b.addEventListener('pointercancel', function(){ clearTimeout(timer); });
+      /* zones are drawn for the exit marker only. Taps are resolved by the stage to the
+         nearest object under the point, so one box cannot hide another. */
+      b.style.pointerEvents = 'none';
       if(o.exit){
         var m = document.createElement('div');
         var cx = o.rect[0] + o.rect[2]/2, cy = o.rect[1] + o.rect[3]/2;
@@ -1046,9 +1048,19 @@ ROOMS.r5 = {
   }
 
   el.stage.addEventListener('pointerdown', function(e){
+    var t = e.target;
+    if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad, #panel')) return;
     var r = el.stage.getBoundingClientRect();
     var x = (e.clientX - r.left) * (W/r.width);
-    if(!typing) walkTo(x);
+    var y = (e.clientY - r.top) * (H/r.height);
+    var o = objectAt(x, y);
+    if(o){
+      if(typing && !choosing && speakingId === o.id){ next(); return; }
+      tap(o);
+      return;
+    }
+    if(typing && !choosing){ next(); return; }
+    walkTo(x);
   });
   el.kitbtn.addEventListener('pointerdown', function(e){
     e.stopPropagation();
