@@ -212,3 +212,19 @@ WebP references did not lose the plates; it stopped hiding that the repo never h
 
 Setting two needs those five plates committed as WebP. Until then, staging showing a placeholder is
 the honest state, and nobody should restore the thumbnails to make the page look complete.
+
+## 18 Dec, 19:22 - live rolled back to the last playable build
+
+The build pushed at 18:50 (commit 76b2884, root page 63,671 bytes) could not be played: the crew
+office's exits did not respond, so a player could not leave the first room. Live was restored to the
+page from commit 6cf74b0 (61,264 bytes, sha256 53c78655...), the last build a player finished end to
+end. Staging was left on the newest build.
+
+Consequence worth knowing before anyone rebuilds: game/ still holds the newer engine, data and
+template, so `python3 build-full.py` now produces the 65,625-byte page, not the 61,264-byte page that
+is committed as index.html. The committed live page is therefore not reproducible from the tree at
+this commit. That is deliberate for one night - a page someone can finish beats a page that rebuilds
+cleanly - but it must not be left to rot: either the crew office exit fault is fixed and the newer
+sources go back out, or game/ is rolled back with the page so the two agree again.
+
+Rule from here: staging takes every new build, live only takes a build a player has finished.
