@@ -189,3 +189,26 @@ of 9e1f2eb: it reads game/ and writes root index.html, wherever the clone happen
 The test is a stranger's: clone, run `python3 build-full.py`, and git status is clean
 afterwards. A builder that reproduces the shipped file byte for byte is one you can trust
 without reading it.
+
+## 18 Dec, staging builds from a clone again
+
+`build-stage.py` now reads `game/` beside itself and writes `staging/index.html`, the same shape as
+`build-full.py`. The two differ in exactly three ways: the output path, the asset URLs one level up,
+and the noindex meta. No base64. A clone can build both pages, and `git status` is clean afterwards
+for each - that is the test for both, run on a fresh clone on 18 December.
+
+Before this, staging embedded its plates and sprites as base64 read from PNG files that no longer
+exist in the tree, from two absolute paths on one box. It could not be built from a clone at all,
+and it had not been rebuilt since the plates became WebP.
+
+## The five missing plates are a gap, not a regression
+
+The staging page references all ten rooms, and five of those plates are not in this repo:
+`assets/room-r6.webp` to `room-r10.webp` return 404. Those rooms render as the engine's placeholder.
+
+This was true before the conversion. The old committed staging page concealed it, because its r6 to
+r10 plates were base64 thumbnails baked into the page - 210 pixels wide at quality 40. Converting to
+WebP references did not lose the plates; it stopped hiding that the repo never had them.
+
+Setting two needs those five plates committed as WebP. Until then, staging showing a placeholder is
+the honest state, and nobody should restore the thumbnails to make the page look complete.
