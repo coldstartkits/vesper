@@ -105,6 +105,12 @@
     placeDrawer();
   }
   el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
+  var foot = document.querySelector('.panel .foot');
+  if(foot) foot.addEventListener('pointerdown', function(e){
+    e.stopPropagation();
+    if(typing && !choosing){ next(); return; }
+    el.panel.classList.remove('done'); el.panel.classList.remove('show'); placeDrawer();
+  });
   /* TAP TO CONTINUE does not say where, so anywhere that is not a control has to work.
      A player who taps the picture on the first line of the game and gets nothing has
      decided the build is broken before the story starts. */
@@ -608,6 +614,13 @@
         return;
       }
       if(typing && !choosing){ next(); return; }
+      /* nothing pending: a tap on the room dismisses the finished line, so a dead tap and
+         a live one cannot look the same. There is no third state. */
+      if(el.panel.classList.contains('done')){
+        el.panel.classList.remove('done');
+        el.panel.classList.remove('show');
+        placeDrawer();
+      }
       walkTo(x);
     }catch(err){
       if(window.console && console.error) console.error('tap failed', err);
@@ -617,6 +630,7 @@
     e.stopPropagation();
     placeDrawer();
     el.drawer.classList.toggle('open');
+    el.drawer.addEventListener('transitionend', placeDrawer, { once:true });
   });
   el.hintbtn.addEventListener('pointerdown', function(e){
     e.stopPropagation();

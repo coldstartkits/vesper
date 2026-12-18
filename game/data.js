@@ -83,24 +83,24 @@ ROOMS.r1 = {
        /* the door is painted and the door takes the code, so the door opens the pad.
           A player with the digits types them; a player without them types what they
           think and is told, in the station's voice, that it is wrong. */
+       /* one object, one interaction: the pad opens on the first tap and the line plays
+          behind it. Two taps of narration before anything happens read as a dead door. */
        VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
-                   {who:'Mara', text:'The catch takes four digits. The paint there is worn pale.'}],
-         function(){
-           VESPER.keypad({answer: STORE_CODE, onDone: function(ok){
-             if(ok){
-               s.flags.storeOpen = true; VESPER.save();
-               VESPER.say([
-                 {who:'Mara', text:'Four digits into the catch beside the door. ' + STORE_CODE_SPOKEN},
-                 {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
-                 {who:'Mara', text:'The method was the code. The door is back.'}]);
-               VESPER.buildHotspotsNow();
-             } else {
-               VESPER.say([
-                 {who:'Watch', text:'The door remains closed. That is not the code.'},
-                 {who:'Mara', text:'Then it is four other digits.'}]);
-             }
-           }});
-         });
+                   {who:'Mara', text:'The catch takes four digits. The paint there is worn pale.'}]);
+       VESPER.keypad({answer: STORE_CODE, onDone: function(ok){
+         if(ok){
+           s.flags.storeOpen = true; VESPER.save();
+           VESPER.say([
+             {who:'Mara', text:'Four digits into the catch beside the door. ' + STORE_CODE_SPOKEN},
+             {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
+             {who:'Mara', text:'The method was the code. The door is back.'}]);
+           VESPER.buildHotspotsNow();
+         } else {
+           VESPER.say([
+             {who:'Watch', text:'The door remains closed. That is not the code.'},
+             {who:'Mara', text:'Then it is four other digits.'}]);
+         }
+       }});
      },
      look:[{who:'Mara', text:'The tool store door. The catch beside it takes four digits, and the paint is worn pale where a hand went.'}]},
     {id:'r1.toR3', exit:true, rect:[0.000,0.430,0.060,0.200], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
@@ -157,7 +157,8 @@ ROOMS.r2 = {
          {who:'Watch', text:'The record does not hold written things. It holds what was said.'},
          {who:'Mara', text:'Then I will go and read the walls.'}]);
      }},
-    {id:'r2.prybar', rect:[0.14,0.26,0.10,0.06], hidden:function(s){ return !s.flags.storeOpen; },
+    {id:'r2.prybar', rect:[0.14,0.26,0.10,0.06], hidden:function(s){ return !s.flags.storeOpen || s.flags.tookPrybar; },
+     onTaken:function(s){ s.flags.tookPrybar = true; VESPER.save(); },
      take:[{who:'Mara', text:'Pry bar. I have a use for this.'},
            {who:'Watch', text:'Removal of station property is recorded.'},
            {who:'Mara', text:'Record it.'}], gives:'prybar'},
@@ -376,7 +377,7 @@ ROOMS.r4 = {
     /* the crew list, back on the riveted plate the handover names: measured at 2x the
        plate is plate x 108-205, y 243-300. The old box was down on the drive belt. */
     {id:'r4.crewlist', rect:[0.140,0.145,0.125,0.036], look:[
-      {who:'Mara', text:'Four names. Hale is the last one.'},
+      {who:'Mara', text:'Four names under the header. Three have gone soft with damp and there is nothing left to read. Hale’s is the last one, and somebody has wiped the dust off it.'},
       {who:'Watch', text:'Hale is on the crew list. Hale is not present.'},
       {who:'Mara', text:'There is a space after his name.'},
       {who:'Watch', text:'The space is for a name. The record does not hold the name.'},
