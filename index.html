@@ -77,6 +77,10 @@
   .fade.on{opacity:1}
 </style>
 <link rel="preload" as="image" href="assets/room-pump.webp">
+<link rel="preload" as="image" href="assets/room-toolstore.webp">
+<link rel="preload" as="image" href="assets/room-r3.webp">
+<link rel="preload" as="image" href="assets/room-r4.webp">
+<link rel="preload" as="image" href="assets/room-r5.webp">
 <link rel="preload" as="image" href="assets/idle.webp">
 </head>
 <body>
@@ -270,24 +274,35 @@ ROOMS.r2 = {
      take:[{who:'Mara', text:'Cut hose. Somebody cut it and left it in the coil.'},
            {who:'Watch', text:'The record has no entry for a cut hose.'},
            {who:'Mara', text:'Then the record is behind.'}], gives:'hose'},
-    {id:'r2.torch', rect:[0.025,0.128,0.060,0.050], hidden:function(s){ return !s.flags.storeOpen; }, /*unplaced*/
-     take:[{who:'Mara', text:'Torch. Dead.'},
-           {who:'Watch', text:'The inquiry does not require a torch.'},
-           {who:'Mara', text:'Then record the torch as not required.'}], gives:'torch'},
     {id:'r2.batteries', rect:[0.010,0.115,0.130,0.070], look:[
       {who:'Mara', text:'A drawer of batteries. Every one is dead, and every one is dead the same way.'}]},
+    {id:'r2.keypad', rect:[0.625,0.236,0.052,0.052],
+     look:[{who:'Mara', text:'Four digits. The top row is worn pale and the rest of the pad is not.'}],
+     use:function(s){
+       if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'Open. The bolt is already back.'}]); return; }
+       if(s.flags.codeKnown){
+         s.flags.storeOpen = true; VESPER.save();
+         VESPER.say([
+           {who:'Mara', text:'Four digits into the pad. ' + STORE_CODE_SPOKEN},
+           {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
+           {who:'Mara', text:'The method was the code.'}]);
+         VESPER.buildHotspotsNow(); return;
+       }
+       VESPER.say([
+         {who:'Mara', text:'WATCH. The pad by the store door.'},
+         {who:'Watch', text:'The door requires a code. The code is not in the record.'},
+         {who:'Mara', text:'Where would a code be, if it were in the record?'},
+         {who:'Watch', text:'The record does not hold written things. It holds what was said.'}]);
+     }},
     {id:'r2.pegboard', rect:[0.30,0.14,0.30,0.14], look:[
-      {who:'Mara', text:'Eleven painted outlines, nine tools hanging. Two gaps, both clean-edged.'}]},
+      {who:'Mara', text:'Eleven painted outlines, nine tools hanging. Two gaps, both clean-edged.'},
+      {who:'Mara', text:'The tool inventory is pinned under the last hook. The last line is a pry bar, signed out, never signed back in.'}]},
     {id:'r2.bench', rect:[0.08,0.30,0.34,0.08], look:[
       {who:'Mara', text:'A valve in the vice, a rag, a mug. Somebody stopped in the middle of this.'},
       {who:'Watch', text:'The record has the repair open. The record has it open eleven years.'},
       {who:'Mara', text:'Then the record is right.'}]},
     {id:'r2.mug', rect:[0.395,0.293,0.055,0.030], look:[ /*unplaced*/
       {who:'Mara', text:'Tea, evaporated to a brown stain. The mug sits on bare wood with no ring under it.'}]},
-    {id:'r2.clipboard', rect:[0.240,0.200,0.050,0.050], look:[ /*unplaced*/
-      {who:'Mara', text:'A pry bar, signed out, never signed back in.'},
-      {who:'Watch', text:'The tool is outstanding. Outstanding is not theft.'},
-      {who:'Mara', text:'Until it is.'}]},
     {id:'r2.drain', rect:[0.44,0.40,0.08,0.04], look:[
       {who:'Mara', text:'The drain is taking water. The pump is dead. Something else is moving it.'},
       {who:'Watch', text:'The record notes the deck is not level.'},
@@ -324,6 +339,7 @@ ROOMS.r3 = {
        if(s.flags.codeKnown) return [{who:'Mara', text:'Four digits, pressed in. ' + STORE_CODE_SPOKEN}];
        return [
          {who:'Mara', text:'Something was written here. Four of something.'},
+         {who:'Mara', text:'There is a dry marker in the tray, lid on. The board was wiped on purpose, and tidily.'},
          {who:'Watch', text:'The board is clean. The record shows it clean before you arrived.'},
          {who:'Mara', text:'The board is not clean.'}];
      },
@@ -340,8 +356,6 @@ ROOMS.r3 = {
          {who:'Mara', text:STORE_CODE_SPOKEN},
          {who:'Watch', text:'The record notes a reading. The record does not note a method.'}];
      }},
-    {id:'r3.marker', rect:[0.100,0.198,0.050,0.030], look:[ /*unplaced*/
-      {who:'Mara', text:'A dry marker in the tray, lid on. The board was wiped on purpose, and tidily.'}]},
     {id:'r3.desk', rect:[0.090,0.215,0.130,0.050], look:[ /*unplaced*/
       {who:'Mara', text:'The desk is clear and the chair is pushed in. Nobody leaves in a hurry and does that.'}]},
     {id:'r3.logbook', rect:[0.030,0.205,0.090,0.050],
@@ -547,8 +561,6 @@ ROOMS.r5 = {
       {who:'Mara', text:'The ladder goes down into it. The top three rungs are dry. The fourth is not.'}]},
     {id:'r5.below', rect:[0.36,0.44,0.22,0.12], look:[
       {who:'Mara', text:'The water below the hatch is lit from underneath, and it is moving, and it is not still enough to see through.'}]},
-    {id:'r5.stencil', rect:[0.22,0.14,0.16,0.07], look:[
-      {who:'Mara', text:'DECK 2 - FLOODED. Painted over, then painted again, as if the second coat would settle it.'}]},
     {id:'r5.back', exit:true, rect:[0.86,0.24,0.12,0.20], go:'r1', look:[{who:'Mara', text:'Back to the pump room.'}]}
   ],
   hints:[

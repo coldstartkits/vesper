@@ -38,8 +38,11 @@ old_stage = ".stage{position:relative;width:100vw;height:100vh;max-width:520px;m
 html = html.replace(old_stage, ".stage{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);height:100vh;height:100dvh;height:min(100dvh,216.3vw);aspect-ratio:773/1672;width:auto;overflow:hidden;background:#04080a;font-family:\"DejaVu Serif\",Georgia,serif}")
 html = html.replace(".loc{position:absolute;top:16px;left:18px;", ".loc{position:absolute;top:calc(16px + env(safe-area-inset-top));left:18px;")
 html = html.replace(".topright{position:absolute;top:12px;right:12px;", ".topright{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;")
-html = html.replace('</head>', '<link rel="preload" as="image" href="assets/room-pump.webp">\n'
-                            '<link rel="preload" as="image" href="assets/idle.webp">\n</head>')
+# every plate the shipped build uses, preloaded: a room that opens black reads as a broken
+# game, and 600 KB of WebP is cheaper than that impression
+_PLATES = ['room-pump', 'room-toolstore', 'room-r3', 'room-r4', 'room-r5']
+_pre = ''.join('<link rel="preload" as="image" href="assets/%s.webp">\n' % p for p in _PLATES)
+html = html.replace('</head>', _pre + '<link rel="preload" as="image" href="assets/idle.webp">\n</head>')
 html = html.replace('<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
  '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
  '<meta name="theme-color" content="#04080a">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
