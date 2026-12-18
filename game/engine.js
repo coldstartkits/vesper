@@ -170,6 +170,7 @@
 
   /* ---------- rooms ---------- */
   function enterRoom(id, opts){
+    speakingId = null;
     state.room = id;
     var r = ROOMS[id];
     el.plate.style.backgroundImage = 'url("' + r.plate + '")';
@@ -187,7 +188,6 @@
 
   function buildHotspots(r){
     el.hotspots.innerHTML = '';
-    speakingId = null;
     var built = [];
     (r.objects||[]).forEach(function(o){
       if(o.hidden && o.hidden(state)) return;
@@ -211,7 +211,6 @@
         clearTimeout(timer);
         if(longpressed) return;
         if(typing && !choosing && speakingId === o.id){ next(); return; }
-        speakingId = o.id;
         tap(o);
       });
       b.addEventListener('pointercancel', function(){ clearTimeout(timer); });
@@ -256,6 +255,7 @@
   }
 
   function act(o){
+    speakingId = o.id;
     if(state.sel){
       var item = state.sel;
       state.sel = null; renderInv();
