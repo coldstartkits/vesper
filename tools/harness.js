@@ -251,6 +251,17 @@ Object.keys(ROOMS).forEach(function(rid){
   });
 });
 
+/* An exit may only point at a room that ships. The harness knew ten rooms existed and five
+   were shipped, and still let the walk out of setting one into a placeholder with no plate:
+   the gate that decides "shipped" has to be the gate that decides what an exit may reach. */
+Object.keys(ROOMS).forEach(function(rid){
+  if(!ROOMS[rid]) return;
+  (ROOMS[rid].objects || []).filter(function(o){ return o.go; }).forEach(function(o){
+    const t = ROOMS[o.go];
+    check(!!t && !t.placeholder, o.id + ' leads to ' + o.go + ', which must be a shipped room');
+  });
+});
+
 /* The count of objects in each room, pinned. Deleting an object is the one edit that makes
    the game smaller and quieter and nothing else complains: a block deletion that took the
    crew list out of the generator room passed every other check for two builds. When a room

@@ -363,7 +363,10 @@
       state.sel = null; renderInv();
       return useOn(item, o);
     }
-    if(o.go && !o.use){ VESPER.enterRoom(o.go); return; }
+    if(o.go && !o.use){
+      if(!reachable(o.go)){ say([{who:'Mara', text:'That way is not built yet. Not tonight.'}]); return; }
+      VESPER.enterRoom(o.go); return;
+    }
     if(o.take){ return doTake(o); }
     if(o.open){ return doOpen(o); }
     if(o.use){ var r = o.use(state); emit(r); buildHotspots(ROOMS[state.room]); return; }
@@ -499,9 +502,14 @@
   /* Leave a setting: go on to the next room if it is built, otherwise close. One line
      in the data either way, so the live build and the staging build cannot disagree. */
   function exit(id, next){
-    if(next && ROOMS[next]){ enterRoom(next); return; }
+    /* an unpainted room is not a room: the end of a setting closes even if the next
+       setting's rooms exist in the data as placeholders. That is how setting one's ladder
+       walked the player into a black screen with PLATE NOT PAINTED on it. */
+    if(next && ROOMS[next] && !ROOMS[next].placeholder){ enterRoom(next); return; }
     finish(id);
   }
+
+  function reachable(id){ return !!(ROOMS[id] && !ROOMS[id].placeholder); }
 
   /* rooms whose gates change mid-conversation rebuild their hotspots on demand */
   function buildHotspotsNow(){ buildHotspots(ROOMS[state.room]); }
