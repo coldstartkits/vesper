@@ -58,7 +58,8 @@
   .drawer.open{transform:none}
   .items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
   .item{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:12px;letter-spacing:.04em}
-  .item.sel{border-color:rgba(217,164,65,.7);background:rgba(217,164,65,.12)}
+  .item.sel{border-color:rgba(217,164,65,.95);background:rgba(217,164,65,.22);box-shadow:0 0 0 2px rgba(217,164,65,.45),0 0 18px rgba(217,164,65,.25);color:#f3e6c8}
+  .item.sel .dot{opacity:1;box-shadow:0 0 8px rgba(217,164,65,.9)}
   .item .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);opacity:.8}
   .fade{position:absolute;inset:0;background:#04080a;opacity:0;pointer-events:none;transition:opacity .35s ease}
 
@@ -177,7 +178,8 @@ ROOMS.r1 = {
       {who:'Mara', text:'Hale. I know the name.'},
       {who:'Watch', text:'Acquaintance is not part of the inquiry.'},
       {who:'Mara', text:'No. It is part of mine.'}],
-     needs:'prybar', gives:'tag',
+     needs:'prybar', gives:'tag', already:'lockerOpen',
+     reopened:[{who:'Mara', text:'Open. The bolt is already back. Hale’s kit is still on the shelf.'}],
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
     {id:'r1.case', rect:[0.74,0.33,0.09,0.05], look:[
       {who:'Mara', text:'A metal case, dry, open. Not mine. Somebody unpacked something here and left the box.'}]},
@@ -222,10 +224,18 @@ ROOMS.r1 = {
   ],
   hints:[
     {when:F('pumpRunning'), lines:['The deck is equalised. The hatch is open.']},
-    {when:not('power'), lines:[
+    {when:function(s){ return s.flags.lockerOpen; }, lines:[
+      'You have Hale’s tag. The pump will take it, and the pump is in this room.']},
+    {when:function(s){ return !s.flags.storeOpen; }, lines:[
       'The pump circuit is closed to you. The record has no name to open it with.',
       'A name has to come off a tag. Hale’s tag is in the locker in this room.',
       'Hale’s tag is in the locker in this room. The locker is jammed. A pry bar is in the tool store. The tool store wants four digits, and the digits are on the board in the office, under the lamp.']},
+    {when:function(s){ return s.flags.storeOpen && !VESPER.has('prybar'); }, lines:[
+      'The tool store is open. The pry bar is on the bench in there.',
+      'The pry bar is on the bench. Take it back to the locker in the pump room.']},
+    {when:function(s){ return VESPER.has('prybar') && !s.flags.lockerOpen; }, lines:[
+      'You are carrying the pry bar. The locker in the pump room is jammed.',
+      'The locker is the tall grey cabinet on the right of the pump room. Use the bar on it.']},
     {when:F('power'), lines:['The bus is live. The pump is waiting for you to ask it.']}
   ]
 };
@@ -1080,6 +1090,10 @@ ROOMS.r10 = {
   /* ---------- rooms ---------- */
   function enterRoom(id, opts){
     speakingId = null;
+    /* the previous room's last line must not follow the player through the door */
+    queue = []; typing = false; onDone = null; choosing = false;
+    el.panel.classList.remove('show');
+    el.choices.style.display = 'none';
     state.room = id;
     var r = ROOMS[id];
     el.plate.style.backgroundImage = r.placeholder ? 'none' : 'url("' + r.plate + '")';
@@ -1105,10 +1119,15 @@ ROOMS.r10 = {
       /* the exit band runs to the edge of the room and overlaps whatever is painted there,
          so it has to sit under the things the player is meant to tap */
       b.style.zIndex = o.exit ? 1 : 2;
-      b.style.left = (o.rect[0]*100)+'%';
-      b.style.top = (o.rect[1]*100)+'%';
-      b.style.width = (o.rect[2]*100)+'%';
-      b.style.height = (o.rect[3]*100)+'%';
+      /* a thumb is not a pixel. Without the pad, a tap four pixels off the stairwell
+         falls through to the background, advances the last line, and the room appears
+         to answer about the wrong object. */
+      var PAD = 0.018;
+      var px = Math.max(0, o.rect[0]-PAD), py = Math.max(0, o.rect[1]-PAD);
+      b.style.left = (px*100)+'%';
+      b.style.top = (py*100)+'%';
+      b.style.width = (Math.min(1, o.rect[0]+o.rect[2]+PAD) - px)*100+'%';
+      b.style.height = (Math.min(1, o.rect[1]+o.rect[3]+PAD) - py)*100+'%';
       var timer = null, longpressed = false;
       b.addEventListener('pointerdown', function(e){
         e.stopPropagation();
@@ -1192,11 +1211,19 @@ ROOMS.r10 = {
   }
 
   function doOpen(o){
+    /* an object that has already been opened must say so. Without this the pry bar is
+       spent, the tag is taken, and the next tap reports the thing jammed again: the
+       player watches the game take the tool back. */
+    if(o.already && state.flags[o.already]){
+      return say(o.reopened ? (typeof o.reopened === 'function' ? o.reopened(state) : o.reopened)
+                            : [{who:'Mara', text:'Open. It is already open.'}]);
+    }
     var need = o.needs;
     if(need && !has(need)){
       return say(typeof o.locked === 'function' ? o.locked(state) : o.locked);
     }
     if(need) take(need);
+    if(o.already) state.flags[o.already] = true;
     if(o.gives) give(o.gives);
     var lines = typeof o.open === 'function' ? o.open(state) : o.open;
     if(lines) say(lines);

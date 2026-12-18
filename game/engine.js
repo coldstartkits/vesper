@@ -171,6 +171,10 @@
   /* ---------- rooms ---------- */
   function enterRoom(id, opts){
     speakingId = null;
+    /* the previous room's last line must not follow the player through the door */
+    queue = []; typing = false; onDone = null; choosing = false;
+    el.panel.classList.remove('show');
+    el.choices.style.display = 'none';
     state.room = id;
     var r = ROOMS[id];
     el.plate.style.backgroundImage = 'url("' + r.plate + '")';
@@ -196,10 +200,15 @@
       /* the exit band runs to the edge of the room and overlaps whatever is painted there,
          so it has to sit under the things the player is meant to tap */
       b.style.zIndex = o.exit ? 1 : 2;
-      b.style.left = (o.rect[0]*100)+'%';
-      b.style.top = (o.rect[1]*100)+'%';
-      b.style.width = (o.rect[2]*100)+'%';
-      b.style.height = (o.rect[3]*100)+'%';
+      /* a thumb is not a pixel. Without the pad, a tap four pixels off the stairwell
+         falls through to the background, advances the last line, and the room appears
+         to answer about the wrong object. */
+      var PAD = 0.018;
+      var px = Math.max(0, o.rect[0]-PAD), py = Math.max(0, o.rect[1]-PAD);
+      b.style.left = (px*100)+'%';
+      b.style.top = (py*100)+'%';
+      b.style.width = (Math.min(1, o.rect[0]+o.rect[2]+PAD) - px)*100+'%';
+      b.style.height = (Math.min(1, o.rect[1]+o.rect[3]+PAD) - py)*100+'%';
       var timer = null, longpressed = false;
       b.addEventListener('pointerdown', function(e){
         e.stopPropagation();
@@ -283,11 +292,19 @@
   }
 
   function doOpen(o){
+    /* an object that has already been opened must say so. Without this the pry bar is
+       spent, the tag is taken, and the next tap reports the thing jammed again: the
+       player watches the game take the tool back. */
+    if(o.already && state.flags[o.already]){
+      return say(o.reopened ? (typeof o.reopened === 'function' ? o.reopened(state) : o.reopened)
+                            : [{who:'Mara', text:'Open. It is already open.'}]);
+    }
     var need = o.needs;
     if(need && !has(need)){
       return say(typeof o.locked === 'function' ? o.locked(state) : o.locked);
     }
     if(need) take(need);
+    if(o.already) state.flags[o.already] = true;
     if(o.gives) give(o.gives);
     var lines = typeof o.open === 'function' ? o.open(state) : o.open;
     if(lines) say(lines);

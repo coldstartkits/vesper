@@ -60,7 +60,8 @@ ROOMS.r1 = {
       {who:'Mara', text:'Hale. I know the name.'},
       {who:'Watch', text:'Acquaintance is not part of the inquiry.'},
       {who:'Mara', text:'No. It is part of mine.'}],
-     needs:'prybar', gives:'tag',
+     needs:'prybar', gives:'tag', already:'lockerOpen',
+     reopened:[{who:'Mara', text:'Open. The bolt is already back. Hale’s kit is still on the shelf.'}],
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
     {id:'r1.case', rect:[0.74,0.33,0.09,0.05], look:[
       {who:'Mara', text:'A metal case, dry, open. Not mine. Somebody unpacked something here and left the box.'}]},
@@ -105,10 +106,18 @@ ROOMS.r1 = {
   ],
   hints:[
     {when:F('pumpRunning'), lines:['The deck is equalised. The hatch is open.']},
-    {when:not('power'), lines:[
+    {when:function(s){ return s.flags.lockerOpen; }, lines:[
+      'You have Hale’s tag. The pump will take it, and the pump is in this room.']},
+    {when:function(s){ return !s.flags.storeOpen; }, lines:[
       'The pump circuit is closed to you. The record has no name to open it with.',
       'A name has to come off a tag. Hale’s tag is in the locker in this room.',
       'Hale’s tag is in the locker in this room. The locker is jammed. A pry bar is in the tool store. The tool store wants four digits, and the digits are on the board in the office, under the lamp.']},
+    {when:function(s){ return s.flags.storeOpen && !VESPER.has('prybar'); }, lines:[
+      'The tool store is open. The pry bar is on the bench in there.',
+      'The pry bar is on the bench. Take it back to the locker in the pump room.']},
+    {when:function(s){ return VESPER.has('prybar') && !s.flags.lockerOpen; }, lines:[
+      'You are carrying the pry bar. The locker in the pump room is jammed.',
+      'The locker is the tall grey cabinet on the right of the pump room. Use the bar on it.']},
     {when:F('power'), lines:['The bus is live. The pump is waiting for you to ask it.']}
   ]
 };

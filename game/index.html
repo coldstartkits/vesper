@@ -56,7 +56,8 @@
   .drawer.open{transform:none}
   .items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
   .item{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:12px;letter-spacing:.04em}
-  .item.sel{border-color:rgba(217,164,65,.7);background:rgba(217,164,65,.12)}
+  .item.sel{border-color:rgba(217,164,65,.95);background:rgba(217,164,65,.22);box-shadow:0 0 0 2px rgba(217,164,65,.45),0 0 18px rgba(217,164,65,.25);color:#f3e6c8}
+  .item.sel .dot{opacity:1;box-shadow:0 0 8px rgba(217,164,65,.9)}
   .item .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);opacity:.8}
   .fade{position:absolute;inset:0;background:#04080a;opacity:0;pointer-events:none;transition:opacity .35s ease}
 
