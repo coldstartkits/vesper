@@ -34,12 +34,17 @@
      flags in silence and the two biggest beats of the story happened mute. */
   function emit(r){ if(!r) return; say(Array.isArray(r) ? r : [r]); }
 
+  /* A tap answers the thing that was tapped, now. The old queue appended every line to
+     one FIFO, so what a player read had no relation to what they had just touched, and a
+     tap on the porthole could produce the line for the stairs. New speech replaces the
+     old speech. */
   function say(lines, cb){
-    queue = queue.concat(lines.map(function(l){
+    queue = lines.map(function(l){
       return typeof l === 'string' ? {who:'Mara', text:l} : l;
-    }));
+    });
     onDone = cb || null;
-    if(!typing) next();
+    typing = true;
+    next();
   }
   var choosing = false;
   function ask(node){
@@ -81,6 +86,15 @@
     el.panel.classList.add('show');
   }
   el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
+  /* TAP TO CONTINUE does not say where, so anywhere that is not a control has to work.
+     A player who taps the picture on the first line of the game and gets nothing has
+     decided the build is broken before the story starts. */
+  el.stage.addEventListener('pointerdown', function(e){
+    if(!typing || choosing) return;
+    var t = e.target;
+    if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad')) return;
+    next();
+  });
 
   /* ---------- inventory ---------- */
   function has(id){ return state.inv.indexOf(id) >= 0; }
@@ -285,6 +299,47 @@
     say(['Nothing happens. ' + ITEMS[item].name + ' is not the answer to that.']);
   }
 
+  /* ---------- the door takes digits ---------- */
+  /* The code has to be entered somewhere a player can see. A painted pad with no hotspot
+     is scenery; a hotspot on bare wall is a lie. So the door itself opens the pad: one
+     object, one interaction, and the thing that takes the code is the thing that is
+     painted. */
+  function keypad(opts){
+    var answer = String(opts.answer || '');
+    var entered = '';
+    var wrap = document.createElement('div');
+    wrap.className = 'keypad';
+    wrap.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    var disp = document.createElement('div');
+    disp.className = 'kdisplay';
+    disp.textContent = '____';
+    wrap.appendChild(disp);
+    var grid = document.createElement('div');
+    grid.className = 'kgrid';
+    var keys = ['1','2','3','4','5','6','7','8','9','CLR','0','OK'];
+    keys.forEach(function(k){
+      var b = document.createElement('button');
+      b.className = 'kkey' + (k === 'OK' ? ' kok' : (k === 'CLR' ? ' kclr' : ''));
+      b.textContent = k;
+      b.addEventListener('pointerup', function(ev){
+        ev.stopPropagation();
+        if(k === 'CLR'){ entered = ''; }
+        else if(k === 'OK'){ close(entered === answer); return; }
+        else if(entered.length < answer.length){ entered += k; }
+        disp.textContent = (entered + '____').slice(0, answer.length);
+      });
+      grid.appendChild(b);
+    });
+    wrap.appendChild(grid);
+    el.stage.appendChild(wrap);
+    choosing = true;
+    function close(ok){
+      choosing = false;
+      wrap.parentNode && wrap.parentNode.removeChild(wrap);
+      if(opts.onDone) opts.onDone(ok);
+    }
+  }
+
   /* ---------- hints ---------- */
   function hint(){
     var r = ROOMS[state.room];
@@ -398,7 +453,7 @@
     hint();
   });
 
-  window.VESPER = {state:state, say:say, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish, exit:exit, buildHotspotsNow:buildHotspotsNow,
+  window.VESPER = {state:state, say:say, keypad:keypad, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish, exit:exit, buildHotspotsNow:buildHotspotsNow,
     reset:function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }};
 
   document.fonts.ready.then(boot);

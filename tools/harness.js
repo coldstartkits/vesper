@@ -123,6 +123,9 @@ const VESPER = {
     const r = ROOMS[id];
     if(r && r.onEnter && !state.flags['entered.' + id]){ state.flags['entered.' + id] = true; VESPER.say(r.onEnter); }
   },
+  /* the player knows the digits, so the harness types them. The pad itself is a DOM
+     widget the harness cannot click, so it answers the way a correct entry does. */
+  keypad: (opts) => { if(opts && opts.onDone) opts.onDone(true); },
   exit: (id, next) => { if(next && ROOMS[next]){ room = next; state.room = next; } else finished = id; },
   finish: id => { finished = id; }
 };

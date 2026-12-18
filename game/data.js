@@ -77,17 +77,27 @@ ROOMS.r1 = {
     {id:'r1.toR2', exit:true, rect:[0.925,0.400,0.075,0.200],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.enterRoom('r2'); return; }
-       if(s.flags.codeKnown){
-         s.flags.storeOpen = true; VESPER.save();
-         VESPER.say([
-           {who:'Mara', text:'Four digits into the catch beside the door. ' + STORE_CODE_SPOKEN},
-           {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
-           {who:'Mara', text:'The method was the code. The door is back.'}]);
-         VESPER.buildHotspotsNow(); return;
-       }
+       /* the door is painted and the door takes the code, so the door opens the pad.
+          A player with the digits types them; a player without them types what they
+          think and is told, in the station's voice, that it is wrong. */
        VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
-                   {who:'Mara', text:'Noted. I need what is inside it.'},
-                   {who:'Watch', text:'The door takes four digits. No code is in the record.'}]);
+                   {who:'Mara', text:'The catch takes four digits. The paint there is worn pale.'}],
+         function(){
+           VESPER.keypad({answer: STORE_CODE, onDone: function(ok){
+             if(ok){
+               s.flags.storeOpen = true; VESPER.save();
+               VESPER.say([
+                 {who:'Mara', text:'Four digits into the catch beside the door. ' + STORE_CODE_SPOKEN},
+                 {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
+                 {who:'Mara', text:'The method was the code. The door is back.'}]);
+               VESPER.buildHotspotsNow();
+             } else {
+               VESPER.say([
+                 {who:'Watch', text:'The door remains closed. That is not the code.'},
+                 {who:'Mara', text:'Then it is four other digits.'}]);
+             }
+           }});
+         });
      },
      look:[{who:'Mara', text:'The tool store door. The catch beside it takes four digits, and the paint is worn pale where a hand went.'}]},
     {id:'r1.toR3', exit:true, rect:[0.000,0.430,0.060,0.200], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},

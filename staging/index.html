@@ -40,6 +40,12 @@
   .btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(233,229,218,.18);background:rgba(6,12,14,.42);display:flex;align-items:center;justify-content:center;color:rgba(233,229,218,.72);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:11px;letter-spacing:.06em}
   .btn svg{width:17px;height:17px}
   .btn.wide{width:auto;padding:0 13px;font-size:10px;letter-spacing:.16em}
+  .keypad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;background:rgba(6,12,14,.96);border:1px solid rgba(217,164,65,.35);border-radius:12px;padding:16px 16px 12px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+  .kdisplay{font-family:"DejaVu Sans",system-ui,sans-serif;font-size:22px;letter-spacing:.34em;text-align:center;color:var(--amber);margin-bottom:12px}
+  .kgrid{display:grid;grid-template-columns:repeat(3,58px);gap:8px}
+  .kkey{height:52px;border-radius:8px;border:1px solid rgba(233,229,218,.22);background:rgba(233,229,218,.06);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:17px}
+  .kkey.kok{border-color:rgba(217,164,65,.6);color:var(--amber)}
+  .kkey.kclr{font-size:12px;letter-spacing:.12em}
   .panel{position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
   .panel.show{opacity:1;transform:none;pointer-events:auto}
   .speaker{font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
@@ -188,17 +194,27 @@ ROOMS.r1 = {
     {id:'r1.toR2', exit:true, rect:[0.925,0.400,0.075,0.200],
      use:function(s){
        if(s.flags.storeOpen){ VESPER.enterRoom('r2'); return; }
-       if(s.flags.codeKnown){
-         s.flags.storeOpen = true; VESPER.save();
-         VESPER.say([
-           {who:'Mara', text:'Four digits into the catch beside the door. ' + STORE_CODE_SPOKEN},
-           {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
-           {who:'Mara', text:'The method was the code. The door is back.'}]);
-         VESPER.buildHotspotsNow(); return;
-       }
+       /* the door is painted and the door takes the code, so the door opens the pad.
+          A player with the digits types them; a player without them types what they
+          think and is told, in the station's voice, that it is wrong. */
        VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
-                   {who:'Mara', text:'Noted. I need what is inside it.'},
-                   {who:'Watch', text:'The door takes four digits. No code is in the record.'}]);
+                   {who:'Mara', text:'The catch takes four digits. The paint there is worn pale.'}],
+         function(){
+           VESPER.keypad({answer: STORE_CODE, onDone: function(ok){
+             if(ok){
+               s.flags.storeOpen = true; VESPER.save();
+               VESPER.say([
+                 {who:'Mara', text:'Four digits into the catch beside the door. ' + STORE_CODE_SPOKEN},
+                 {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
+                 {who:'Mara', text:'The method was the code. The door is back.'}]);
+               VESPER.buildHotspotsNow();
+             } else {
+               VESPER.say([
+                 {who:'Watch', text:'The door remains closed. That is not the code.'},
+                 {who:'Mara', text:'Then it is four other digits.'}]);
+             }
+           }});
+         });
      },
      look:[{who:'Mara', text:'The tool store door. The catch beside it takes four digits, and the paint is worn pale where a hand went.'}]},
     {id:'r1.toR3', exit:true, rect:[0.000,0.430,0.060,0.200], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
@@ -919,12 +935,17 @@ ROOMS.r10 = {
      flags in silence and the two biggest beats of the story happened mute. */
   function emit(r){ if(!r) return; say(Array.isArray(r) ? r : [r]); }
 
+  /* A tap answers the thing that was tapped, now. The old queue appended every line to
+     one FIFO, so what a player read had no relation to what they had just touched, and a
+     tap on the porthole could produce the line for the stairs. New speech replaces the
+     old speech. */
   function say(lines, cb){
-    queue = queue.concat(lines.map(function(l){
+    queue = lines.map(function(l){
       return typeof l === 'string' ? {who:'Mara', text:l} : l;
-    }));
+    });
     onDone = cb || null;
-    if(!typing) next();
+    typing = true;
+    next();
   }
   var choosing = false;
   function ask(node){
@@ -966,6 +987,15 @@ ROOMS.r10 = {
     el.panel.classList.add('show');
   }
   el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
+  /* TAP TO CONTINUE does not say where, so anywhere that is not a control has to work.
+     A player who taps the picture on the first line of the game and gets nothing has
+     decided the build is broken before the story starts. */
+  el.stage.addEventListener('pointerdown', function(e){
+    if(!typing || choosing) return;
+    var t = e.target;
+    if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad')) return;
+    next();
+  });
 
   /* ---------- inventory ---------- */
   function has(id){ return state.inv.indexOf(id) >= 0; }
@@ -1178,6 +1208,47 @@ ROOMS.r10 = {
     say(['Nothing happens. ' + ITEMS[item].name + ' is not the answer to that.']);
   }
 
+  /* ---------- the door takes digits ---------- */
+  /* The code has to be entered somewhere a player can see. A painted pad with no hotspot
+     is scenery; a hotspot on bare wall is a lie. So the door itself opens the pad: one
+     object, one interaction, and the thing that takes the code is the thing that is
+     painted. */
+  function keypad(opts){
+    var answer = String(opts.answer || '');
+    var entered = '';
+    var wrap = document.createElement('div');
+    wrap.className = 'keypad';
+    wrap.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    var disp = document.createElement('div');
+    disp.className = 'kdisplay';
+    disp.textContent = '____';
+    wrap.appendChild(disp);
+    var grid = document.createElement('div');
+    grid.className = 'kgrid';
+    var keys = ['1','2','3','4','5','6','7','8','9','CLR','0','OK'];
+    keys.forEach(function(k){
+      var b = document.createElement('button');
+      b.className = 'kkey' + (k === 'OK' ? ' kok' : (k === 'CLR' ? ' kclr' : ''));
+      b.textContent = k;
+      b.addEventListener('pointerup', function(ev){
+        ev.stopPropagation();
+        if(k === 'CLR'){ entered = ''; }
+        else if(k === 'OK'){ close(entered === answer); return; }
+        else if(entered.length < answer.length){ entered += k; }
+        disp.textContent = (entered + '____').slice(0, answer.length);
+      });
+      grid.appendChild(b);
+    });
+    wrap.appendChild(grid);
+    el.stage.appendChild(wrap);
+    choosing = true;
+    function close(ok){
+      choosing = false;
+      wrap.parentNode && wrap.parentNode.removeChild(wrap);
+      if(opts.onDone) opts.onDone(ok);
+    }
+  }
+
   /* ---------- hints ---------- */
   function hint(){
     var r = ROOMS[state.room];
@@ -1291,7 +1362,7 @@ ROOMS.r10 = {
     hint();
   });
 
-  window.VESPER = {state:state, say:say, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish, exit:exit, buildHotspotsNow:buildHotspotsNow,
+  window.VESPER = {state:state, say:say, keypad:keypad, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish, exit:exit, buildHotspotsNow:buildHotspotsNow,
     reset:function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }};
 
   document.fonts.ready.then(boot);
