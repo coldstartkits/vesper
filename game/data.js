@@ -64,24 +64,12 @@ ROOMS.r1 = {
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
     {id:'r1.case', rect:[0.74,0.33,0.09,0.05], look:[
       {who:'Mara', text:'A metal case, dry, open. Not mine. Somebody unpacked something here and left the box.'}]},
-    {id:'r1.coat', rect:[0.70,0.33,0.05,0.10], look:[
-      {who:'Mara', text:'A coat over the rail. Stiff with salt. Every pocket turned out.'}]},
     {id:'r1.stairwell', rect:[0.42,0.46,0.16,0.14], look:[
       {who:'Mara', text:'Steps down into the water. The water is lit from underneath.'}]},
     {id:'r1.lamp', rect:[0.55,0.09,0.08,0.09], look:[
       {who:'Mara', text:'A caged lamp, still burning. The bus is alive, then. It is just not mine.'}]},
     {id:'r1.tidemark', rect:[0.20,0.33,0.10,0.05], look:[
       {who:'Mara', text:'A scum line on the bulkhead. It has been at this height a long time. It is rising.'}]},
-    {id:'r1.grille', rect:[0.33,0.16,0.07,0.05], look:[
-      {who:'Mara', text:'A speaker grille in the bulkhead. WATCH’speaks from here.'}],
-     use:function(){
-       VESPER.say([
-         {who:'Mara', text:'WATCH. I am here for the log spool. I need deck two.'},
-         {who:'Watch', text:'The record requires a name.'},
-         {who:'Mara', text:'Mara Voss. Contract 4471.'},
-         {who:'Watch', text:'That is a contract. Names are on the crew list.'}
-       ]);
-     }},
     {id:'r1.kit', rect:[0.10,0.40,0.10,0.06], look:[
       {who:'Mara', text:'My kit. Four hours of air, one way out, and nothing in it I did not bring.'}]},
     {id:'r1.crate', rect:[0.62,0.34,0.08,0.05], look:[
@@ -272,8 +260,6 @@ ROOMS.r3 = {
       {who:'Watch', text:'The date is recorded. The reason is not.'}]},
     {id:'r3.cup', rect:[0.550,0.243,0.040,0.025], look:[ /*unplaced*/
       {who:'Mara', text:'A cup, clean, upside down on a coaster. Somebody washed it and put it away.'}]},
-    {id:'r3.bin', rect:[0.700,0.252,0.050,0.040], look:[ /*unplaced*/
-      {who:'Mara', text:'The bin is empty and lined with a fresh bag. It is the cleanest thing in the station.'}]},
     {id:'r3.intercom', rect:[0.300,0.243,0.050,0.040], look:[ /*unplaced*/
       {who:'Mara', text:'The intercom cord has been cut and rejoined. The join is taped badly and it holds.'}]},
     {id:'r3.back', exit:true, rect:[0.86,0.24,0.12,0.20], go:'r1', look:[{who:'Mara', text:'Back to the pump room.'}]}

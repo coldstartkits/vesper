@@ -234,3 +234,24 @@ answered `pointerup`. Both are fixed; the game has one interaction model now.
 ## 8. The room the game starts in
 
 A test that jumps to a room never sees the room the game starts in. Every harness written before 16 December walked the chain and none of them pressed start, so the staging builder was free to move the opening to the recorder room for the convenience of a walk test, and on 16 December that build went to the public URL and opened on deck two. The builder no longer moves the start, and the harness now asserts `r1` in the engine and in both built files. Play the first minute from a cleared save before shipping anything.
+
+## 9. What a plate has to pass
+
+Draw every hotspot box on the plate and look at it, before the room is accepted and not
+after a player finds the fault. A box that is not clearly on a painted thing is a bug:
+the line is worth less than the tap, and a player who taps a bare wall and hears a
+sentence about a bin that is not there has been lied to.
+
+- Examine-only hotspot, not clearly on paint: cut it. Do not move it on a guess.
+- Blocking hotspot (one a puzzle needs): never cut silently. Bring it to the decision
+  with the plate in front of both people.
+- A line whose object is missing goes onto something that is painted, if it fits, rather
+  than the object being painted later. The clipboard line lives on the pegboard and the
+  marker line on the whiteboard for exactly this reason.
+- The crew list sits on the riveted plate in the generator room. The plate is not the
+  paper the writer imagined; the line goes to the thing that is actually painted.
+
+Two faults found this way in setting one, after the rooms had already been called done:
+the tool store keypad hotspot was on bare bulkhead while the pad it describes is painted
+inside the room, and three generator-room hotspots sat on empty wall. Both were invisible
+to the harness and to a playtest that only taps things that look like something.
