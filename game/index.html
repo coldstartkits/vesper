@@ -19,6 +19,10 @@
      which squashes the plate. The aspect lives in one place, in the engine. */
   .stage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:390px;height:844px;overflow:hidden;background:#04080a;font-family:"DejaVu Serif",Georgia,serif}
   .plate{position:absolute;inset:0;background-size:100% 100%;background-position:center}
+  /* a room change has to feel like one. Without a cue the player's first thought on
+     arriving somewhere new is that the game broke. */
+  @keyframes roomin{from{opacity:.15;transform:scale(1.015)}to{opacity:1;transform:none}}
+  .plate.enter{animation:roomin .30s ease-out}
   .plate.placeholder{background:radial-gradient(120% 90% at 50% 35%,#16323a 0%,#0a161c 55%,#04080a 100%)}
   .plate.placeholder:after{content:attr(data-title);position:absolute;left:0;right:0;top:44%;text-align:center;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.28)}
   .scrim{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,transparent 45%,rgba(2,6,8,.5) 100%);pointer-events:none}

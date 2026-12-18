@@ -73,8 +73,12 @@ for(const s of SHIPPED_PAGES){
 }
 
 /* ---------- 2. every item any object can require ---------- */
+/* only rooms that ship are checked: a placeholder room (no plate yet) can require an item
+   that setting one deliberately does not hand over, and that is a plan, not a fault. */
+const shipsPlate = rid => !ROOMS[rid].placeholder;
 const required = new Set();
 for(const rid of Object.keys(ROOMS)){
+  if(!shipsPlate(rid)) continue;
   for(const o of (ROOMS[rid].objects || [])){
     if(o.needs) required.add(o.needs);
     if(o.onItem) Object.keys(o.onItem).forEach(k => required.add(k));
@@ -186,6 +190,22 @@ const wheel = (ROOMS.r5.objects || []).find(o => o.id === 'r5.wheel');
 check(!!wheel, 'the hatch wheel exists in the shipped build');
 wheel.use(state);
 check(finished === 'setting1', 'in the shipped build the hatch ends setting one (got ' + finished + ')');
+
+/* every zone's centre has to sit inside the plate: a box whose centre is off the plate
+   answers from somewhere the player cannot see, which is how the generator-room exit hid
+   behind the header for an entire evening. */
+var boundsFail = 0;
+Object.keys(ROOMS).forEach(function(id){
+  (ROOMS[id].objects||[]).forEach(function(o){
+    var cx = o.rect[0] + o.rect[2]/2, cy = o.rect[1] + o.rect[3]/2;
+    if(cx < 0 || cx > 1 || cy < 0 || cy > 1){
+      console.log('FAIL ' + o.id + ' centre is off the plate');
+      boundsFail++;
+    }
+  });
+});
+fails += boundsFail;
+if(!boundsFail) console.log('ok   every zone centre sits inside the plate');
 
 console.log('\nrooms walked ' + walkedRooms + ' | shipped ' + Object.keys(ROOMS).length + ' | steps ' + steps.length + ' | lines ' + spoken + ' | failures ' + fails);
 process.exit(fails ? 1 : 0);

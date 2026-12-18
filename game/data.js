@@ -161,9 +161,9 @@ ROOMS.r2 = {
            {who:'Watch', text:'Removal of station property is recorded.'},
            {who:'Mara', text:'Record it.'}], gives:'prybar'},
     {id:'r2.hose', rect:[0.175,0.302,0.085,0.045], hidden:function(s){ return !s.flags.storeOpen; }, /*unplaced*/
-     take:[{who:'Mara', text:'Cut hose. Somebody cut it and left it in the coil.'},
+     look:[{who:'Mara', text:'A cut hose, coiled and left where it was cut.'},
            {who:'Watch', text:'The record has no entry for a cut hose.'},
-           {who:'Mara', text:'Then the record is behind.'}], gives:'hose'},
+           {who:'Mara', text:'Then the record is behind.'}]},
     {id:'r2.batteries', rect:[0.010,0.115,0.130,0.070], look:[
       {who:'Mara', text:'A drawer of batteries. Every one is dead, and every one is dead the same way.'}]},
     {id:'r2.pegboard', rect:[0.30,0.14,0.30,0.14], look:[
@@ -198,7 +198,7 @@ ROOMS.r2 = {
 ROOMS.r3 = {
   name:'Vesper', sub:'Deck 3 / Crew office',
   plate:'../room-r3.png',
-  entry:0.34,
+  entry:0.58,
   walk:{x0:0.06, x1:0.94, y0:0.315, dy:0.022, h0:0.158, dh:0.012, hs:0.75, dyOff:16},
   onEnter:[
     {who:'Watch', text:'The crew office is dry. It is the driest room on this deck.'},
@@ -248,8 +248,8 @@ ROOMS.r3 = {
      look:[{who:'Mara', text:'WATCH’s terminal. A cursor blinking in a field that wants a name.'}],
      use:function(s){
        if(s.flags.terminalUsed) return [
-         {who:'Watch', text:'The record is waiting for a name it already has.'},
-         {who:'Mara', text:'Then the record can wait with it.'}];
+         {who:'Watch', text:'This terminal is not for the diver. Nothing you say to it will be entered.'},
+         {who:'Mara', text:'Then I will stop saying things to it.'}];
        s.flags.terminalUsed = true; VESPER.save();
        return [
          {who:'Watch', text:'State your purpose.'},
@@ -320,30 +320,23 @@ ROOMS.r4 = {
       {who:'Mara', text:'The note is a third low. It has been a third low a long time.'},
       {who:'Watch', text:'The generator is within tolerance.'},
       {who:'Mara', text:'It is not.'}]},
-    {id:'r4.panel', rect:[0.42,0.18,0.12,0.11], look:[
-      {who:'Mara', text:'Every breaker closed but one. That one has been wired around with a length of copper.'}]},
-    {id:'r4.crewlist', rect:[0.12,0.16,0.15,0.08], look:[
-      {who:'Mara', text:'Four names. Hale is the last one.'},
-      {who:'Watch', text:'Hale is on the crew list. Hale is not present.'},
-      {who:'Mara', text:'There is a space after his name.'},
-      {who:'Watch', text:'The space is for a name. The record does not hold the name.'},
-      {who:'Mara', text:'Somebody has wiped the dust off that space.'}]},
-    {id:'r4.reader', rect:[0.60,0.26,0.09,0.08],
+        {id:'r4.reader', rect:[0.60,0.26,0.09,0.08],
      look:[{who:'Mara', text:'Amber. Not red.'},
            {who:'Watch', text:'Amber is not a refusal.'},
            {who:'Mara', text:'Then it is waiting.'}],
      use:function(s, item){
        if(s.flags.logged){ return [{who:'Watch', text:'The record holds a name. It does not need a second.'}]; }
        if(item === 'tag'){
-         s.flags.logged = true; VESPER.save();
+         s.flags.logged = true; VESPER.take('tag'); VESPER.save();
          return [
-           {who:'Mara', text:'Tag in the slot. Amber to green.'},
+           {who:'Mara', text:'Tag in the slot. The name is held.'},
            {who:'Watch', text:'The record now holds a name.'},
            {who:'Mara', text:'It is not my name.'},
            {who:'Watch', text:'The record does not require your name. It requires a name.'},
            {who:'Watch', text:'Eleven years I have held a space open for one.'},
            {who:'Mara', text:'You wanted a name. Any name.'},
-           {who:'Mara', text:'It is not closed. It is signed.'}];
+           {who:'Mara', text:'It is not closed. It is signed.'},
+           {who:'Mara', text:'The name holds. The switch beside it has waited a long time for one.'}];
        }
        return [
          {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
@@ -351,8 +344,11 @@ ROOMS.r4 = {
          {who:'Mara', text:'Then it wants something I do not have.'},
          {who:'Watch', text:'A list of names. You are not carrying one.'}];
      }},
-    {id:'r4.pumpswitch', rect:[0.28,0.22,0.10,0.10],
-     look:[{who:'Mara', text:'The switch will not close. There is a small screen above it, and the screen is blank.'}],
+    {id:'r4.sw1', rect:[0.318,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
+    {id:'r4.sw2', rect:[0.318,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever has not moved in years. The dust on it is even.'}]},
+    {id:'r4.sw3', rect:[0.318,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, up. No label. The paint around it is worn on one side only.'}]},
+    {id:'r4.sw4', rect:[0.318,0.322,0.04,0.03], look:[{who:'Mara', text:'This one is wired, but the wire goes nowhere. It ends in a coil.'}]},
+    {id:'r4.sw5', rect:[0.36,0.226,0.04,0.03], look:[{who:'Mara', text:'The switch will not close. There is a small screen above it, and the screen is blank.'}],
      use:function(s){
        if(s.flags.power){ return [{who:'Mara', text:'It is already live.'}]; }
        if(s.flags.logged){
@@ -365,11 +361,16 @@ ROOMS.r4 = {
        }
        return [
          {who:'Mara', text:'The switch moves a centimetre and stops.'},
-         {who:'Watch', text:'The circuit is not authorised.'},
-         {who:'Mara', text:'Who authorises it?'},
-         {who:'Watch', text:'The crew list does. I read it.'}];
+         {who:'Watch', text:'The circuit is not authorised.'}];
      }},
-    {id:'r4.exhaust', rect:[0.24,0.10,0.10,0.08], look:[
+    {id:'r4.sw6', rect:[0.36,0.258,0.04,0.03], look:[{who:'Mara', text:'A lever, down, and a scratch beside it, like somebody counted.'}]},
+    {id:'r4.sw7', rect:[0.36,0.29,0.04,0.03], look:[{who:'Mara', text:'The lever is bent. It was forced once and it did not survive it.'}]},
+    {id:'r4.sw8', rect:[0.36,0.322,0.04,0.03], look:[{who:'Mara', text:'A blank plate where a lever was. Two screws and a shadow.'}]},
+    {id:'r4.sw9', rect:[0.4,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever moves freely and nothing happens anywhere.'}]},
+    {id:'r4.sw10', rect:[0.4,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever is sealed with a wire and a lead tag. The tag is blank.'}]},
+    {id:'r4.sw11', rect:[0.4,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, down, and the paint behind it is the same colour as the paint in front.'}]},
+    {id:'r4.sw12', rect:[0.4,0.322,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
+{id:'r4.exhaust', rect:[0.24,0.10,0.10,0.08], look:[
       {who:'Mara', text:'The heat goes up. Up is the way down.'},
       {who:'Watch', text:'The deck above is at four atmospheres.'},
       {who:'Mara', text:'Then it is warm water at four atmospheres.'}]},

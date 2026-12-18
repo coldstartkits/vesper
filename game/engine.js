@@ -115,6 +115,10 @@
       if(x < x0 || x > x1 || y < y0 || y > y1) return;
       var cx = (o.rect[0]+o.rect[2]/2)*W, cy = (o.rect[1]+o.rect[3]/2)*H;
       var d = (x-cx)*(x-cx) + (y-cy)*(y-cy);
+      /* an exit band runs along the edge and swallows whatever is painted inside it: the
+         notice on the generator-room wall threw the player out of the room. Anything that
+         is not a band wins against a band, and distance settles it inside a class. */
+      if(o.exit) d += 1e9;
       if(d < bestD){ bestD = d; best = o; }
     });
     return best;
@@ -122,7 +126,13 @@
 
   /* ---------- inventory ---------- */
   function has(id){ return state.inv.indexOf(id) >= 0; }
-  function give(id){ if(!has(id)){ state.inv.push(id); renderInv(); save(); } }
+  function give(id){
+    if(has(id)) return;
+    state.inv.push(id); renderInv();
+    el.drawer.classList.add('open');
+    placeDrawer();
+    save();
+  }
   function take(id){ state.inv = state.inv.filter(function(i){ return i !== id; }); renderInv(); save(); }
   /* the panel is pinned to the bottom of the stage, and the tray was pinned to the same
      edge underneath it, so on a phone the chips were laid out below the viewport: present,
@@ -130,7 +140,13 @@
      currently is, and follows it as the panel grows and shrinks. */
   function placeDrawer(){
     var h = 0;
-    if(el.panel.classList.contains('show') || el.panel.classList.contains('done')) h = el.panel.offsetHeight;
+    /* only while it is open: closed, the tray belongs off the bottom edge, not lying over
+       the first line of the panel. Open, it sits on top of the panel so it cannot eat the
+       line the player is reading. */
+    if(el.drawer.classList.contains('open') &&
+       (el.panel.classList.contains('show') || el.panel.classList.contains('done'))){
+      h = el.panel.offsetHeight;
+    }
     el.drawer.style.bottom = h + 'px';
   }
 
@@ -219,6 +235,9 @@
     state.room = id;
     var r = ROOMS[id];
     el.plate.style.backgroundImage = 'url("' + r.plate + '")';
+    el.plate.classList.remove('enter');
+    void el.plate.offsetWidth;          /* restart the cue even for a repeat visit */
+    el.plate.classList.add('enter');
     el.plate.classList.toggle('placeholder', !!r.placeholder);
     el.plate.setAttribute('data-title', r.placeholder || '');
     el.loc.innerHTML = '<b>' + r.name + '</b>' + (r.sub || '');
@@ -273,6 +292,11 @@
           m.style.left = ((o.rect[0]-0.05)*100)+'%';
           m.style.width = ((o.rect[2]+0.10)*100)+'%';
           m.style.height = '9%';
+          /* without this the marker had no top and was laid out against the top of the
+             room, behind the header: the one exit that is not on a side edge was the one
+             with nothing drawn at it. */
+          if(side === 'top') m.style.top = (o.rect[1]*100)+'%';
+          else m.style.bottom = (o.rect[1]*100)+'%';
         }
         built.push({b:b, m:m, a:o.rect[2]*o.rect[3]});
         return;
