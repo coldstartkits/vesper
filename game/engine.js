@@ -82,6 +82,7 @@
          indistinguishable from a panel that is stuck, and two players in a row read it
          as stuck. */
       el.panel.classList.add('done');
+      placeDrawer();
       var cb = onDone; onDone = null;
       if(cb) cb();
       return;
@@ -93,6 +94,7 @@
     el.line.textContent = l.text;
     el.panel.classList.remove('done');
     el.panel.classList.add('show');
+    placeDrawer();
   }
   el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
   /* TAP TO CONTINUE does not say where, so anywhere that is not a control has to work.
@@ -122,6 +124,16 @@
   function has(id){ return state.inv.indexOf(id) >= 0; }
   function give(id){ if(!has(id)){ state.inv.push(id); renderInv(); save(); } }
   function take(id){ state.inv = state.inv.filter(function(i){ return i !== id; }); renderInv(); save(); }
+  /* the panel is pinned to the bottom of the stage, and the tray was pinned to the same
+     edge underneath it, so on a phone the chips were laid out below the viewport: present,
+     styled, and 15 pixels past the edge. The tray now sits on top of whatever the panel
+     currently is, and follows it as the panel grows and shrinks. */
+  function placeDrawer(){
+    var h = 0;
+    if(el.panel.classList.contains('show') || el.panel.classList.contains('done')) h = el.panel.offsetHeight;
+    el.drawer.style.bottom = h + 'px';
+  }
+
   function renderInv(){
     el.items.innerHTML = '';
     state.inv.forEach(function(id){
@@ -197,7 +209,13 @@
     queue = []; typing = false; onDone = null; choosing = false;
     el.panel.classList.remove('show');
     el.panel.classList.remove('done');
+    /* a hidden panel that still holds a speaker and an empty line shows exactly "MARA"
+       over nothing the moment anything reveals it without setting a line. Clear it here,
+       so the only way to see the panel is from the code that sets the line. */
+    el.speaker.textContent = '';
+    el.line.textContent = '';
     el.choices.style.display = 'none';
+    placeDrawer();
     state.room = id;
     var r = ROOMS[id];
     el.plate.style.backgroundImage = 'url("' + r.plate + '")';
@@ -475,7 +493,21 @@
   }
 
   /* ---------- boot ---------- */
+  /* the stage takes the plate's shape, whatever the window is doing. The art is 773x1672
+     and every hotspot is a percentage of the stage, so the two only agree while the stage
+     has that aspect. */
+  var PLATE_AR = 773/1672;
+  function fitStage(){
+    var w = Math.min(window.innerWidth, window.innerHeight*PLATE_AR, 520);
+    el.stage.style.width = w + 'px';
+    el.stage.style.height = (w/PLATE_AR) + 'px';
+    placeDrawer();
+  }
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', fitStage);
+
   function boot(){
+    fitStage();
     load();
     var q = new URLSearchParams(location.search);
     if(q.get('room') && ROOMS[q.get('room')]){ state.room = q.get('room'); }
@@ -506,6 +538,7 @@
   });
   el.kitbtn.addEventListener('pointerdown', function(e){
     e.stopPropagation();
+    placeDrawer();
     el.drawer.classList.toggle('open');
   });
   el.hintbtn.addEventListener('pointerdown', function(e){
