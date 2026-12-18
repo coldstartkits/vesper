@@ -284,24 +284,6 @@ ROOMS.r2 = {
            {who:'Mara', text:'Then the record is behind.'}], gives:'hose'},
     {id:'r2.batteries', rect:[0.010,0.115,0.130,0.070], look:[
       {who:'Mara', text:'A drawer of batteries. Every one is dead, and every one is dead the same way.'}]},
-    {id:'r2.keypad', rect:[0.625,0.236,0.052,0.052],
-     look:[{who:'Mara', text:'Four digits. The top row is worn pale and the rest of the pad is not.'}],
-     use:function(s){
-       if(s.flags.storeOpen){ VESPER.say([{who:'Mara', text:'Open. The bolt is already back.'}]); return; }
-       if(s.flags.codeKnown){
-         s.flags.storeOpen = true; VESPER.save();
-         VESPER.say([
-           {who:'Mara', text:'Four digits into the pad. ' + STORE_CODE_SPOKEN},
-           {who:'Watch', text:'The tool store is open. The record notes the method was not force.'},
-           {who:'Mara', text:'The method was the code.'}]);
-         VESPER.buildHotspotsNow(); return;
-       }
-       VESPER.say([
-         {who:'Mara', text:'WATCH. The pad by the store door.'},
-         {who:'Watch', text:'The door requires a code. The code is not in the record.'},
-         {who:'Mara', text:'Where would a code be, if it were in the record?'},
-         {who:'Watch', text:'The record does not hold written things. It holds what was said.'}]);
-     }},
     {id:'r2.pegboard', rect:[0.30,0.14,0.30,0.14], look:[
       {who:'Mara', text:'Eleven painted outlines, nine tools hanging. Two gaps, both clean-edged.'},
       {who:'Mara', text:'The tool inventory is pinned under the last hook. The last line is a pry bar, signed out, never signed back in.'}]},
