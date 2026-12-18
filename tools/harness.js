@@ -198,6 +198,71 @@ check(!!wheel, 'the hatch wheel exists in the shipped build');
 wheel.use(state);
 check(finished === 'setting1', 'in the shipped build the hatch ends setting one (got ' + finished + ')');
 
+/* An exit's hit band has to contain the chevron that is drawn for it. The engine's
+   edgeBand is mirrored here with the same constants: if one changes, both change. This is
+   the check that would have caught a right-edge exit whose band was classified as a top
+   exit and drawn on the ceiling, which nothing else in this file could see. */
+function edgeBand(rc){
+  const BW = 0.09, BH = 0.11;
+  const cx = rc[0] + rc[2]/2, cy = rc[1] + rc[3]/2;
+  const cl = (v, m) => Math.max(0, Math.min(m, v));
+  if(rc[0] + rc[2] >= 0.95) return [1-BW, cl(cy-BH/2, 1-BH), BW, BH];
+  if(rc[0] <= 0.05)         return [0, cl(cy-BH/2, 1-BH), BW, BH];
+  if(rc[1] + rc[3] >= 0.95) return [cl(cx-BW/2, 1-BW), 1-BH, BW, BH];
+  return [cl(cx-BW/2, 1-BW), cl(cy-BH/2, 1-BH), BW, BH];
+}
+Object.keys(ROOMS).forEach(function(rid){
+  if(!ROOMS[rid]) return;
+  (ROOMS[rid].objects || []).filter(function(o){ return o.exit; }).forEach(function(o){
+    const b = edgeBand(o.rect);
+    const bcx = b[0] + b[2]/2, bcy = b[1] + b[3]/2;
+    const cx = o.rect[0] + o.rect[2]/2, cy = o.rect[1] + o.rect[3]/2;
+    const inside = cx >= b[0] && cx <= b[0]+b[2] && cy >= b[1] && cy <= b[1]+b[3];
+    check(inside, o.id + ' hit band covers its chevron');
+    check(bcx >= 0 && bcx <= 1 && bcy >= 0 && bcy <= 1, o.id + ' hit band sits inside the stage');
+  });
+});
+
+/* THE ASSERTION THAT MATTERS: a tap at an exit's painted centre must resolve to that exit.
+   Mirrors the engine's objectAt: padded rects, exits get a band, and a painted object beats
+   a band. Checking that a band exists or sits inside the plate proves nothing about what a
+   tap at the chevron actually hits, which is how a dead exit passed a green harness. */
+function resolveAt(rid, fx, fy){
+  const W = 390, H = 844, PADX = 0.018*W, PADY = 0.018*H;
+  let best = null, bestD = Infinity;
+  (ROOMS[rid].objects || []).forEach(function(o){
+    const rc = o.exit ? edgeBand(o.rect) : o.rect;
+    const x0 = rc[0]*W - PADX, x1 = (rc[0]+rc[2])*W + PADX;
+    const y0 = rc[1]*H - PADY, y1 = (rc[1]+rc[3])*H + PADY;
+    if(fx*W < x0 || fx*W > x1 || fy*H < y0 || fy*H > y1) return;
+    const cx = (rc[0]+rc[2]/2)*W, cy = (rc[1]+rc[3]/2)*H;
+    let d = (fx*W-cx)*(fx*W-cx) + (fy*H-cy)*(fy*H-cy);
+    if(o.exit) d += 1e9;
+    if(d < bestD){ bestD = d; best = o; }
+  });
+  return best;
+}
+Object.keys(ROOMS).forEach(function(rid){
+  if(!ROOMS[rid]) return;
+  (ROOMS[rid].objects || []).filter(function(o){ return o.exit; }).forEach(function(o){
+    const cx = o.rect[0] + o.rect[2]/2, cy = o.rect[1] + o.rect[3]/2;
+    const hit = resolveAt(rid, cx, cy);
+    check(hit && hit.id === o.id, o.id + ': a tap on its chevron resolves to it (got ' + (hit ? hit.id : 'nothing') + ')');
+  });
+});
+
+/* The count of objects in each room, pinned. Deleting an object is the one edit that makes
+   the game smaller and quieter and nothing else complains: a block deletion that took the
+   crew list out of the generator room passed every other check for two builds. When a room
+   genuinely gains or loses an object, change the number here in the same commit and say
+   why in the message. */
+const PINNED_OBJECTS = { r1:14, r2:10, r3:11, r4:21, r5:5, r6:10, r7:9, r8:10, r9:7, r10:8 };
+Object.keys(PINNED_OBJECTS).forEach(function(rid){
+  if(!ROOMS[rid]) return;
+  const n = (ROOMS[rid].objects || []).length;
+  check(n === PINNED_OBJECTS[rid], rid + ' has ' + n + ' objects, pinned at ' + PINNED_OBJECTS[rid]);
+});
+
 /* every zone's centre has to sit inside the plate: a box whose centre is off the plate
    answers from somewhere the player cannot see, which is how the generator-room exit hid
    behind the header for an entire evening. */

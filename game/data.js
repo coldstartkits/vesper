@@ -373,6 +373,14 @@ ROOMS.r4 = {
       {who:'Mara', text:'Then it is warm water at four atmospheres.'}]},
     {id:'r4.defenders', rect:[0.72,0.20,0.08,0.07], look:[
       {who:'Mara', text:'Two pairs on three hooks. The label under the empty hook has been peeled off clean.'}]},
+    /* the crew list, back on the riveted plate the handover names: measured at 2x the
+       plate is plate x 108-205, y 243-300. The old box was down on the drive belt. */
+    {id:'r4.crewlist', rect:[0.140,0.145,0.125,0.036], look:[
+      {who:'Mara', text:'Four names. Hale is the last one.'},
+      {who:'Watch', text:'Hale is on the crew list. Hale is not present.'},
+      {who:'Mara', text:'There is a space after his name.'},
+      {who:'Watch', text:'The space is for a name. The record does not hold the name.'},
+      {who:'Mara', text:'Somebody has wiped the dust off that space.'}]},
     {id:'r4.notice', rect:[0.792,0.219,0.113,0.074], look:[
       {who:'Mara', text:'A service sheet, pinned. Serviced nine years ago. Two years after everyone left.'},
       {who:'Watch', text:'The record has one service after the evacuation.'},

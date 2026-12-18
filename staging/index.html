@@ -508,6 +508,14 @@ ROOMS.r4 = {
       {who:'Mara', text:'Then it is warm water at four atmospheres.'}]},
     {id:'r4.defenders', rect:[0.72,0.20,0.08,0.07], look:[
       {who:'Mara', text:'Two pairs on three hooks. The label under the empty hook has been peeled off clean.'}]},
+    /* the crew list, back on the riveted plate the handover names: measured at 2x the
+       plate is plate x 108-205, y 243-300. The old box was down on the drive belt. */
+    {id:'r4.crewlist', rect:[0.140,0.145,0.125,0.036], look:[
+      {who:'Mara', text:'Four names. Hale is the last one.'},
+      {who:'Watch', text:'Hale is on the crew list. Hale is not present.'},
+      {who:'Mara', text:'There is a space after his name.'},
+      {who:'Watch', text:'The space is for a name. The record does not hold the name.'},
+      {who:'Mara', text:'Somebody has wiped the dust off that space.'}]},
     {id:'r4.notice', rect:[0.792,0.219,0.113,0.074], look:[
       {who:'Mara', text:'A service sheet, pinned. Serviced nine years ago. Two years after everyone left.'},
       {who:'Watch', text:'The record has one service after the evacuation.'},
@@ -937,6 +945,14 @@ ROOMS.r10 = {
   var W = 390, H = 844;
 
   var state = { room:'r1', inv:['lamp'], flags:{}, t0:Date.now() };
+  /* ?trace=1 keeps a record of what each tap resolved to and which branch it took. A tap
+     that does nothing leaves no trace anywhere else, and two of tonight's faults were
+     silent in exactly that way. Off unless the flag is in the URL. */
+  var TRACE = /(?:^|[?&])trace=1(?:&|$)/.test(location.search);
+  function tr(){
+    if(!TRACE) return;
+    (window.__trace = window.__trace || []).push([].slice.call(arguments));
+  }
   /* which object last spoke. A tap on the thing that is already talking advances its
      line; a tap on anything else answers that thing now. Without this the door's two
      lines restart every time the player taps the door, and the pad never opens. */
@@ -1040,12 +1056,17 @@ ROOMS.r10 = {
      exit can cover a third of the wall, and the paper on the generator-room wall was
      unreadable across its top sixty pixels because that band ran over it. */
   function edgeBand(rc){
-    var WIDTH = 0.075, HEIGHT = 0.10;
+    var BW = 0.09, BH = 0.11;
     var cx = rc[0] + rc[2]/2, cy = rc[1] + rc[3]/2;
-    if(rc[0] + rc[2] >= 0.999) return [1-WIDTH, Math.max(0, cy-HEIGHT/2), WIDTH, HEIGHT];
-    if(rc[0] <= 0.001)         return [0, Math.max(0, cy-HEIGHT/2), WIDTH, HEIGHT];
-    if(rc[1] + rc[3] >= 0.999) return [Math.max(0, cx-WIDTH/2), 1-HEIGHT, WIDTH, HEIGHT];
-    return [Math.max(0, cx-WIDTH/2), 0, WIDTH, HEIGHT];
+    var clampY = function(v){ return Math.max(0, Math.min(1-BH, v)); };
+    var clampX = function(v){ return Math.max(0, Math.min(1-BW, v)); };
+    /* a plate's exit band rarely lands on exactly 1.0: the crew office's right exit ends at
+       0.98, so a test for 0.999 classified it as a top exit and put its hit area on the
+       ceiling, which is why the right chevron was dead for forty taps. */
+    if(rc[0] + rc[2] >= 0.95) return [1-BW, clampY(cy - BH/2), BW, BH];
+    if(rc[0] <= 0.05)         return [0, clampY(cy - BH/2), BW, BH];
+    if(rc[1] + rc[3] >= 0.95) return [clampX(cx - BW/2), 1-BH, BW, BH];
+    return [clampX(cx - BW/2), clampY(cy - BH/2), BW, BH];
   }
 
   function objectAt(x, y){
@@ -1174,6 +1195,7 @@ ROOMS.r10 = {
   /* ---------- rooms ---------- */
   var busyUntil = 0;
   function enterRoom(id, opts){
+    tr('room', id);
     speakingId = null;
     busyUntil = Date.now() + 340;   /* nothing takes a tap while the room comes up */
     /* the previous room's last line must not follow the player through the door */
@@ -1282,6 +1304,7 @@ ROOMS.r10 = {
 
   function act(o){
     speakingId = o.id;
+    tr('act', o.id, 'sel=' + (state.sel||'none'), 'go=' + (o.go||'none'), 'use=' + (!!o.use), 'open=' + (!!o.open));
     if(state.sel){
       var item = state.sel;
       state.sel = null; renderInv();
@@ -1517,6 +1540,7 @@ ROOMS.r10 = {
       var x = (e.clientX - r.left) * (W/r.width);
       var y = (e.clientY - r.top) * (H/r.height);
       var o = objectAt(x, y);
+      tr('tap', Math.round(x), Math.round(y), o ? o.id : null);
       if(o){
         if(typing && !choosing && speakingId === o.id){ next(); return; }
         tap(o);

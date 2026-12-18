@@ -228,3 +228,18 @@ cleanly - but it must not be left to rot: either the crew office exit fault is f
 sources go back out, or game/ is rolled back with the page so the two agree again.
 
 Rule from here: staging takes every new build, live only takes a build a player has finished.
+
+## 18 Dec, 19:29 - that divergence is now the intended state, not a wart
+
+Correcting the paragraph above: the split is deliberate from here on, not something to tidy away.
+
+- game/ holds the newest sources, whether or not they have been played.
+- root index.html holds the last build a player finished. That is what a stranger gets.
+- staging/index.html holds the build under test.
+
+So a clone that runs build-full.py will produce the staging build, not the live one. That is correct
+until a promotion, and a promotion happens only when a player has finished the build. Do not "fix" the
+mismatch by rebuilding root from game/: that is how an unplayed build reaches the public page.
+
+Rule: staging takes every new build; live only takes a build a player has finished. When a handoff
+says live, promote. When it says staging, staging only.
