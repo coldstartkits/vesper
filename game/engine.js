@@ -55,6 +55,7 @@
     choosing = true; typing = true;
     el.speaker.textContent = node.who || 'Watch';
     el.line.textContent = node.text;
+    el.panel.classList.remove('done');
     el.panel.classList.add('show');
     el.choices.innerHTML = '';
     el.choices.style.display = 'flex';
@@ -77,7 +78,10 @@
   function next(){
     if(!queue.length){
       typing = false;
-      el.panel.classList.remove('show');
+      /* the line stays on screen and the prompt goes. A panel that closes silently is
+         indistinguishable from a panel that is stuck, and two players in a row read it
+         as stuck. */
+      el.panel.classList.add('done');
       var cb = onDone; onDone = null;
       if(cb) cb();
       return;
@@ -87,6 +91,7 @@
     if(l.options){ ask(l); return; }
     el.speaker.textContent = l.who || 'Mara';
     el.line.textContent = l.text;
+    el.panel.classList.remove('done');
     el.panel.classList.add('show');
   }
   el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
@@ -155,30 +160,34 @@
   }
 
   var queued = [];
-  function walkTo(x, cb){
+  function walkTo(x, cb, speed){
+    if(!isFinite(x)) return;
     var w = walkBand();
     x = Math.max(w.x0*W, Math.min(w.x1*W, x));
     /* A second tap while she is walking used to replace the first and lose it, so a
        player who tapped twice concluded the game had ignored them. Remember it instead. */
-    if(target && cb){ if(queued.length < 4) queued.push({x:x, cb:cb}); return; }
-    target = {x:x, cb:cb||null};
+    if(target && cb){ queued.push({x:x, cb:cb, speed:speed}); if(queued.length > 4) queued.shift(); return; }
+    target = {x:x, cb:cb||null, speed:speed||0};
   }
 
   var last = performance.now();
   function loop(now){
+    /* the next frame is asked for before any work, so an exception below cannot stop the
+       loop and wedge the game. A dead loop makes every tap wait for a walk that never
+       ends, which is what a freeze looks like from the player's seat. */
+    requestAnimationFrame(loop);
     var dt = Math.min(0.05, (now-last)/1000); last = now;
     if(target){
-      var dx = target.x - pos.x, step = 132*dt;
+      var dx = target.x - pos.x, step = (target.speed || 132)*dt;
       if(Math.abs(dx) <= step){
         pos.x = target.x; walking = false;
         var cb = target.cb; target = null;
         if(cb) cb();
-        if(queued.length){ var q = queued.shift(); walkTo(q.x, q.cb); }
+        if(queued.length){ var q = queued.shift(); walkTo(q.x, q.cb, q.speed); }
       }
       else { pos.x += Math.sign(dx)*step; walking = true; anim += dt; }
     } else walking = false;
     place(pos.x, walking);
-    requestAnimationFrame(loop);
   }
 
   /* ---------- rooms ---------- */
@@ -187,6 +196,7 @@
     /* the previous room's last line must not follow the player through the door */
     queue = []; typing = false; onDone = null; choosing = false;
     el.panel.classList.remove('show');
+    el.panel.classList.remove('done');
     el.choices.style.display = 'none';
     state.room = id;
     var r = ROOMS[id];
@@ -199,6 +209,9 @@
     renderInv(); save();
     if(r.onEnter && !state.flags['entered.'+id]){
       state.flags['entered.'+id] = true;
+      /* the flag has to be on disk before the intro is spoken, or a reload during the
+         intro replays it, which two players read as the room resetting itself */
+      save();
       say(r.onEnter);
     }
   }
@@ -262,7 +275,12 @@
     var x = walkPointFor(o);
     var w = walkBand();
     x = Math.max(w.x0*W, Math.min(w.x1*W, x));
-    walkTo(x, function(){ act(o); });
+    /* the walk is the game being a place, so it stays. But a tap on a door that takes
+       three seconds looks like a tap that failed, so an exit walk is capped at about
+       six tenths of a second: she crosses quickly instead of at her own pace. */
+    var speed = 0;
+    if(o.exit){ speed = Math.max(132, Math.abs(x - pos.x)/0.6); }
+    walkTo(x, function(){ act(o); }, speed);
   }
 
   function act(o){
@@ -467,19 +485,24 @@
   }
 
   el.stage.addEventListener('pointerdown', function(e){
-    var t = e.target;
-    if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad, #panel')) return;
-    var r = el.stage.getBoundingClientRect();
-    var x = (e.clientX - r.left) * (W/r.width);
-    var y = (e.clientY - r.top) * (H/r.height);
-    var o = objectAt(x, y);
-    if(o){
-      if(typing && !choosing && speakingId === o.id){ next(); return; }
-      tap(o);
-      return;
+    try{
+      var t = e.target;
+      if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad, #panel')) return;
+      var r = el.stage.getBoundingClientRect();
+      if(!r.width || !r.height) return;
+      var x = (e.clientX - r.left) * (W/r.width);
+      var y = (e.clientY - r.top) * (H/r.height);
+      var o = objectAt(x, y);
+      if(o){
+        if(typing && !choosing && speakingId === o.id){ next(); return; }
+        tap(o);
+        return;
+      }
+      if(typing && !choosing){ next(); return; }
+      walkTo(x);
+    }catch(err){
+      if(window.console && console.error) console.error('tap failed', err);
     }
-    if(typing && !choosing){ next(); return; }
-    walkTo(x);
   });
   el.kitbtn.addEventListener('pointerdown', function(e){
     e.stopPropagation();

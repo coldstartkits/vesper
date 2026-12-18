@@ -44,7 +44,8 @@ ROOMS.r1 = {
        VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
      }},
     {id:'r1.pump', rect:[0.02,0.20,0.20,0.22], look:[
-      {who:'Mara', text:'The pump. Dead, and the casing is warm, which is the wrong way round.'}],
+      {who:'Mara', text:'The pump. Dead, and the casing is warm, which is the wrong way round.'},
+      {who:'Mara', text:'It is what lifts this deck to four. Four is what opens the hatch.'}],
      use:function(s){
        if(s.flags.power){ s.flags.pumpRunning = true; VESPER.save();
          VESPER.say([{who:'Mara', text:'It turns over on the third try. Somewhere below, the water starts moving the other way.'}]);
@@ -102,7 +103,7 @@ ROOMS.r1 = {
      },
      look:[{who:'Mara', text:'The tool store door. The catch beside it takes four digits, and the paint is worn pale where a hand went.'}]},
     {id:'r1.toR3', exit:true, rect:[0.000,0.430,0.060,0.200], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
-    {id:'r1.toR4', exit:true, rect:[0.300,0.000,0.160,0.075], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
+    {id:'r1.toR4', exit:true, rect:[0.300,0.072,0.160,0.080], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
   ],
   hints:[
     {when:F('pumpRunning'), lines:['The deck is equalised. The hatch is open.']},
@@ -245,7 +246,11 @@ ROOMS.r3 = {
      }},
     {id:'r3.terminal', rect:[0.764,0.221,0.091,0.036],
      look:[{who:'Mara', text:'WATCH’s terminal. A cursor blinking in a field that wants a name.'}],
-     use:function(){
+     use:function(s){
+       if(s.flags.terminalUsed) return [
+         {who:'Watch', text:'The record is waiting for a name it already has.'},
+         {who:'Mara', text:'Then the record can wait with it.'}];
+       s.flags.terminalUsed = true; VESPER.save();
        return [
          {who:'Watch', text:'State your purpose.'},
          {who:'Mara', text:'Recovery. The log spool.'},

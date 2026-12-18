@@ -8,8 +8,14 @@
   :root{--amber:#d9a441;--ink:#e9e5da}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#04080a;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
-  .stage{position:relative;width:100vw;height:100vh;max-width:520px;margin:0 auto;overflow:hidden;background:#04080a;font-family:"DejaVu Serif",Georgia,serif}
-  .plate{position:absolute;inset:0;background-size:cover;background-position:center}
+  /* THE STAGE KEEPS THE PLATE'S OWN SHAPE. With a viewport-shaped stage and a cover
+     background, the browser re-crops the art whenever the phone's URL bar changes the
+     height, and every percentage-placed hotspot then points at whatever has slid under
+     it: the hatch answers where water now is, the water answers for the hatch. Locking
+     the stage to the plate's aspect (773x1672) and drawing the plate at 100% 100% makes
+     the art and the zones one coordinate system for good. */
+  .stage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh*0.46232),520px);height:calc(min(100vw,calc(100vh*0.46232),520px)/0.46232);overflow:hidden;background:#04080a;font-family:"DejaVu Serif",Georgia,serif}
+  .plate{position:absolute;inset:0;background-size:100% 100%;background-position:center}
   .plate.placeholder{background:radial-gradient(120% 90% at 50% 35%,#16323a 0%,#0a161c 55%,#04080a 100%)}
   .plate.placeholder:after{content:attr(data-title);position:absolute;left:0;right:0;top:44%;text-align:center;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.28)}
   .scrim{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,transparent 45%,rgba(2,6,8,.5) 100%);pointer-events:none}
@@ -46,6 +52,8 @@
   .kkey.kclr{font-size:12px;letter-spacing:.12em}
   .panel{position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
   .panel.show{opacity:1;transform:none;pointer-events:auto}
+  .panel.done{pointer-events:none}
+  .panel.done .foot{opacity:0;transition:opacity .2s ease}
   .speaker{font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
   .line{font-size:17px;line-height:1.38;color:var(--ink);max-width:33ch}
   .choices{display:none;flex-direction:column;gap:8px;margin-top:12px}

@@ -11,8 +11,14 @@
   :root{--amber:#d9a441;--ink:#e9e5da}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#04080a;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
-  .stage{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);height:100vh;height:100dvh;height:min(100dvh,216.3vw);aspect-ratio:773/1672;width:auto;overflow:hidden;background:#04080a;font-family:"DejaVu Serif",Georgia,serif}
-  .plate{position:absolute;inset:0;background-size:cover;background-position:center}
+  /* THE STAGE KEEPS THE PLATE'S OWN SHAPE. With a viewport-shaped stage and a cover
+     background, the browser re-crops the art whenever the phone's URL bar changes the
+     height, and every percentage-placed hotspot then points at whatever has slid under
+     it: the hatch answers where water now is, the water answers for the hatch. Locking
+     the stage to the plate's aspect (773x1672) and drawing the plate at 100% 100% makes
+     the art and the zones one coordinate system for good. */
+  .stage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh*0.46232),520px);height:calc(min(100vw,calc(100vh*0.46232),520px)/0.46232);overflow:hidden;background:#04080a;font-family:"DejaVu Serif",Georgia,serif}
+  .plate{position:absolute;inset:0;background-size:100% 100%;background-position:center}
   .plate.placeholder{background:radial-gradient(120% 90% at 50% 35%,#16323a 0%,#0a161c 55%,#04080a 100%)}
   .plate.placeholder:after{content:attr(data-title);position:absolute;left:0;right:0;top:44%;text-align:center;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.28)}
   .scrim{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,transparent 45%,rgba(2,6,8,.5) 100%);pointer-events:none}
@@ -49,6 +55,8 @@
   .kkey.kclr{font-size:12px;letter-spacing:.12em}
   .panel{position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
   .panel.show{opacity:1;transform:none;pointer-events:auto}
+  .panel.done{pointer-events:none}
+  .panel.done .foot{opacity:0;transition:opacity .2s ease}
   .speaker{font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
   .line{font-size:17px;line-height:1.38;color:var(--ink);max-width:33ch}
   .choices{display:none;flex-direction:column;gap:8px;margin-top:12px}
@@ -169,7 +177,8 @@ ROOMS.r1 = {
        VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
      }},
     {id:'r1.pump', rect:[0.02,0.20,0.20,0.22], look:[
-      {who:'Mara', text:'The pump. Dead, and the casing is warm, which is the wrong way round.'}],
+      {who:'Mara', text:'The pump. Dead, and the casing is warm, which is the wrong way round.'},
+      {who:'Mara', text:'It is what lifts this deck to four. Four is what opens the hatch.'}],
      use:function(s){
        if(s.flags.power){ s.flags.pumpRunning = true; VESPER.save();
          VESPER.say([{who:'Mara', text:'It turns over on the third try. Somewhere below, the water starts moving the other way.'}]);
@@ -227,7 +236,7 @@ ROOMS.r1 = {
      },
      look:[{who:'Mara', text:'The tool store door. The catch beside it takes four digits, and the paint is worn pale where a hand went.'}]},
     {id:'r1.toR3', exit:true, rect:[0.000,0.430,0.060,0.200], go:'r3', look:[{who:'Mara', text:'The crew office, through the bulkhead door.'}]},
-    {id:'r1.toR4', exit:true, rect:[0.300,0.000,0.160,0.075], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
+    {id:'r1.toR4', exit:true, rect:[0.300,0.072,0.160,0.080], go:'r4', look:[{who:'Mara', text:'The generator room, aft.'}]}
   ],
   hints:[
     {when:F('pumpRunning'), lines:['The deck is equalised. The hatch is open.']},
@@ -370,7 +379,11 @@ ROOMS.r3 = {
      }},
     {id:'r3.terminal', rect:[0.764,0.221,0.091,0.036],
      look:[{who:'Mara', text:'WATCH’s terminal. A cursor blinking in a field that wants a name.'}],
-     use:function(){
+     use:function(s){
+       if(s.flags.terminalUsed) return [
+         {who:'Watch', text:'The record is waiting for a name it already has.'},
+         {who:'Mara', text:'Then the record can wait with it.'}];
+       s.flags.terminalUsed = true; VESPER.save();
        return [
          {who:'Watch', text:'State your purpose.'},
          {who:'Mara', text:'Recovery. The log spool.'},
@@ -628,6 +641,7 @@ ROOMS.r5 = {
     choosing = true; typing = true;
     el.speaker.textContent = node.who || 'Watch';
     el.line.textContent = node.text;
+    el.panel.classList.remove('done');
     el.panel.classList.add('show');
     el.choices.innerHTML = '';
     el.choices.style.display = 'flex';
@@ -650,7 +664,10 @@ ROOMS.r5 = {
   function next(){
     if(!queue.length){
       typing = false;
-      el.panel.classList.remove('show');
+      /* the line stays on screen and the prompt goes. A panel that closes silently is
+         indistinguishable from a panel that is stuck, and two players in a row read it
+         as stuck. */
+      el.panel.classList.add('done');
       var cb = onDone; onDone = null;
       if(cb) cb();
       return;
@@ -660,6 +677,7 @@ ROOMS.r5 = {
     if(l.options){ ask(l); return; }
     el.speaker.textContent = l.who || 'Mara';
     el.line.textContent = l.text;
+    el.panel.classList.remove('done');
     el.panel.classList.add('show');
   }
   el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
@@ -736,30 +754,34 @@ ROOMS.r5 = {
   }
 
   var queued = [];
-  function walkTo(x, cb){
+  function walkTo(x, cb, speed){
+    if(!isFinite(x)) return;
     var w = walkBand();
     x = Math.max(w.x0*W, Math.min(w.x1*W, x));
     /* A second tap while she is walking used to replace the first and lose it, so a
        player who tapped twice concluded the game had ignored them. Remember it instead. */
-    if(target && cb){ if(queued.length < 4) queued.push({x:x, cb:cb}); return; }
-    target = {x:x, cb:cb||null};
+    if(target && cb){ queued.push({x:x, cb:cb, speed:speed}); if(queued.length > 4) queued.shift(); return; }
+    target = {x:x, cb:cb||null, speed:speed||0};
   }
 
   var last = performance.now();
   function loop(now){
+    /* the next frame is asked for before any work, so an exception below cannot stop the
+       loop and wedge the game. A dead loop makes every tap wait for a walk that never
+       ends, which is what a freeze looks like from the player's seat. */
+    requestAnimationFrame(loop);
     var dt = Math.min(0.05, (now-last)/1000); last = now;
     if(target){
-      var dx = target.x - pos.x, step = 132*dt;
+      var dx = target.x - pos.x, step = (target.speed || 132)*dt;
       if(Math.abs(dx) <= step){
         pos.x = target.x; walking = false;
         var cb = target.cb; target = null;
         if(cb) cb();
-        if(queued.length){ var q = queued.shift(); walkTo(q.x, q.cb); }
+        if(queued.length){ var q = queued.shift(); walkTo(q.x, q.cb, q.speed); }
       }
       else { pos.x += Math.sign(dx)*step; walking = true; anim += dt; }
     } else walking = false;
     place(pos.x, walking);
-    requestAnimationFrame(loop);
   }
 
   /* ---------- rooms ---------- */
@@ -768,6 +790,7 @@ ROOMS.r5 = {
     /* the previous room's last line must not follow the player through the door */
     queue = []; typing = false; onDone = null; choosing = false;
     el.panel.classList.remove('show');
+    el.panel.classList.remove('done');
     el.choices.style.display = 'none';
     state.room = id;
     var r = ROOMS[id];
@@ -780,6 +803,9 @@ ROOMS.r5 = {
     renderInv(); save();
     if(r.onEnter && !state.flags['entered.'+id]){
       state.flags['entered.'+id] = true;
+      /* the flag has to be on disk before the intro is spoken, or a reload during the
+         intro replays it, which two players read as the room resetting itself */
+      save();
       say(r.onEnter);
     }
   }
@@ -843,7 +869,12 @@ ROOMS.r5 = {
     var x = walkPointFor(o);
     var w = walkBand();
     x = Math.max(w.x0*W, Math.min(w.x1*W, x));
-    walkTo(x, function(){ act(o); });
+    /* the walk is the game being a place, so it stays. But a tap on a door that takes
+       three seconds looks like a tap that failed, so an exit walk is capped at about
+       six tenths of a second: she crosses quickly instead of at her own pace. */
+    var speed = 0;
+    if(o.exit){ speed = Math.max(132, Math.abs(x - pos.x)/0.6); }
+    walkTo(x, function(){ act(o); }, speed);
   }
 
   function act(o){
@@ -1048,19 +1079,24 @@ ROOMS.r5 = {
   }
 
   el.stage.addEventListener('pointerdown', function(e){
-    var t = e.target;
-    if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad, #panel')) return;
-    var r = el.stage.getBoundingClientRect();
-    var x = (e.clientX - r.left) * (W/r.width);
-    var y = (e.clientY - r.top) * (H/r.height);
-    var o = objectAt(x, y);
-    if(o){
-      if(typing && !choosing && speakingId === o.id){ next(); return; }
-      tap(o);
-      return;
+    try{
+      var t = e.target;
+      if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad, #panel')) return;
+      var r = el.stage.getBoundingClientRect();
+      if(!r.width || !r.height) return;
+      var x = (e.clientX - r.left) * (W/r.width);
+      var y = (e.clientY - r.top) * (H/r.height);
+      var o = objectAt(x, y);
+      if(o){
+        if(typing && !choosing && speakingId === o.id){ next(); return; }
+        tap(o);
+        return;
+      }
+      if(typing && !choosing){ next(); return; }
+      walkTo(x);
+    }catch(err){
+      if(window.console && console.error) console.error('tap failed', err);
     }
-    if(typing && !choosing){ next(); return; }
-    walkTo(x);
   });
   el.kitbtn.addEventListener('pointerdown', function(e){
     e.stopPropagation();
