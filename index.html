@@ -43,7 +43,9 @@
   .exitmark.right:before{background:linear-gradient(to left,rgba(233,190,90,.42),rgba(217,164,65,0))}
   .exitmark.top:before{background:linear-gradient(to bottom,rgba(233,190,90,.36),rgba(217,164,65,0))}
   .exitmark.bottom:before{background:linear-gradient(to top,rgba(233,190,90,.36),rgba(217,164,65,0))}
-  .exitmark:after{content:'';position:absolute;width:0;height:0;border:7px solid transparent}
+  /* the chevron was the same value as the lamp glare and the rivets around it: at 1:1 on a
+     phone it was a smudge. Bigger, brighter, and seated on a shadow so it reads on any paint. */
+  .exitmark:after{content:'';position:absolute;width:0;height:0;border:10px solid transparent;filter:drop-shadow(0 0 6px rgba(0,0,0,.95)) drop-shadow(0 0 3px rgba(240,206,140,.85))}
   .exitmark.left:after{left:6px;top:50%;margin-top:-5px;border-right-color:rgba(240,206,140,.92)}
   .exitmark.right:after{right:6px;top:50%;margin-top:-5px;border-left-color:rgba(240,206,140,.92)}
   .exitmark.top:after{top:7px;left:50%;margin-left:-5px;border-bottom-color:rgba(240,206,140,.85)}
@@ -70,7 +72,7 @@
   .choice{text-align:left;padding:11px 14px;border:1px solid rgba(217,164,65,.45);border-radius:8px;background:rgba(217,164,65,.08);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:14px;line-height:1.3}
   .rule{margin-top:12px;height:1px;background:rgba(233,229,218,.10)}
   .foot{margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(233,229,218,.32)}
-  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:rgba(3,7,9,.95);border-top:1px solid rgba(233,229,218,.10);transform:translateY(100%);transition:transform .25s ease}
+  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:#04080a;border-top:1px solid rgba(233,229,218,.14);box-shadow:0 -14px 28px rgba(0,0,0,.55);transform:translateY(100%);transition:transform .25s ease}
   .drawer.open{transform:none}
   .items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
   .item{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:12px;letter-spacing:.04em}
@@ -200,7 +202,8 @@ ROOMS.r1 = {
       {who:'Mara', text:'The door gives with a sound like a held breath. Hale’s kit. His tag is on the hook.'},
       {who:'Mara', text:'Hale. I know the name.'},
       {who:'Watch', text:'Acquaintance is not part of the inquiry.'},
-      {who:'Mara', text:'No. It is part of mine.'}],
+      {who:'Mara', text:'No. It is part of mine.'},
+      {who:'Mara', text:'His tag is on the hook. I take it.'}],
      needs:'prybar', gives:'tag', already:'lockerOpen',
      reopened:[{who:'Mara', text:'Open. The bolt is already back. Hale’s kit is still on the shelf.'}],
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
@@ -460,30 +463,26 @@ ROOMS.r4 = {
       {who:'Mara', text:'The note is a third low. It has been a third low a long time.'},
       {who:'Watch', text:'The generator is within tolerance.'},
       {who:'Mara', text:'It is not.'}]},
-        {id:'r4.reader', rect:[0.60,0.26,0.09,0.08],
-     look:[{who:'Mara', text:'Amber. Not red.'},
+        {id:'r4.reader', rect:[0.60,0.222,0.09,0.075],
+     look:[{who:'Mara', text:'A slot and a lamp over it. The lamp is amber. Amber is not red.'},
            {who:'Watch', text:'Amber is not a refusal.'},
            {who:'Mara', text:'Then it is waiting.'}],
-     use:function(s, item){
-       if(s.flags.logged){ return [{who:'Watch', text:'The record holds a name. It does not need a second.'}]; }
-       if(item === 'tag'){
-         s.flags.logged = true; VESPER.take('tag'); VESPER.save();
-         return [
-           {who:'Mara', text:'Tag in the slot. The name is held.'},
-           {who:'Watch', text:'The record now holds a name.'},
-           {who:'Mara', text:'It is not my name.'},
-           {who:'Watch', text:'The record does not require your name. It requires a name.'},
-           {who:'Watch', text:'Eleven years I have held a space open for one.'},
-           {who:'Mara', text:'You wanted a name. Any name.'},
-           {who:'Mara', text:'It is not closed. It is signed.'},
-           {who:'Mara', text:'The name holds. The switch beside it has waited a long time for one.'}];
-       }
-       return [
-         {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
-         {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
-         {who:'Mara', text:'Then it wants something I do not have.'},
-         {who:'Watch', text:'A list of names. You are not carrying one.'}];
-     }},
+     needs:'tag', already:'logged',
+     open:[
+       {who:'Mara', text:'Tag in the slot. The name is held.'},
+       {who:'Watch', text:'The record now holds a name.'},
+       {who:'Mara', text:'It is not my name.'},
+       {who:'Watch', text:'The record does not require your name. It requires a name.'},
+       {who:'Watch', text:'Eleven years I have held a space open for one.'},
+       {who:'Mara', text:'You wanted a name. Any name.'},
+       {who:'Mara', text:'It is not closed. It is signed.'},
+       {who:'Mara', text:'The name holds. The switch beside it has waited a long time for one.'}],
+     reopened:[{who:'Watch', text:'The record holds a name. It does not need a second.'}],
+     locked:[
+       {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
+       {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
+       {who:'Mara', text:'Then it wants something I do not have.'},
+       {who:'Watch', text:'A list of names. You are not carrying one.'}]},
     {id:'r4.sw1', rect:[0.318,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
     {id:'r4.sw2', rect:[0.318,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever has not moved in years. The dust on it is even.'}]},
     {id:'r4.sw3', rect:[0.318,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, up. No label. The paint around it is worn on one side only.'}]},
@@ -507,7 +506,7 @@ ROOMS.r4 = {
     {id:'r4.sw7', rect:[0.36,0.29,0.04,0.03], look:[{who:'Mara', text:'The lever is bent. It was forced once and it did not survive it.'}]},
     {id:'r4.sw8', rect:[0.36,0.322,0.04,0.03], look:[{who:'Mara', text:'A blank plate where a lever was. Two screws and a shadow.'}]},
     {id:'r4.sw9', rect:[0.4,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever moves freely and nothing happens anywhere.'}]},
-    {id:'r4.sw10', rect:[0.4,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever is sealed with a wire and a lead tag. The tag is blank.'}]},
+    {id:'r4.sw10', rect:[0.4,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever is sealed with a wire and a blank lead tag. The seal is not mine to break.'}]},
     {id:'r4.sw11', rect:[0.4,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, down, and the paint behind it is the same colour as the paint in front.'}]},
     {id:'r4.sw12', rect:[0.4,0.322,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
 {id:'r4.exhaust', rect:[0.24,0.10,0.10,0.08], look:[
@@ -516,8 +515,8 @@ ROOMS.r4 = {
       {who:'Mara', text:'Then it is warm water at four atmospheres.'}]},
     {id:'r4.defenders', rect:[0.72,0.20,0.08,0.07], look:[
       {who:'Mara', text:'Two pairs on three hooks. The label under the empty hook has been peeled off clean.'}]},
-    {id:'r4.extinguisher', rect:[0.84,0.30,0.06,0.08], look:[
-      {who:'Mara', text:'Serviced nine years ago. Two years after everyone left.'},
+    {id:'r4.notice', rect:[0.792,0.219,0.113,0.074], look:[
+      {who:'Mara', text:'A service sheet, pinned. Serviced nine years ago. Two years after everyone left.'},
       {who:'Watch', text:'The record has one service after the evacuation.'},
       {who:'Mara', text:'Then the record stops.'}]},
     {id:'r4.drum', rect:[0.50,0.30,0.08,0.09], look:[
@@ -699,13 +698,26 @@ ROOMS.r5 = {
   /* the tap a player made, answered by the object it is nearest to. Two boxes can
      overlap on a plate (the hose sits over the pry bar on the bench) and the later box
      would win; distance settles it. */
+  /* a way out is the strip along the edge it is drawn on. The band the data draws for an
+     exit can cover a third of the wall, and the paper on the generator-room wall was
+     unreadable across its top sixty pixels because that band ran over it. */
+  function edgeBand(rc){
+    var WIDTH = 0.075, HEIGHT = 0.10;
+    var cx = rc[0] + rc[2]/2, cy = rc[1] + rc[3]/2;
+    if(rc[0] + rc[2] >= 0.999) return [1-WIDTH, Math.max(0, cy-HEIGHT/2), WIDTH, HEIGHT];
+    if(rc[0] <= 0.001)         return [0, Math.max(0, cy-HEIGHT/2), WIDTH, HEIGHT];
+    if(rc[1] + rc[3] >= 0.999) return [Math.max(0, cx-WIDTH/2), 1-HEIGHT, WIDTH, HEIGHT];
+    return [Math.max(0, cx-WIDTH/2), 0, WIDTH, HEIGHT];
+  }
+
   function objectAt(x, y){
     var r = ROOMS[state.room], best = null, bestD = Infinity;
     var PADX = 0.018*W, PADY = 0.018*H;
     (r.objects||[]).forEach(function(o){
       if(o.hidden && o.hidden(state)) return;
-      var x0 = o.rect[0]*W - PADX, x1 = (o.rect[0]+o.rect[2])*W + PADX;
-      var y0 = o.rect[1]*H - PADY, y1 = (o.rect[1]+o.rect[3])*H + PADY;
+      var rc = o.exit ? edgeBand(o.rect) : o.rect;
+      var x0 = rc[0]*W - PADX, x1 = (rc[0]+rc[2])*W + PADX;
+      var y0 = rc[1]*H - PADY, y1 = (rc[1]+rc[3])*H + PADY;
       if(x < x0 || x > x1 || y < y0 || y > y1) return;
       var cx = (o.rect[0]+o.rect[2]/2)*W, cy = (o.rect[1]+o.rect[3]/2)*H;
       var d = (x-cx)*(x-cx) + (y-cy)*(y-cy);
@@ -751,7 +763,8 @@ ROOMS.r5 = {
       var b = document.createElement('button');
       b.className = 'item' + (state.sel === id ? ' sel' : '');
       b.innerHTML = '<span class="dot"></span>' + it.name;
-      b.addEventListener('pointerup', function(e){
+      /* pointerdown, so a second tap reliably puts the item away */
+      b.addEventListener('pointerdown', function(e){
         e.stopPropagation();
         state.sel = (state.sel === id) ? null : id;
         renderInv();
@@ -821,8 +834,10 @@ ROOMS.r5 = {
   }
 
   /* ---------- rooms ---------- */
+  var busyUntil = 0;
   function enterRoom(id, opts){
     speakingId = null;
+    busyUntil = Date.now() + 340;   /* nothing takes a tap while the room comes up */
     /* the previous room's last line must not follow the player through the door */
     queue = []; typing = false; onDone = null; choosing = false;
     el.panel.classList.remove('show');
@@ -985,7 +1000,12 @@ ROOMS.r5 = {
     var fn = o.onItem && o.onItem[item];
     if(fn) return say(typeof fn === 'function' ? fn(state) : fn);
     if(o.use){ var r = o.use(state, item); emit(r); return; }
-    say(['Nothing happens. ' + ITEMS[item].name + ' is not the answer to that.']);
+    /* the refusal must not replace the description: a player holding something could not
+       read the room at all. The object speaks first, the refusal is the second line. */
+    var own = typeof o.look === 'function' ? o.look(state) : o.look;
+    var lines = (own || []).slice();
+    lines.push({who:'Mara', text:'Not this one. That wants something else.'});
+    say(lines);
   }
 
   /* ---------- the door takes digits ---------- */
@@ -1123,14 +1143,21 @@ ROOMS.r5 = {
      and every hotspot is a percentage of the stage, so the two only agree while the stage
      has that aspect. */
   var PLATE_AR = 773/1672;
-  function fitStage(){
-    var w = Math.min(window.innerWidth, window.innerHeight*PLATE_AR, 520);
+  var lastFitW = 0;
+  function fitStage(force){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    /* the phone's URL bar changes innerHeight during play, and refitting on that moved the
+       art under the player's thumb: a switch that was third down was somewhere else once a
+       longer line opened. Only a change of width refits. */
+    if(!force && lastFitW && Math.abs(vw - lastFitW) < 40) return;
+    lastFitW = vw;
+    var w = Math.min(vw, vh*PLATE_AR, 520);
     el.stage.style.width = w + 'px';
     el.stage.style.height = (w/PLATE_AR) + 'px';
     placeDrawer();
   }
-  window.addEventListener('resize', fitStage);
-  window.addEventListener('orientationchange', fitStage);
+  window.addEventListener('resize', function(){ fitStage(false); });
+  window.addEventListener('orientationchange', function(){ fitStage(true); });
 
   function boot(){ measure();
     fitStage();
@@ -1144,6 +1171,7 @@ ROOMS.r5 = {
 
   el.stage.addEventListener('pointerdown', function(e){
     try{
+      if(Date.now() < busyUntil) return;
       var t = e.target;
       if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad, #panel')) return;
       var r = el.stage.getBoundingClientRect();

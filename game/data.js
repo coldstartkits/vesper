@@ -60,7 +60,8 @@ ROOMS.r1 = {
       {who:'Mara', text:'The door gives with a sound like a held breath. Hale’s kit. His tag is on the hook.'},
       {who:'Mara', text:'Hale. I know the name.'},
       {who:'Watch', text:'Acquaintance is not part of the inquiry.'},
-      {who:'Mara', text:'No. It is part of mine.'}],
+      {who:'Mara', text:'No. It is part of mine.'},
+      {who:'Mara', text:'His tag is on the hook. I take it.'}],
      needs:'prybar', gives:'tag', already:'lockerOpen',
      reopened:[{who:'Mara', text:'Open. The bolt is already back. Hale’s kit is still on the shelf.'}],
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
@@ -320,30 +321,26 @@ ROOMS.r4 = {
       {who:'Mara', text:'The note is a third low. It has been a third low a long time.'},
       {who:'Watch', text:'The generator is within tolerance.'},
       {who:'Mara', text:'It is not.'}]},
-        {id:'r4.reader', rect:[0.60,0.26,0.09,0.08],
-     look:[{who:'Mara', text:'Amber. Not red.'},
+        {id:'r4.reader', rect:[0.60,0.222,0.09,0.075],
+     look:[{who:'Mara', text:'A slot and a lamp over it. The lamp is amber. Amber is not red.'},
            {who:'Watch', text:'Amber is not a refusal.'},
            {who:'Mara', text:'Then it is waiting.'}],
-     use:function(s, item){
-       if(s.flags.logged){ return [{who:'Watch', text:'The record holds a name. It does not need a second.'}]; }
-       if(item === 'tag'){
-         s.flags.logged = true; VESPER.take('tag'); VESPER.save();
-         return [
-           {who:'Mara', text:'Tag in the slot. The name is held.'},
-           {who:'Watch', text:'The record now holds a name.'},
-           {who:'Mara', text:'It is not my name.'},
-           {who:'Watch', text:'The record does not require your name. It requires a name.'},
-           {who:'Watch', text:'Eleven years I have held a space open for one.'},
-           {who:'Mara', text:'You wanted a name. Any name.'},
-           {who:'Mara', text:'It is not closed. It is signed.'},
-           {who:'Mara', text:'The name holds. The switch beside it has waited a long time for one.'}];
-       }
-       return [
-         {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
-         {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
-         {who:'Mara', text:'Then it wants something I do not have.'},
-         {who:'Watch', text:'A list of names. You are not carrying one.'}];
-     }},
+     needs:'tag', already:'logged',
+     open:[
+       {who:'Mara', text:'Tag in the slot. The name is held.'},
+       {who:'Watch', text:'The record now holds a name.'},
+       {who:'Mara', text:'It is not my name.'},
+       {who:'Watch', text:'The record does not require your name. It requires a name.'},
+       {who:'Watch', text:'Eleven years I have held a space open for one.'},
+       {who:'Mara', text:'You wanted a name. Any name.'},
+       {who:'Mara', text:'It is not closed. It is signed.'},
+       {who:'Mara', text:'The name holds. The switch beside it has waited a long time for one.'}],
+     reopened:[{who:'Watch', text:'The record holds a name. It does not need a second.'}],
+     locked:[
+       {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
+       {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
+       {who:'Mara', text:'Then it wants something I do not have.'},
+       {who:'Watch', text:'A list of names. You are not carrying one.'}]},
     {id:'r4.sw1', rect:[0.318,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
     {id:'r4.sw2', rect:[0.318,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever has not moved in years. The dust on it is even.'}]},
     {id:'r4.sw3', rect:[0.318,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, up. No label. The paint around it is worn on one side only.'}]},
@@ -367,7 +364,7 @@ ROOMS.r4 = {
     {id:'r4.sw7', rect:[0.36,0.29,0.04,0.03], look:[{who:'Mara', text:'The lever is bent. It was forced once and it did not survive it.'}]},
     {id:'r4.sw8', rect:[0.36,0.322,0.04,0.03], look:[{who:'Mara', text:'A blank plate where a lever was. Two screws and a shadow.'}]},
     {id:'r4.sw9', rect:[0.4,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever moves freely and nothing happens anywhere.'}]},
-    {id:'r4.sw10', rect:[0.4,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever is sealed with a wire and a lead tag. The tag is blank.'}]},
+    {id:'r4.sw10', rect:[0.4,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever is sealed with a wire and a blank lead tag. The seal is not mine to break.'}]},
     {id:'r4.sw11', rect:[0.4,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, down, and the paint behind it is the same colour as the paint in front.'}]},
     {id:'r4.sw12', rect:[0.4,0.322,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
 {id:'r4.exhaust', rect:[0.24,0.10,0.10,0.08], look:[
@@ -376,8 +373,8 @@ ROOMS.r4 = {
       {who:'Mara', text:'Then it is warm water at four atmospheres.'}]},
     {id:'r4.defenders', rect:[0.72,0.20,0.08,0.07], look:[
       {who:'Mara', text:'Two pairs on three hooks. The label under the empty hook has been peeled off clean.'}]},
-    {id:'r4.extinguisher', rect:[0.84,0.30,0.06,0.08], look:[
-      {who:'Mara', text:'Serviced nine years ago. Two years after everyone left.'},
+    {id:'r4.notice', rect:[0.792,0.219,0.113,0.074], look:[
+      {who:'Mara', text:'A service sheet, pinned. Serviced nine years ago. Two years after everyone left.'},
       {who:'Watch', text:'The record has one service after the evacuation.'},
       {who:'Mara', text:'Then the record stops.'}]},
     {id:'r4.drum', rect:[0.50,0.30,0.08,0.09], look:[

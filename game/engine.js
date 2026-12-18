@@ -105,13 +105,26 @@
   /* the tap a player made, answered by the object it is nearest to. Two boxes can
      overlap on a plate (the hose sits over the pry bar on the bench) and the later box
      would win; distance settles it. */
+  /* a way out is the strip along the edge it is drawn on. The band the data draws for an
+     exit can cover a third of the wall, and the paper on the generator-room wall was
+     unreadable across its top sixty pixels because that band ran over it. */
+  function edgeBand(rc){
+    var WIDTH = 0.075, HEIGHT = 0.10;
+    var cx = rc[0] + rc[2]/2, cy = rc[1] + rc[3]/2;
+    if(rc[0] + rc[2] >= 0.999) return [1-WIDTH, Math.max(0, cy-HEIGHT/2), WIDTH, HEIGHT];
+    if(rc[0] <= 0.001)         return [0, Math.max(0, cy-HEIGHT/2), WIDTH, HEIGHT];
+    if(rc[1] + rc[3] >= 0.999) return [Math.max(0, cx-WIDTH/2), 1-HEIGHT, WIDTH, HEIGHT];
+    return [Math.max(0, cx-WIDTH/2), 0, WIDTH, HEIGHT];
+  }
+
   function objectAt(x, y){
     var r = ROOMS[state.room], best = null, bestD = Infinity;
     var PADX = 0.018*W, PADY = 0.018*H;
     (r.objects||[]).forEach(function(o){
       if(o.hidden && o.hidden(state)) return;
-      var x0 = o.rect[0]*W - PADX, x1 = (o.rect[0]+o.rect[2])*W + PADX;
-      var y0 = o.rect[1]*H - PADY, y1 = (o.rect[1]+o.rect[3])*H + PADY;
+      var rc = o.exit ? edgeBand(o.rect) : o.rect;
+      var x0 = rc[0]*W - PADX, x1 = (rc[0]+rc[2])*W + PADX;
+      var y0 = rc[1]*H - PADY, y1 = (rc[1]+rc[3])*H + PADY;
       if(x < x0 || x > x1 || y < y0 || y > y1) return;
       var cx = (o.rect[0]+o.rect[2]/2)*W, cy = (o.rect[1]+o.rect[3]/2)*H;
       var d = (x-cx)*(x-cx) + (y-cy)*(y-cy);
@@ -157,7 +170,8 @@
       var b = document.createElement('button');
       b.className = 'item' + (state.sel === id ? ' sel' : '');
       b.innerHTML = '<span class="dot"></span>' + it.name;
-      b.addEventListener('pointerup', function(e){
+      /* pointerdown, so a second tap reliably puts the item away */
+      b.addEventListener('pointerdown', function(e){
         e.stopPropagation();
         state.sel = (state.sel === id) ? null : id;
         renderInv();
@@ -219,8 +233,10 @@
   }
 
   /* ---------- rooms ---------- */
+  var busyUntil = 0;
   function enterRoom(id, opts){
     speakingId = null;
+    busyUntil = Date.now() + 340;   /* nothing takes a tap while the room comes up */
     /* the previous room's last line must not follow the player through the door */
     queue = []; typing = false; onDone = null; choosing = false;
     el.panel.classList.remove('show');
@@ -383,7 +399,12 @@
     var fn = o.onItem && o.onItem[item];
     if(fn) return say(typeof fn === 'function' ? fn(state) : fn);
     if(o.use){ var r = o.use(state, item); emit(r); return; }
-    say(['Nothing happens. ' + ITEMS[item].name + ' is not the answer to that.']);
+    /* the refusal must not replace the description: a player holding something could not
+       read the room at all. The object speaks first, the refusal is the second line. */
+    var own = typeof o.look === 'function' ? o.look(state) : o.look;
+    var lines = (own || []).slice();
+    lines.push({who:'Mara', text:'Not this one. That wants something else.'});
+    say(lines);
   }
 
   /* ---------- the door takes digits ---------- */
@@ -521,14 +542,21 @@
      and every hotspot is a percentage of the stage, so the two only agree while the stage
      has that aspect. */
   var PLATE_AR = 773/1672;
-  function fitStage(){
-    var w = Math.min(window.innerWidth, window.innerHeight*PLATE_AR, 520);
+  var lastFitW = 0;
+  function fitStage(force){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    /* the phone's URL bar changes innerHeight during play, and refitting on that moved the
+       art under the player's thumb: a switch that was third down was somewhere else once a
+       longer line opened. Only a change of width refits. */
+    if(!force && lastFitW && Math.abs(vw - lastFitW) < 40) return;
+    lastFitW = vw;
+    var w = Math.min(vw, vh*PLATE_AR, 520);
     el.stage.style.width = w + 'px';
     el.stage.style.height = (w/PLATE_AR) + 'px';
     placeDrawer();
   }
-  window.addEventListener('resize', fitStage);
-  window.addEventListener('orientationchange', fitStage);
+  window.addEventListener('resize', function(){ fitStage(false); });
+  window.addEventListener('orientationchange', function(){ fitStage(true); });
 
   function boot(){
     fitStage();
@@ -542,6 +570,7 @@
 
   el.stage.addEventListener('pointerdown', function(e){
     try{
+      if(Date.now() < busyUntil) return;
       var t = e.target;
       if(t.closest && t.closest('.topright, #drawer, #items, #choices, .keypad, #panel')) return;
       var r = el.stage.getBoundingClientRect();

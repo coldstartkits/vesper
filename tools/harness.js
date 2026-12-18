@@ -146,7 +146,14 @@ function act(rid, oid, item){
   if(item){ const r = o.use(state, item); if(Array.isArray(r)) VESPER.say(r); return; }
   if(o.go && !o.use){ VESPER.enterRoom(o.go); return; }
   if(o.take){ if(o.gives) VESPER.give(o.gives); const t = typeof o.take === 'function' ? o.take(state) : o.take; if(t) VESPER.say(t); return; }
-  if(o.open){ if(o.needs && !VESPER.has(o.needs)){ throw new Error(oid + ' needs ' + o.needs + ', not held'); } if(o.needs) VESPER.take(o.needs); if(o.gives) VESPER.give(o.gives); const l = typeof o.open === 'function' ? o.open(state) : o.open; if(l) VESPER.say(l); return; }
+  if(o.open){
+    if(o.already && state.flags[o.already]){ const r = o.reopened; if(r) VESPER.say(r); return; }
+    if(o.needs && !VESPER.has(o.needs)){ throw new Error(oid + ' needs ' + o.needs + ', not held'); }
+    if(o.needs) VESPER.take(o.needs);
+    if(o.already) state.flags[o.already] = true;
+    if(o.gives) VESPER.give(o.gives);
+    const l = typeof o.open === 'function' ? o.open(state) : o.open; if(l) VESPER.say(l); return;
+  }
   if(o.use){ const r = o.use(state); if(Array.isArray(r)) VESPER.say(r); return; }
   const l = typeof o.look === 'function' ? o.look(state) : o.look; if(l) VESPER.say(l);
 }

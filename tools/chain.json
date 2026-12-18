@@ -54,7 +54,6 @@
   {
     "room": "r4",
     "object": "r4.reader",
-    "item": "tag",
     "expectFlag": "logged"
   },
   {

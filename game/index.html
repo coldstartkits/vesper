@@ -40,7 +40,9 @@
   .exitmark.right:before{background:linear-gradient(to left,rgba(233,190,90,.42),rgba(217,164,65,0))}
   .exitmark.top:before{background:linear-gradient(to bottom,rgba(233,190,90,.36),rgba(217,164,65,0))}
   .exitmark.bottom:before{background:linear-gradient(to top,rgba(233,190,90,.36),rgba(217,164,65,0))}
-  .exitmark:after{content:'';position:absolute;width:0;height:0;border:7px solid transparent}
+  /* the chevron was the same value as the lamp glare and the rivets around it: at 1:1 on a
+     phone it was a smudge. Bigger, brighter, and seated on a shadow so it reads on any paint. */
+  .exitmark:after{content:'';position:absolute;width:0;height:0;border:10px solid transparent;filter:drop-shadow(0 0 6px rgba(0,0,0,.95)) drop-shadow(0 0 3px rgba(240,206,140,.85))}
   .exitmark.left:after{left:6px;top:50%;margin-top:-5px;border-right-color:rgba(240,206,140,.92)}
   .exitmark.right:after{right:6px;top:50%;margin-top:-5px;border-left-color:rgba(240,206,140,.92)}
   .exitmark.top:after{top:7px;left:50%;margin-left:-5px;border-bottom-color:rgba(240,206,140,.85)}
@@ -67,7 +69,7 @@
   .choice{text-align:left;padding:11px 14px;border:1px solid rgba(217,164,65,.45);border-radius:8px;background:rgba(217,164,65,.08);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:14px;line-height:1.3}
   .rule{margin-top:12px;height:1px;background:rgba(233,229,218,.10)}
   .foot{margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(233,229,218,.32)}
-  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:rgba(3,7,9,.95);border-top:1px solid rgba(233,229,218,.10);transform:translateY(100%);transition:transform .25s ease}
+  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:#04080a;border-top:1px solid rgba(233,229,218,.14);box-shadow:0 -14px 28px rgba(0,0,0,.55);transform:translateY(100%);transition:transform .25s ease}
   .drawer.open{transform:none}
   .items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
   .item{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:12px;letter-spacing:.04em}
