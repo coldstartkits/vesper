@@ -6,6 +6,10 @@
   var W = 390, H = 844;
 
   var state = { room:'r1', inv:['lamp'], flags:{}, t0:Date.now() };
+  /* which object last spoke. A tap on the thing that is already talking advances its
+     line; a tap on anything else answers that thing now. Without this the door's two
+     lines restart every time the player taps the door, and the pad never opens. */
+  var speakingId = null;
 
   var el = {};
   ['stage','plate','actor','sprite','shadow','lamp','panel','speaker','line','loc','kitbtn','drawer','items','hintbtn','hotspots','fade','choices'].forEach(function(id){
@@ -183,6 +187,7 @@
 
   function buildHotspots(r){
     el.hotspots.innerHTML = '';
+    speakingId = null;
     var built = [];
     (r.objects||[]).forEach(function(o){
       if(o.hidden && o.hidden(state)) return;
@@ -204,7 +209,10 @@
       b.addEventListener('pointerup', function(e){
         e.stopPropagation();
         clearTimeout(timer);
-        if(!longpressed) tap(o);
+        if(longpressed) return;
+        if(typing && !choosing && speakingId === o.id){ next(); return; }
+        speakingId = o.id;
+        tap(o);
       });
       b.addEventListener('pointercancel', function(){ clearTimeout(timer); });
       if(o.exit){
