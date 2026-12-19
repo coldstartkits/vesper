@@ -97,6 +97,8 @@
     }
     typing = true;
     var l = queue.shift();
+    while(l && !l.options && (l.text === undefined || l.text === '')){ l = queue.length ? queue.shift() : null; }
+    if(!l){ typing = false; el.panel.classList.add('done'); placeDrawer(); return; }
     if(l.options){ ask(l); return; }
     el.speaker.textContent = l.who || 'Mara';
     el.line.textContent = l.text;
@@ -610,6 +612,12 @@
       tr('tap', Math.round(x), Math.round(y), o ? o.id : null);
       if(o){
         if(typing && !choosing && speakingId === o.id){ next(); return; }
+        /* the object that has just finished speaking puts its line away on the next tap
+           instead of saying the same first line again, which read as a dead tap */
+        if(!typing && speakingId === o.id && el.panel.classList.contains('done')){
+          el.panel.classList.remove('done'); el.panel.classList.remove('show'); placeDrawer();
+          return;
+        }
         tap(o);
         return;
       }

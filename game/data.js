@@ -41,6 +41,10 @@ ROOMS.r1 = {
       {who:'Mara', text:'Brass, worn smooth in the middle. Hands did that, not water.'}],
      use:function(s){
        if(s.flags.pumpRunning){ VESPER.enterRoom('r5'); return; }
+       if(s.flags.power){
+         VESPER.say([{who:'Mara', text:'The circuit is live and nothing is moving the water. The pump is the thing that moves the water.'}]);
+         return;
+       }
        VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
      }},
     {id:'r1.pump', rect:[0.02,0.20,0.20,0.22], look:[
@@ -57,7 +61,8 @@ ROOMS.r1 = {
     {id:'r1.gauges', rect:[0.06,0.10,0.13,0.08], look:[
       {who:'Mara', text:'Brass gauges, all at zero. All but one, which sits at four and does not move.'}]},
     {id:'r1.locker', rect:[0.855,0.170,0.125,0.200], open:[
-      {who:'Mara', text:'The door gives with a sound like a held breath. Hale’s kit. His tag is on the hook.'},
+      {who:'Mara', text:'The bar goes into the gap and stays there. The door gives with a sound like a held breath.'},
+      {who:'Mara', text:'Hale’s kit. His tag is on the hook.'},
       {who:'Mara', text:'Hale. I know the name.'},
       {who:'Watch', text:'Acquaintance is not part of the inquiry.'},
       {who:'Mara', text:'No. It is part of mine.'},
