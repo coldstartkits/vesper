@@ -223,11 +223,14 @@ ROOMS.r3 = {
          {who:'Mara', text:'The board is not clean.'}];
      },
      use:function(s, item){
-       if(item !== 'lamp'){
-         return [{who:'Mara', text:'The code has been wiped off. Where the digits were, the surface is not smooth. It catches the light.'}];
-       }
+       /* The code is the one thing in setting one nobody can guess, so it is readable
+          every time the lamp is in the kit and not only on the tap right after selecting
+          it. A player who taps twice used to lose the digits to the wipe line. */
        if(s.flags.codeKnown){
          return [{who:'Mara', text:'Already read. ' + STORE_CODE_SPOKEN}];
+       }
+       if(item !== 'lamp' && !VESPER.has('lamp')){
+         return [{who:'Mara', text:'The code has been wiped off. Where the digits were, the surface is not smooth. It catches the light.'}];
        }
        s.flags.codeKnown = true; VESPER.save();
        return [
@@ -299,7 +302,7 @@ ROOMS.r3 = {
     {when:function(s){ return !s.flags.codeKnown; }, lines:[
       'The board is blank. The record notes it was wiped before you arrived.',
       'The record has the code. It is still where it was written, and writing leaves a mark.',
-      'The digits are pressed into the board. You carry a light. Hold it flat across the surface.']},
+      'The digits are pressed into the board. Writing leaves a mark, and you carry a light.']},
     {when:function(s){ return !s.flags.logRead; }, lines:[
       'The log is open. The record notes the last entry is not finished.',
       'The entry is the commander’s. The inquiry requires her account to the end.',

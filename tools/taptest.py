@@ -22,7 +22,7 @@ same as staging and must have no trace hook left in it (trace_hook reads "undefi
 import base64, json, os, socket, struct, sys, time, urllib.request
 
 PORT = 9222
-URL = sys.argv[1]
+URL = sys.argv[1] if len(sys.argv) > 1 else ''
 
 
 def http_get(path):
@@ -102,6 +102,15 @@ def main():
                    returnByValue=True)['result'].get('value') == 'complete':
             break
     time.sleep(1.2)
+    # the checks start from a fresh game: both pages share one origin, so they share one save
+    ws.call('Runtime.evaluate', expression="try{localStorage.clear()}catch(e){}")
+    ws.call('Page.navigate', url=URL)
+    for _ in range(100):
+        time.sleep(0.2)
+        if ws.call('Runtime.evaluate', expression='document.readyState',
+                   returnByValue=True)['result'].get('value') == 'complete':
+            break
+    time.sleep(1.4)
 
     def js(expr):
         r = ws.call('Runtime.evaluate', expression=expr, returnByValue=True, awaitPromise=True)
@@ -204,5 +213,228 @@ def main():
     print(json.dumps(res, indent=1))
 
 
+# ---------------------------------------------------------------------------
+# The route walk. The five checks above were chosen around a diff and a build
+# went out unplayable because of it: the hatch is the last mechanism in the
+# game and it was the one the diff broke. This walks tools/chain.json through
+# real taps instead, so the test covers the route a player takes and not the
+# things that were just changed.
+# ---------------------------------------------------------------------------
+import re as _re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def read_data():
+    src = open(os.path.join(ROOT, 'game/data.js'), encoding='utf-8').read()
+    rects = {}
+    for m in _re.finditer(r"\{id:'([^']+)'[^{}]*?rect:\[([0-9.]+),([0-9.]+),([0-9.]+),([0-9.]+)\]", src):
+        rects[m.group(1)] = tuple(float(m.group(i)) for i in range(2, 6))
+    code = _re.search(r"var STORE_CODE = '([0-9]+)'", src).group(1)
+    names = dict(_re.findall(r"(\w+):\s*\{name:'([^']+)'\}", src))
+    return rects, code, names
+
+
+def walk(url, deck2=False):
+    rects, code, names = read_data()
+    chain = json.load(open(os.path.join(ROOT, 'tools/chain.json'), encoding='utf-8'))
+    page = [t for t in http_get('/json/list') if t['type'] == 'page'][0]
+    ws = WS(page['webSocketDebuggerUrl'])
+    ws.call('Page.enable')
+    ws.call('Runtime.enable')
+    ws.call('Page.navigate', url=url)
+    for _ in range(100):
+        time.sleep(0.2)
+        if ws.call('Runtime.evaluate', expression='document.readyState',
+                   returnByValue=True)['result'].get('value') == 'complete':
+            break
+    time.sleep(1.2)
+
+    def js(expr):
+        r = ws.call('Runtime.evaluate', expression=expr, returnByValue=True, awaitPromise=True)
+        if 'exceptionDetails' in r:
+            raise RuntimeError(json.dumps(r['exceptionDetails'])[:300])
+        return r['result'].get('value')
+
+    # A walk starts at the beginning of the game, not wherever the last run left it: both
+    # pages are served from one origin, so they share one save.
+    js("try{localStorage.clear()}catch(e){}")
+    ws.call('Page.navigate', url=url)
+    for _ in range(100):
+        time.sleep(0.2)
+        if ws.call('Runtime.evaluate', expression='document.readyState',
+                   returnByValue=True)['result'].get('value') == 'complete':
+            break
+    time.sleep(1.4)
+
+    def stage():
+        return js("(function(){var r=document.querySelector('#stage').getBoundingClientRect();"
+                  "return [r.left,r.top,r.width,r.height];})()")
+
+    def click(x, y):
+        for kind in ('mousePressed', 'mouseReleased'):
+            ws.call('Input.dispatchMouseEvent', type=kind, x=x, y=y, button='left',
+                    clickCount=1, pointerType='mouse')
+            time.sleep(0.03)
+
+    def tap_rect(r):
+        l, t, w, h = stage()
+        click(l + (r[0] + r[2] / 2.0) * w, t + (r[1] + r[3] / 2.0) * h)
+
+    def tap_sel(sel):
+        q = js("(function(){var e=document.querySelector(%r);if(!e)return null;"
+               "var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()" % sel)
+        if q:
+            click(q[0], q[1])
+            return True
+        return False
+
+    def keypad_open():
+        return js("!!document.querySelector('.keypad')")
+
+    def type_code():
+        for ch in list(code) + ['OK']:
+            q = js("(function(){var b=[].slice.call(document.querySelectorAll('.keypad button'));"
+                   "var t=b.filter(function(x){return x.textContent.trim()===%r;})[0];if(!t)return null;"
+                   "var r=t.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()" % ch)
+            if not q:
+                return False
+            click(q[0], q[1])
+            time.sleep(0.3)
+        return True
+
+    line = lambda: js("document.querySelector('#line').textContent")
+    room = lambda: js("window.VESPER.state.room")
+    flag = lambda f: js("!!window.VESPER.state.flags[%r]" % f)
+    has = lambda i: js("window.VESPER.state.inv.indexOf(%r)>=0" % i)
+    # innerText is transformed by CSS: the heading is drawn in caps, so compare lowercased
+    ended = lambda: js("(document.body.innerText||'').toLowerCase().indexOf('end of setting one')>=0")
+
+    def select_item(item):
+        tap_sel('#kitbtn')
+        time.sleep(0.35)
+        nm = names.get(item, item)
+        q = js("(function(){var b=[].slice.call(document.querySelectorAll('#items .item'));"
+               "var t=b.filter(function(x){return x.textContent.indexOf(%r)>=0;})[0];if(!t)return null;"
+               "var r=t.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()" % nm)
+        if not q:
+            return False
+        click(q[0], q[1])
+        time.sleep(0.3)
+        return js("window.VESPER.state.sel") == item
+
+    def wait(cond, secs=1.4):
+        end = time.time() + secs
+        while time.time() < end:
+            if cond():
+                return True
+            time.sleep(0.1)
+        return False
+
+    results = []
+    out = {}
+    for step in chain:
+        obj = step['object']
+        rid = step['room']
+        rec = {'room': rid, 'object': obj}
+        if room() != rid:
+            rec['fail'] = 'expected room %s, game is in %s' % (rid, room())
+            results.append(rec)
+            break
+        if step.get('item'):
+            rec['selected'] = select_item(step['item'])
+            if not rec['selected']:
+                rec['fail'] = 'could not select ' + step['item']
+                results.append(rec)
+                break
+        before = line()
+        ok = False
+
+        def satisfied():
+            if step.get('expectRoom'):
+                return room() == step['expectRoom']
+            if step.get('expectFlag'):
+                return flag(step['expectFlag'])
+            if step.get('expectItem'):
+                return has(step['expectItem'])
+            return line() != before
+
+        for attempt in range(1, 9):
+            if keypad_open():
+                type_code()
+                time.sleep(0.4)
+                if wait(satisfied, 1.2):
+                    ok = True
+                    rec['taps'] = attempt - 1
+                    break
+            tap_rect(rects[obj])
+            time.sleep(0.25)
+            if step.get('expectRoom'):
+                ok = wait(lambda: room() == step['expectRoom'])
+            elif step.get('expectFlag'):
+                ok = wait(lambda: flag(step['expectFlag']))
+            elif step.get('expectItem'):
+                ok = wait(lambda: has(step['expectItem']))
+            else:
+                ok = wait(lambda: line() != before, 1.0)
+            if ok:
+                rec['taps'] = attempt
+                break
+            if step.get('expectRoom') and not deck2 and ended():
+                rec['taps'] = attempt
+                rec['ended'] = True
+                ok = True
+                break
+        rec['ok'] = ok
+        rec['line'] = (line() or '')[:110]
+        results.append(rec)
+        if ok and obj == 'r3.whiteboard' and 'pad_twice' not in out:
+            # The code is the one thing nobody can guess. Tap the board like a player who
+            # is reading it: the digits must come, and a tap after them must bring them
+            # again rather than the wipe line.
+            seen = []
+            got = ''
+            for _ in range(8):
+                tap_rect(rects['r3.whiteboard'])
+                time.sleep(0.9)
+                got = line() or ''
+                seen.append(got[:60])
+                if 'Four, one, nine, two' in got:
+                    break
+            again = ''
+            repeats = 0
+            for _ in range(5):
+                tap_rect(rects['r3.whiteboard'])
+                time.sleep(0.9)
+                again = line() or ''
+                seen.append(again[:60])
+                if 'Four, one, nine, two' in again:
+                    repeats += 1
+                if 'Already read' in again:
+                    break
+            out['pad_twice'] = {'taps': seen, 'again': again[:90],
+                                'code_on_first_read': 'Four, one, nine, two' in got,
+                                'code_again_after': 'Four, one, nine, two' in again,
+                                'wipe_line_shown': any('wiped off' in x for x in seen)}
+        if not ok:
+            break
+        if rec.get('ended'):
+            break
+
+    out['steps'] = results
+    out['failures'] = [r for r in results if not r.get('ok')]
+    out.setdefault('pad_twice', {})
+
+    out['ended'] = ended()
+    out['room'] = room()
+    print(json.dumps(out, indent=1))
+    return out
+
+
+
 if __name__ == '__main__':
-    main()
+    if '--walk' in sys.argv:
+        i = sys.argv.index('--walk')
+        walk(sys.argv[i + 1], deck2='--deck2' in sys.argv)
+    else:
+        main()

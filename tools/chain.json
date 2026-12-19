@@ -7,7 +7,8 @@
   {
     "room": "r3",
     "object": "r3.whiteboard",
-    "blocked": true
+    "expectFlag": "codeKnown",
+    "note": "a bare tap reads the board now: the code is the one thing nobody can guess, so it does not need the lamp selected first"
   },
   {
     "room": "r3",

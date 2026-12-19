@@ -13,6 +13,9 @@
   /* a shipped page may not enter a room without a plate. The staging page may, because
      that is where an unpainted room is useful to see. build-full.py sets this true. */
   var SHIPPED = false;
+  /* whether the end of setting one walks into deck two. Off until deck two ships;
+     build-stage.py --deck2 sets it true for the deck-two run. */
+  var SETTING2_OPEN = false;
   function tr(){
     if(!TRACE) return;
     (window.__trace = window.__trace || []).push([].slice.call(arguments));
@@ -43,7 +46,7 @@
   }
 
   /* ---------- talking ---------- */
-  var queue = [], onDone = null, typing = false;
+  var queue = [], onDone = null, typing = false, pending = false;
   /* A use may either call say itself or return the lines to say. Both are in the data,
      and the engine used to throw the returned ones away, so four objects moved their
      flags in silence and the two biggest beats of the story happened mute. */
@@ -58,6 +61,11 @@
       return typeof l === 'string' ? {who:'Mara', text:l} : l;
     });
     onDone = cb || null;
+    /* a sequence with a callback has not finished when its last line appears: the callback
+       is the step after the reading. Remember it, so the next tap on the same thing
+       completes the sequence instead of re-running the action and replacing the queue.
+       That is exactly how the hatch stopped one line short on 90,491. */
+    pending = !!cb;
     typing = true;
     next();
   }
@@ -94,7 +102,7 @@
          as stuck. */
       el.panel.classList.add('done');
       placeDrawer();
-      var cb = onDone; onDone = null;
+      var cb = onDone; onDone = null; pending = false;
       if(cb) cb();
       return;
     }
@@ -526,7 +534,11 @@
     /* an unpainted room is not a room: the end of a setting closes even if the next
        setting's rooms exist in the data as placeholders. That is how setting one's ladder
        walked the player into a black screen with PLATE NOT PAINTED on it. */
-    if(next && ROOMS[next] && !ROOMS[next].placeholder){ enterRoom(next); return; }
+    /* And a setting's door is wired when that setting ships, not before. The staging page
+       carries deck two in its data, so without this the hatch walked a player into deck
+       two the moment setting one ended. build-stage.py --deck2 opens it for the deck-two
+       run and nothing else does. */
+    if(next && SETTING2_OPEN && ROOMS[next] && !ROOMS[next].placeholder){ enterRoom(next); return; }
     finish(id);
   }
 
@@ -624,11 +636,16 @@
       var o = objectAt(x, y);
       tr('tap', Math.round(x), Math.round(y), o ? o.id : null);
       if(o){
-        /* One tap answers the thing that was tapped, and it answers it now. The handler
-           used to give the first tap to whatever line was on screen and the second to the
-           object, so a live tap and a dead tap looked the same, and a line still draining
-           could hold a door shut. The line is cleared by the action itself, which says
-           something new; there is no state in which a tap on a thing does nothing. */
+        /* A line still draining is a line being read, so a tap on the thing that is
+           talking advances it. That is not the two-tap fault: that fault was the finished
+           line eating the next tap, and it is gone, because once the sequence has drained
+           the tap acts. What went wrong on 90,491 was removing this branch as well: the
+           hatch's last two lines carry a callback, and with every tap re-running the
+           action the queue was replaced before it ever drained, so the ending could not
+           fire. A sequence advances on a tap; an action runs on a tap; the finished line
+           never costs one. An exit is never only advancing a line either: a player
+           tapping a door means to leave. */
+        if((typing || pending) && !choosing && speakingId === o.id && !o.exit){ next(); return; }
         tap(o);
         return;
       }
