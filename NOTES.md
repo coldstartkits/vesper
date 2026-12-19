@@ -246,16 +246,26 @@ says live, promote. When it says staging, staging only.
 
 ## 19 Dec, 10:08 - staging now points five rooms at plates the repo does not have
 
-The deck two build (staging page 89,945 bytes, sha256 5c6c7cfd...) wires rooms r6 to r10 to
-assets/room-r6.webp ... room-r10.webp. None of those five files is in this repo and none ever has
-been: the assets directory holds room-r3, room-r4, room-r5, room-pump and room-toolstore only.
-Until they are committed, staging renders those five rooms with no art.
+RESOLVED, same day, commit e0bde81. The deck two build (staging page 89,945 bytes, sha256
+5c6c7cfd...) wires rooms r6 to r10 to assets/room-r6.webp ... room-r10.webp. None of those five files
+was in this repo when the page went up, and none ever had been: the assets directory held room-r3,
+room-r4, room-r5, room-pump and room-toolstore only. The five plates arrived from the builder and were
+committed in e0bde81. Verified from the deployed site, each 200 with the committed size and hash, and
+each decoded in a browser on the live staging page at 773x1672. The gap below is kept because it is
+what the build was like for twenty minutes, not because it is still true.
 
 That is the same five-plate gap recorded above, but it has stopped being harmless. Before this build
 the missing plates only affected setting two, which nobody could reach. This build makes deck two the
 thing under test, so the gap is now visible to anyone who walks it, and the blank rooms are a missing
 file rather than a fault in the route.
 
-Rule until they land: a staging page that references an asset must be committed with that asset in
+Rule, which still holds: a staging page that references an asset must be committed with that asset in
 the same commit. If the asset is not available, say so and hold the page, because a page whose art
 404s reads as a broken build and sends people looking for a bug that is not there.
+
+A note about checking plates, added after a near-miss the same morning. A status code is not the test.
+The first probe here asked for "assets/room-r6.webp" instead of "../assets/room-r6.webp", got 404 from
+the staging subdirectory, and nearly reported five good files as unreachable - a check that answered a
+slightly different question from the one asked, the same shape as reading a stale page or the first
+line of a field. What settled it was loading the live page in a browser and watching the five images
+decode. Do that.
