@@ -26,8 +26,6 @@
      arriving somewhere new is that the game broke. */
   @keyframes roomin{from{opacity:.15;transform:scale(1.015)}to{opacity:1;transform:none}}
   .plate.enter{animation:roomin .30s ease-out}
-  .plate.placeholder{background:radial-gradient(120% 90% at 50% 35%,#16323a 0%,#0a161c 55%,#04080a 100%)}
-  .plate.placeholder:after{content:attr(data-title);position:absolute;left:0;right:0;top:44%;text-align:center;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,229,218,.28)}
   .scrim{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,transparent 45%,rgba(2,6,8,.5) 100%);pointer-events:none}
   .actor{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
   .actor img{display:block;width:auto;height:auto;filter:brightness(.86) saturate(.74) contrast(1.08)}
@@ -210,7 +208,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'No. It is part of mine.'},
       {who:'Mara', text:'His tag is on the hook. I take it.'}],
      needs:'prybar', gives:'tag', already:'lockerOpen',
-     reopened:[{who:'Mara', text:'Open. The bolt is already back. Hale’s kit is still on the shelf.'}],
+     reopened:[{who:'Mara', text:'Open. The bolt is already back, and my bar is still in the gap where I left it. Hale’s kit is still on the shelf.'}],
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
     {id:'r1.case', rect:[0.74,0.33,0.09,0.05], look:[
       {who:'Mara', text:'A metal case, dry, open. Not mine. Somebody unpacked something here and left the box.'}]},
@@ -365,11 +363,14 @@ ROOMS.r3 = {
          {who:'Mara', text:'The board is not clean.'}];
      },
      use:function(s, item){
-       if(item !== 'lamp'){
-         return [{who:'Mara', text:'The code has been wiped off. Where the digits were, the surface is not smooth. It catches the light.'}];
-       }
+       /* The code is the one thing in setting one nobody can guess, so it is readable
+          every time the lamp is in the kit and not only on the tap right after selecting
+          it. A player who taps twice used to lose the digits to the wipe line. */
        if(s.flags.codeKnown){
          return [{who:'Mara', text:'Already read. ' + STORE_CODE_SPOKEN}];
+       }
+       if(item !== 'lamp' && !VESPER.has('lamp')){
+         return [{who:'Mara', text:'The code has been wiped off. Where the digits were, the surface is not smooth. It catches the light.'}];
        }
        s.flags.codeKnown = true; VESPER.save();
        return [
@@ -441,7 +442,7 @@ ROOMS.r3 = {
     {when:function(s){ return !s.flags.codeKnown; }, lines:[
       'The board is blank. The record notes it was wiped before you arrived.',
       'The record has the code. It is still where it was written, and writing leaves a mark.',
-      'The digits are pressed into the board. You carry a light. Hold it flat across the surface.']},
+      'The digits are pressed into the board. Writing leaves a mark, and you carry a light.']},
     {when:function(s){ return !s.flags.logRead; }, lines:[
       'The log is open. The record notes the last entry is not finished.',
       'The entry is the commander’s. The inquiry requires her account to the end.',
@@ -613,13 +614,13 @@ ROOMS.r5 = {
   var W = 390, H = 844;
 
   var state = { room:'r1', inv:['lamp'], flags:{}, t0:Date.now() };
-  /* ?trace=1 keeps a record of what each tap resolved to and which branch it took. A tap
-     that does nothing leaves no trace anywhere else, and two of tonight's faults were
-     silent in exactly that way. Off unless the flag is in the URL. */
-  var TRACE = /(?:^|[?&])trace=1(?:&|$)/.test(location.search);
+  var TRACE = false;
   /* a shipped page may not enter a room without a plate. The staging page may, because
      that is where an unpainted room is useful to see. build-full.py sets this true. */
   var SHIPPED = true;
+  /* whether the end of setting one walks into deck two. Off until deck two ships;
+     build-stage.py --deck2 sets it true for the deck-two run. */
+  var SETTING2_OPEN = false;
   function tr(){
     if(!TRACE) return;
     (window.__trace = window.__trace || []).push([].slice.call(arguments));
@@ -650,7 +651,7 @@ ROOMS.r5 = {
   }
 
   /* ---------- talking ---------- */
-  var queue = [], onDone = null, typing = false;
+  var queue = [], onDone = null, typing = false, pending = false;
   /* A use may either call say itself or return the lines to say. Both are in the data,
      and the engine used to throw the returned ones away, so four objects moved their
      flags in silence and the two biggest beats of the story happened mute. */
@@ -665,6 +666,11 @@ ROOMS.r5 = {
       return typeof l === 'string' ? {who:'Mara', text:l} : l;
     });
     onDone = cb || null;
+    /* a sequence with a callback has not finished when its last line appears: the callback
+       is the step after the reading. Remember it, so the next tap on the same thing
+       completes the sequence instead of re-running the action and replacing the queue.
+       That is exactly how the hatch stopped one line short on 90,491. */
+    pending = !!cb;
     typing = true;
     next();
   }
@@ -701,7 +707,7 @@ ROOMS.r5 = {
          as stuck. */
       el.panel.classList.add('done');
       placeDrawer();
-      var cb = onDone; onDone = null;
+      var cb = onDone; onDone = null; pending = false;
       if(cb) cb();
       return;
     }
@@ -988,6 +994,12 @@ ROOMS.r5 = {
   function act(o){
     speakingId = o.id;
     tr('act', o.id, 'sel=' + (state.sel||'none'), 'go=' + (o.go||'none'), 'use=' + (!!o.use), 'open=' + (!!o.open));
+    /* A door is not a thing to use an item on. A player walking through a door with
+       something in their hand means to leave, not to try the lamp on the door frame, and
+       the old path answered with the door's description and a refusal, so every exit cost
+       two taps: one to be told about the door, one to go through it. The arrival already
+       has its beat, the room name and the fade. That is where the texture belongs. */
+    if(o.exit && state.sel){ state.sel = null; renderInv(); }
     if(state.sel){
       var item = state.sel;
       state.sel = null; renderInv();
@@ -1135,7 +1147,11 @@ ROOMS.r5 = {
     /* an unpainted room is not a room: the end of a setting closes even if the next
        setting's rooms exist in the data as placeholders. That is how setting one's ladder
        walked the player into a black screen with PLATE NOT PAINTED on it. */
-    if(next && ROOMS[next] && !ROOMS[next].placeholder){ enterRoom(next); return; }
+    /* And a setting's door is wired when that setting ships, not before. The staging page
+       carries deck two in its data, so without this the hatch walked a player into deck
+       two the moment setting one ended. build-stage.py --deck2 opens it for the deck-two
+       run and nothing else does. */
+    if(next && SETTING2_OPEN && ROOMS[next] && !ROOMS[next].placeholder){ enterRoom(next); return; }
     finish(id);
   }
 
@@ -1233,13 +1249,16 @@ ROOMS.r5 = {
       var o = objectAt(x, y);
       tr('tap', Math.round(x), Math.round(y), o ? o.id : null);
       if(o){
-        if(typing && !choosing && speakingId === o.id){ next(); return; }
-        /* the object that has just finished speaking puts its line away on the next tap
-           instead of saying the same first line again, which read as a dead tap */
-        if(!typing && speakingId === o.id && el.panel.classList.contains('done')){
-          el.panel.classList.remove('done'); el.panel.classList.remove('show'); placeDrawer();
-          return;
-        }
+        /* A line still draining is a line being read, so a tap on the thing that is
+           talking advances it. That is not the two-tap fault: that fault was the finished
+           line eating the next tap, and it is gone, because once the sequence has drained
+           the tap acts. What went wrong on 90,491 was removing this branch as well: the
+           hatch's last two lines carry a callback, and with every tap re-running the
+           action the queue was replaced before it ever drained, so the ending could not
+           fire. A sequence advances on a tap; an action runs on a tap; the finished line
+           never costs one. An exit is never only advancing a line either: a player
+           tapping a door means to leave. */
+        if((typing || pending) && !choosing && speakingId === o.id && !o.exit){ next(); return; }
         tap(o);
         return;
       }
