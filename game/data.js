@@ -460,7 +460,7 @@ ROOMS.r5 = {
 
 ROOMS.r6 = {
   name:'Vesper', sub:'Deck 2 / Landing',
-  plate:'../room-r6.png', placeholder:'plate not painted',
+  plate:'../room-r6.png',
   entry:0.24,
   walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
   onEnter:[
@@ -487,15 +487,15 @@ ROOMS.r6 = {
     {id:'r6.hatch', exit:true, rect:[0.08,0.14,0.16,0.24], go:'r5',
      look:[{who:'Mara', text:'It came down on its own weight. The pump is still pushing, so it will go back up.'},
            {who:'Watch', text:'The hatch remains open in the record.'}]},
-    {id:'r6.gauge', rect:[0.62,0.30,0.08,0.06], look:[
+    {id:'r6.gauge', rect:[0.635,0.24,0.08,0.06], look:[
       {who:'Mara', text:'Two hundred and ten. I say the number out loud. The gauge does not need me to.'}]},
-    {id:'r6.line', rect:[0.30,0.28,0.06,0.22], look:[
+    {id:'r6.line', rect:[0.313,0.28,0.06,0.22], look:[
       {who:'Mara', text:'The line runs from my belt to the hatch ring. Not much of it is left on the reel.'}]},
     {id:'r6.current', rect:[0.72,0.34,0.14,0.10], look:[
       {who:'Mara', text:'The water at the corridor mouth is coming at me.'},
       {who:'Watch', text:'The current is recorded as outflow.'},
       {who:'Mara', text:'Then the record has it backwards.'}]},
-    {id:'r6.locker', rect:[0.14,0.40,0.12,0.08],
+    {id:'r6.locker', rect:[0.095,0.425,0.115,0.070],
      look:[
       {who:'Mara', text:'A locker on its side, floating, door open. The hinges have seized.'},
       {who:'Watch', text:'The locker is recorded as secured.'},
@@ -505,7 +505,7 @@ ROOMS.r6 = {
       {who:'Watch', text:'The record notes the hose is no longer in the locker.'}],
      gives:'hose', hidden:function(s){ return VESPER.has('hose') || s.flags.tookHose; },
      onTaken:function(s){ s.flags.tookHose = true; VESPER.save(); }},
-    {id:'r6.sign', rect:[0.50,0.20,0.14,0.06], look:[
+    {id:'r6.sign', rect:[0.5,0.165,0.14,0.06], look:[
       {who:'Mara', text:'DECK 2. There is a second word under it.'},
       {who:'Watch', text:'The record notes the sign was amended.'},
       {who:'Mara', text:'Somebody painted it out and left the paint.'}]},
@@ -515,7 +515,7 @@ ROOMS.r6 = {
       {who:'Mara', text:'Then the bus reaches down here.'}]},
     {id:'r6.scum', rect:[0.20,0.24,0.12,0.05], look:[
       {who:'Mara', text:'A scum line at head height, above the water. The water has been higher than this.'}]},
-    {id:'r6.case', rect:[0.80,0.44,0.10,0.07],
+    {id:'r6.case', rect:[0.86,0.44,0.1,0.07],
      look:[{who:'Mara', text:'My own case, on the grating above the waterline. It is the only thing here that is mine.'}],
      use:function(s){
        if(s.flags.caseLeft){ VESPER.say([{who:'Mara', text:'Already down. It will still be here.'}]); return; }
@@ -541,7 +541,7 @@ ROOMS.r6 = {
 
 ROOMS.r7 = {
   name:'Vesper', sub:'Deck 2 / Long corridor',
-  plate:'../room-r7.png', placeholder:'plate not painted',
+  plate:'../room-r7.png',
   entry:0.22,
   walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
   onEnter:[
@@ -557,11 +557,11 @@ ROOMS.r7 = {
      look:[{who:'Mara', text:'Ceiling to floor, nine metres, and a door at the end with light behind it.'},
            {who:'Watch', text:'The door is closed. The light is in the recorder room.'},
            {who:'Mara', text:'Then somebody left the light on eleven years ago.'}]},
-    {id:'r7.airline', rect:[0.20,0.12,0.60,0.05], look:[
+    {id:'r7.airline', rect:[0.2,0.125,0.6,0.05], look:[
       {who:'Mara', text:'Air line along the ceiling. Intact. It stops at a coupling with nothing on it.'},
       {who:'Watch', text:'The air line is not recorded as broken.'},
       {who:'Mara', text:'It is not broken. It is unfinished.'}]},
-    {id:'r7.hose', rect:[0.66,0.16,0.10,0.07],
+    {id:'r7.hose', rect:[0.72,0.145,0.1,0.07],
      look:[{who:'Mara', text:'The coupling wants a hose. Clean end, threaded collar.'},
            {who:'Watch', text:'The record notes no hose on this deck.'},
            {who:'Mara', text:'Noted.'}],
@@ -577,7 +577,7 @@ ROOMS.r7 = {
        }
        VESPER.say([{who:'Mara', text:'It wants a hose and I am not carrying one.'}]);
      }},
-    {id:'r7.door', exit:true, rect:[0.70,0.30,0.14,0.14],
+    {id:'r7.door', exit:true, rect:[0.775,0.285,0.14,0.14],
      look:[{who:'Mara', text:'A wheel under the water and a window with light in it.'},
            {who:'Watch', text:'The recorder room is lit. The recorder room has been lit eleven years.'},
            {who:'Mara', text:'Eleven years of light, and nobody in the room.'}],
@@ -589,7 +589,7 @@ ROOMS.r7 = {
       {who:'Mara', text:'The grate is putting water out, one direction, no change in it.'},
       {who:'Watch', text:'The grate is recorded as a drain.'},
       {who:'Mara', text:'It is running the wrong way for a drain.'}]},
-    {id:'r7.marks', rect:[0.26,0.26,0.10,0.06], look:[
+    {id:'r7.marks', rect:[0.26,0.205,0.1,0.06], look:[
       {who:'Mara', text:'Groups of five, in pencil, at shoulder height.'},
       {who:'Watch', text:'The marks are not in the record.'},
       {who:'Mara', text:'Then whoever made them did not tell you.'}]},
@@ -597,7 +597,7 @@ ROOMS.r7 = {
       {who:'Mara', text:'A coat on a pipe. Smaller than the one upstairs. The shoulder is torn out, not worn out.'},
       {who:'Watch', text:'The coat is not in the record.'},
       {who:'Mara', text:'Then the record was not standing here.'}]},
-    {id:'r7.light', rect:[0.50,0.24,0.14,0.05], look:[
+    {id:'r7.light', rect:[0.5,0.27,0.14,0.05], look:[
       {who:'Mara', text:'The tube is half under and it flickers with the water.'},
       {who:'Watch', text:'The fitting is rated for immersion.'},
       {who:'Mara', text:'Somebody thought about this room before it flooded.'}]},
@@ -617,7 +617,7 @@ ROOMS.r7 = {
 
 ROOMS.r8 = {
   name:'Vesper', sub:'Deck 2 / Sample store',
-  plate:'../room-r8.png', placeholder:'plate not painted',
+  plate:'../room-r8.png',
   entry:0.28,
   walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
   onEnter:[
@@ -657,7 +657,7 @@ ROOMS.r8 = {
      }},
     {id:'r8.ledger', rect:[0.60,0.26,0.12,0.06], look:[
       {who:'Mara', text:'The last page has one line on it. Below the line, white paper to the bottom.'}]},
-    {id:'r8.sink', rect:[0.74,0.30,0.10,0.07], look:[
+    {id:'r8.sink', rect:[0.78,0.265,0.1,0.07], look:[
       {who:'Mara', text:'Clean sink, dripping tap, dry bowl.'},
       {who:'Watch', text:'The sink is in the record as clean.'},
       {who:'Mara', text:'Clean is not the same as dry.'}]},
@@ -665,11 +665,11 @@ ROOMS.r8 = {
       {who:'Mara', text:'The fridge is open and warm. The light inside is on.'},
       {who:'Watch', text:'The fridge was on the emergency bus.'},
       {who:'Mara', text:'It is warm now.'}]},
-    {id:'r8.notes', rect:[0.50,0.22,0.08,0.05], look:[
+    {id:'r8.notes', rect:[0.5,0.185,0.08,0.05], look:[
       {who:'Mara', text:'The same sentence four times. Different words each time.'},
       {who:'Watch', text:'The notes are not in the record.'},
       {who:'Mara', text:'Somebody was trying to get it right.'}]},
-    {id:'r8.window', rect:[0.84,0.16,0.12,0.10], look:[
+    {id:'r8.window', rect:[0.87,0.15,0.12,0.1], look:[
       {who:'Mara', text:'Nothing outside. The glass is thicker than the wall.'},
       {who:'Watch', text:'The window is rated to four thousand metres.'},
       {who:'Mara', text:'Careful people built this room.'}]},
@@ -677,7 +677,7 @@ ROOMS.r8 = {
       {who:'Mara', text:'Boots by the door, standing, full of water.'},
       {who:'Watch', text:'The boots are not in the record.'},
       {who:'Mara', text:'Wet boots fall over. These are standing.'}]},
-    {id:'r8.door', exit:true, rect:[0.06,0.14,0.10,0.24],
+    {id:'r8.door', exit:true, rect:[0.02,0.14,0.1,0.24],
      look:[{who:'Mara', text:'The door on to the recorder room.'}],
      use:function(s){
        if(s.flags.sealBroken){ VESPER.enterRoom('r9'); return; }
@@ -734,7 +734,7 @@ ROOMS.r9 = {
       {who:'Watch', text:'The operator sat here for nine years.'},
       {who:'Mara', text:'What was the operator called?'},
       {who:'Watch', text:'Hale.'}]},
-    {id:'r9.floodline', rect:[0.29,0.31,0.16,0.07], look:[
+    {id:'r9.floodline', rect:[0.29,0.255,0.16,0.07], look:[
       {who:'Mara', text:'Salt at chest height, and everything under it has been scrubbed.'},
       {who:'Watch', text:'The record does not note the scrubbing.'},
       {who:'Mara', text:'The scrubbing is the only thing in this room that is not in the record.'}]},
@@ -767,7 +767,7 @@ ROOMS.r10 = {
   objects:[
     {id:'r10.hale', rect:[0.40,0.21,0.17,0.14], look:[
       {who:'Mara', text:'A man in a dry suit with the hood down. His hands are clean and his cuffs are wet.'}]},
-    {id:'r10.why', rect:[0.44,0.23,0.09,0.09], look:[{who:'Mara', text:'He is waiting for me to ask.'}],
+    {id:'r10.why', rect:[0.42,0.14,0.09,0.09], look:[{who:'Mara', text:'He is waiting for me to ask.'}],
      use:function(s){
        if(s.flags.haleChoice){ VESPER.say([{who:'Hale', text:'You have said your piece. I have said mine.'}]); return; }
        VESPER.say([
@@ -784,11 +784,11 @@ ROOMS.r10 = {
          ]}
        ]);
      }},
-    {id:'r10.bench', rect:[0.75,0.19,0.11,0.09], look:[
+    {id:'r10.bench', rect:[0.855,0.19,0.11,0.09], look:[
       {who:'Mara', text:'A workbench, a soldering iron, and forty small repairs done to the same board.'}]},
-    {id:'r10.bed', rect:[0.19,0.17,0.22,0.13], look:[
+    {id:'r10.bed', rect:[0.1,0.205,0.22,0.13], look:[
       {who:'Mara', text:'A cot, made. Not tidy. Made, the way you make a bed you expect to come back to.'}]},
-    {id:'r10.marks', rect:[0.55,0.13,0.09,0.08], look:[
+    {id:'r10.marks', rect:[0.52,0.13,0.09,0.08], look:[
       {who:'Mara', text:'Eleven marks on the bulkhead, in a column, each one a year.'},
       {who:'Hale', text:'I stopped at eleven. It seemed like enough to be going on with.'}]},
     {id:'r10.spool', rect:[0.58,0.19,0.07,0.09], look:[
@@ -796,7 +796,7 @@ ROOMS.r10 = {
       {who:'Hale', text:'I played it once. It is the last eleven minutes of the deck before the water.'},
       {who:'Mara', text:'Whose voice?'},
       {who:'Hale', text:'Renner\u2019s.'}]},
-    {id:'r10.shaft', exit:true, rect:[0.80,0.10,0.14,0.22], hidden:function(s){ return !s.flags.haleChoice; },
+    {id:'r10.shaft', exit:true, rect:[0.84,0.045,0.14,0.22], hidden:function(s){ return !s.flags.haleChoice; },
      look:[{who:'Mara', text:'The shaft up. A ladder, a long climb, and then the surface.'}],
      use:function(s){
        VESPER.say([

@@ -243,3 +243,19 @@ mismatch by rebuilding root from game/: that is how an unplayed build reaches th
 
 Rule: staging takes every new build; live only takes a build a player has finished. When a handoff
 says live, promote. When it says staging, staging only.
+
+## 19 Dec, 10:08 - staging now points five rooms at plates the repo does not have
+
+The deck two build (staging page 89,945 bytes, sha256 5c6c7cfd...) wires rooms r6 to r10 to
+assets/room-r6.webp ... room-r10.webp. None of those five files is in this repo and none ever has
+been: the assets directory holds room-r3, room-r4, room-r5, room-pump and room-toolstore only.
+Until they are committed, staging renders those five rooms with no art.
+
+That is the same five-plate gap recorded above, but it has stopped being harmless. Before this build
+the missing plates only affected setting two, which nobody could reach. This build makes deck two the
+thing under test, so the gap is now visible to anyone who walks it, and the blank rooms are a missing
+file rather than a fault in the route.
+
+Rule until they land: a staging page that references an asset must be committed with that asset in
+the same commit. If the asset is not available, say so and hold the page, because a page whose art
+404s reads as a broken build and sends people looking for a bug that is not there.
