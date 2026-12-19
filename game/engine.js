@@ -373,6 +373,12 @@
   function act(o){
     speakingId = o.id;
     tr('act', o.id, 'sel=' + (state.sel||'none'), 'go=' + (o.go||'none'), 'use=' + (!!o.use), 'open=' + (!!o.open));
+    /* A door is not a thing to use an item on. A player walking through a door with
+       something in their hand means to leave, not to try the lamp on the door frame, and
+       the old path answered with the door's description and a refusal, so every exit cost
+       two taps: one to be told about the door, one to go through it. The arrival already
+       has its beat, the room name and the fade. That is where the texture belongs. */
+    if(o.exit && state.sel){ state.sel = null; renderInv(); }
     if(state.sel){
       var item = state.sel;
       state.sel = null; renderInv();
@@ -618,13 +624,11 @@
       var o = objectAt(x, y);
       tr('tap', Math.round(x), Math.round(y), o ? o.id : null);
       if(o){
-        if(typing && !choosing && speakingId === o.id){ next(); return; }
-        /* the object that has just finished speaking puts its line away on the next tap
-           instead of saying the same first line again, which read as a dead tap */
-        if(!typing && speakingId === o.id && el.panel.classList.contains('done')){
-          el.panel.classList.remove('done'); el.panel.classList.remove('show'); placeDrawer();
-          return;
-        }
+        /* One tap answers the thing that was tapped, and it answers it now. The handler
+           used to give the first tap to whatever line was on screen and the second to the
+           object, so a live tap and a dead tap looked the same, and a line still draining
+           could hold a door shut. The line is cleared by the action itself, which says
+           something new; there is no state in which a tap on a thing does nothing. */
         tap(o);
         return;
       }

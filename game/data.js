@@ -68,7 +68,7 @@ ROOMS.r1 = {
       {who:'Mara', text:'No. It is part of mine.'},
       {who:'Mara', text:'His tag is on the hook. I take it.'}],
      needs:'prybar', gives:'tag', already:'lockerOpen',
-     reopened:[{who:'Mara', text:'Open. The bolt is already back. Hale’s kit is still on the shelf.'}],
+     reopened:[{who:'Mara', text:'Open. The bolt is already back, and my bar is still in the gap where I left it. Hale’s kit is still on the shelf.'}],
      locked:[{who:'Mara', text:'Jammed. The door is bent outward, which means it was bent from the inside.'}]},
     {id:'r1.case', rect:[0.74,0.33,0.09,0.05], look:[
       {who:'Mara', text:'A metal case, dry, open. Not mine. Somebody unpacked something here and left the box.'}]},
