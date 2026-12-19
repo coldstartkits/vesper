@@ -10,6 +10,9 @@
      that does nothing leaves no trace anywhere else, and two of tonight's faults were
      silent in exactly that way. Off unless the flag is in the URL. */
   var TRACE = /(?:^|[?&])trace=1(?:&|$)/.test(location.search);
+  /* a shipped page may not enter a room without a plate. The staging page may, because
+     that is where an unpainted room is useful to see. build-full.py sets this true. */
+  var SHIPPED = false;
   function tr(){
     if(!TRACE) return;
     (window.__trace = window.__trace || []).push([].slice.call(arguments));
@@ -256,6 +259,10 @@
   /* ---------- rooms ---------- */
   var busyUntil = 0;
   function enterRoom(id, opts){
+    if(SHIPPED && ROOMS[id] && ROOMS[id].placeholder){
+      say([{who:'Mara', text:'That way is not built yet. Not tonight.'}]);
+      return;
+    }
     tr('room', id);
     speakingId = null;
     busyUntil = Date.now() + 340;   /* nothing takes a tap while the room comes up */

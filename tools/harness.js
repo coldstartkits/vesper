@@ -157,13 +157,16 @@ function act(rid, oid, item){
   if(o.use){ const r = o.use(state); if(Array.isArray(r)) VESPER.say(r); return; }
   const l = typeof o.look === 'function' ? o.look(state) : o.look; if(l) VESPER.say(l);
 }
-const steps = JSON.parse(fs.readFileSync(path.join(__dirname, 'chain.json'), 'utf8'));
+const chainFile = process.argv[2] || 'chain.json';
+const steps = JSON.parse(fs.readFileSync(path.join(__dirname, chainFile), 'utf8'));
 for(const s of steps){
   try{
+    if(s.enter){ VESPER.enterRoom(s.enter); room = s.enter; continue; }
     if(room !== s.room) throw new Error('expected to be in ' + s.room + ', in ' + room);
     if(s.blocked){
       const before = room; const quiet = spoken;
       act(s.room, s.object, s.item || null);
+    room = state.room;
       check(room === before, 'gate ' + s.object + ' refuses before its key');
       check(spoken > quiet, s.object + ' refuses out loud rather than silently');
       continue;

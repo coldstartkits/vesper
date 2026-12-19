@@ -196,7 +196,7 @@ ROOMS.r2 = {
       'The record has no code. The code was written on the board in the office, and the board is still there.',
       'The code is pressed into the board in the crew office. Hold the helmet lamp flat across it.']},
     {when:function(s){ return s.flags.storeOpen && !VESPER.has('hose'); }, lines:[
-      'The hose is in this room, cut clean. The corridor on deck two will want it.',
+      'The hose is in this room, cut clean. It is not needed down here.',
       'A cut end is not damage. A cut end is a fitting.',
       'Take the coil of hose off the bench. It is the only thing in here cut to size.']}
   ]
@@ -495,10 +495,16 @@ ROOMS.r6 = {
       {who:'Mara', text:'The water at the corridor mouth is coming at me.'},
       {who:'Watch', text:'The current is recorded as outflow.'},
       {who:'Mara', text:'Then the record has it backwards.'}]},
-    {id:'r6.locker', rect:[0.14,0.40,0.12,0.08], look:[
+    {id:'r6.locker', rect:[0.14,0.40,0.12,0.08],
+     look:[
       {who:'Mara', text:'A locker on its side, floating, door open. The hinges have seized.'},
       {who:'Watch', text:'The locker is recorded as secured.'},
-      {who:'Mara', text:'It is not secured now.'}]},
+      {who:'Mara', text:'It is not secured now.'}],
+     take:[
+      {who:'Mara', text:'A hose, coiled, cut clean at one end. Somebody was going to need it.'},
+      {who:'Watch', text:'The record notes the hose is no longer in the locker.'}],
+     gives:'hose', hidden:function(s){ return VESPER.has('hose') || s.flags.tookHose; },
+     onTaken:function(s){ s.flags.tookHose = true; VESPER.save(); }},
     {id:'r6.sign', rect:[0.50,0.20,0.14,0.06], look:[
       {who:'Mara', text:'DECK 2. There is a second word under it.'},
       {who:'Watch', text:'The record notes the sign was amended.'},

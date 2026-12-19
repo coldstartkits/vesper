@@ -1,0 +1,61 @@
+[
+  {
+    "enter": "r6"
+  },
+  {
+    "room": "r6",
+    "object": "r6.case",
+    "expectFlag": "caseLeft"
+  },
+  {
+    "room": "r6",
+    "object": "r6.locker",
+    "expectItem": "hose"
+  },
+  {
+    "room": "r6",
+    "object": "r6.stair",
+    "expectRoom": "r7"
+  },
+  {
+    "room": "r7",
+    "object": "r7.hose",
+    "item": "hose",
+    "expectFlag": "airlineLive"
+  },
+  {
+    "room": "r7",
+    "object": "r7.door",
+    "expectRoom": "r8"
+  },
+  {
+    "room": "r8",
+    "object": "r8.drawer",
+    "expectFlag": "sealBroken"
+  },
+  {
+    "room": "r8",
+    "object": "r8.door",
+    "expectRoom": "r9"
+  },
+  {
+    "room": "r9",
+    "object": "r9.register",
+    "expectFlag": "sealAnswered"
+  },
+  {
+    "room": "r9",
+    "object": "r9.hatch",
+    "expectRoom": "r10"
+  },
+  {
+    "room": "r10",
+    "object": "r10.why",
+    "expectFlag": "haleChoice"
+  },
+  {
+    "room": "r10",
+    "object": "r10.shaft",
+    "expectEnding": "setting2"
+  }
+]
