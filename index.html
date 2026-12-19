@@ -62,7 +62,7 @@
   .kkey{height:52px;border-radius:8px;border:1px solid rgba(233,229,218,.22);background:rgba(233,229,218,.06);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:17px}
   .kkey.kok{border-color:rgba(217,164,65,.6);color:var(--amber)}
   .kkey.kclr{font-size:12px;letter-spacing:.12em}
-  .panel{position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
+  .panel{position:absolute;left:0;right:0;bottom:0;z-index:6;pointer-events:none;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
   .panel.show{opacity:1;transform:none;pointer-events:auto}
   .panel.done{pointer-events:none}
   .panel.done .foot{opacity:0;transition:opacity .2s ease}
@@ -183,6 +183,10 @@ ROOMS.r1 = {
       {who:'Mara', text:'Brass, worn smooth in the middle. Hands did that, not water.'}],
      use:function(s){
        if(s.flags.pumpRunning){ VESPER.enterRoom('r5'); return; }
+       if(s.flags.power){
+         VESPER.say([{who:'Mara', text:'The circuit is live and nothing is moving the water. The pump is the thing that moves the water.'}]);
+         return;
+       }
        VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
      }},
     {id:'r1.pump', rect:[0.02,0.20,0.20,0.22], look:[
@@ -199,7 +203,8 @@ ROOMS.r1 = {
     {id:'r1.gauges', rect:[0.06,0.10,0.13,0.08], look:[
       {who:'Mara', text:'Brass gauges, all at zero. All but one, which sits at four and does not move.'}]},
     {id:'r1.locker', rect:[0.855,0.170,0.125,0.200], open:[
-      {who:'Mara', text:'The door gives with a sound like a held breath. Hale’s kit. His tag is on the hook.'},
+      {who:'Mara', text:'The bar goes into the gap and stays there. The door gives with a sound like a held breath.'},
+      {who:'Mara', text:'Hale’s kit. His tag is on the hook.'},
       {who:'Mara', text:'Hale. I know the name.'},
       {who:'Watch', text:'Acquaintance is not part of the inquiry.'},
       {who:'Mara', text:'No. It is part of mine.'},
@@ -333,7 +338,7 @@ ROOMS.r2 = {
       'The record has no code. The code was written on the board in the office, and the board is still there.',
       'The code is pressed into the board in the crew office. Hold the helmet lamp flat across it.']},
     {when:function(s){ return s.flags.storeOpen && !VESPER.has('hose'); }, lines:[
-      'The hose is in this room, cut clean. The corridor on deck two will want it.',
+      'The hose is in this room, cut clean. It is not needed down here.',
       'A cut end is not damage. A cut end is a fitting.',
       'Take the coil of hose off the bench. It is the only thing in here cut to size.']}
   ]
@@ -612,6 +617,9 @@ ROOMS.r5 = {
      that does nothing leaves no trace anywhere else, and two of tonight's faults were
      silent in exactly that way. Off unless the flag is in the URL. */
   var TRACE = /(?:^|[?&])trace=1(?:&|$)/.test(location.search);
+  /* a shipped page may not enter a room without a plate. The staging page may, because
+     that is where an unpainted room is useful to see. build-full.py sets this true. */
+  var SHIPPED = true;
   function tr(){
     if(!TRACE) return;
     (window.__trace = window.__trace || []).push([].slice.call(arguments));
@@ -699,6 +707,8 @@ ROOMS.r5 = {
     }
     typing = true;
     var l = queue.shift();
+    while(l && !l.options && (l.text === undefined || l.text === '')){ l = queue.length ? queue.shift() : null; }
+    if(!l){ typing = false; el.panel.classList.add('done'); placeDrawer(); return; }
     if(l.options){ ask(l); return; }
     el.speaker.textContent = l.who || 'Mara';
     el.line.textContent = l.text;
@@ -864,6 +874,10 @@ ROOMS.r5 = {
   /* ---------- rooms ---------- */
   var busyUntil = 0;
   function enterRoom(id, opts){
+    if(SHIPPED && ROOMS[id] && ROOMS[id].placeholder){
+      say([{who:'Mara', text:'That way is not built yet. Not tonight.'}]);
+      return;
+    }
     tr('room', id);
     speakingId = null;
     busyUntil = Date.now() + 340;   /* nothing takes a tap while the room comes up */
@@ -1220,6 +1234,12 @@ ROOMS.r5 = {
       tr('tap', Math.round(x), Math.round(y), o ? o.id : null);
       if(o){
         if(typing && !choosing && speakingId === o.id){ next(); return; }
+        /* the object that has just finished speaking puts its line away on the next tap
+           instead of saying the same first line again, which read as a dead tap */
+        if(!typing && speakingId === o.id && el.panel.classList.contains('done')){
+          el.panel.classList.remove('done'); el.panel.classList.remove('show'); placeDrawer();
+          return;
+        }
         tap(o);
         return;
       }
