@@ -1026,6 +1026,9 @@ ROOMS.r10 = {
     next();
   }
   var choosing = false;
+  /* closes the keypad if one is open. The stage handler uses it so a tap outside the pad
+     is a way out rather than a swallowed tap. */
+  var padClose = null;
   function ask(node){
     choosing = true; typing = true;
     el.speaker.textContent = node.who || 'Watch';
@@ -1240,6 +1243,12 @@ ROOMS.r10 = {
     busyUntil = Date.now() + 340;   /* nothing takes a tap while the room comes up */
     /* the previous room's last line must not follow the player through the door */
     queue = []; typing = false; onDone = null; choosing = false;
+    /* A pad left open used to stay in the DOM across a room change: a dead overlay on the
+       next room, swallowing every tap, and on the player's screenshot a room with no
+       character in it because the pad sat over her. The pad is part of the room. */
+    var strayPad = el.stage.querySelector('.keypad');
+    if(strayPad && strayPad.parentNode) strayPad.parentNode.removeChild(strayPad);
+    el.choices.style.display = 'none'; el.choices.innerHTML = '';
     el.panel.classList.remove('show');
     el.panel.classList.remove('done');
     /* a hidden panel that still holds a speaker and an empty line shows exactly "MARA"
@@ -1450,12 +1459,24 @@ ROOMS.r10 = {
       grid.appendChild(b);
     });
     wrap.appendChild(grid);
+    /* OK is not the only way out. A pad with no exit means a player who opens it before
+       they know the code has one move: a failed attempt. Close control, and a tap on the
+       room outside the pad closes it too (see the stage handler). */
+    var shut = document.createElement('button');
+    shut.className = 'kkey kclose';
+    shut.textContent = '\u00d7';
+    shut.addEventListener('pointerup', function(ev){ ev.stopPropagation(); close(false); });
+    wrap.appendChild(shut);
     el.stage.appendChild(wrap);
     choosing = true;
+    padClose = function(){ close(); };   /* no argument: closed, not answered */
     function close(ok){
       choosing = false;
+      padClose = null;
       wrap.parentNode && wrap.parentNode.removeChild(wrap);
-      if(opts.onDone) opts.onDone(ok);
+      /* closing the pad is not an attempt. Only a real answer runs onDone, or a player who
+         changes their mind is told they typed the wrong code. */
+      if(opts.onDone && typeof ok === 'boolean') opts.onDone(ok);
     }
   }
 
@@ -1603,7 +1624,12 @@ ROOMS.r10 = {
          on the stage while a choice is open used to act on whatever was under the finger
          and abandon the question; at the register that question is the only way on. The
          buttons have their own handlers, so the stage swallows the tap instead. */
-      if(choosing){ return; }
+      /* A question waiting on a button is not a thing to answer by tapping the room, but
+         the guard must never be the thing that locks the player in: if no pad and no
+         choices are on screen, choosing is stale and the tap goes through. */
+      if(choosing && padClose){ padClose(); return; }
+      if(choosing && el.choices.children.length){ return; }
+      choosing = false;
       if(o){
         /* A line still draining is a line being read, so a tap on the thing that is
            talking advances it. That is not the two-tap fault: that fault was the finished
