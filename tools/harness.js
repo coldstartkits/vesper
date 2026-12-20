@@ -112,6 +112,9 @@ const VESPER = {
         const o = l.options[0];
         if(l.setAs) state.flags[l.setAs] = o.value || o.text;
         spoken += (o.then || []).length;
+        /* an answer can carry the beat that closes the scene; the harness answers the way a
+           player does and takes that beat with it */
+        if(o.done) o.done();
       }
     });
     if(cb) cb();
@@ -162,6 +165,10 @@ const steps = JSON.parse(fs.readFileSync(path.join(__dirname, chainFile), 'utf8'
 for(const s of steps){
   try{
     if(s.enter){ VESPER.enterRoom(s.enter); room = s.enter; continue; }
+    /* a card step asserts the ending card exists, with no coordinate and no tap: if the
+       only way to reach an ending is a tap a player cannot find, this fails here */
+    if(s.card){ check(finished !== null, 'the ending card exists without being told where to tap'); continue; }
+    if(s.advance){ check(finished !== null, 'the beat after the answer ends the setting'); continue; }
     if(room !== s.room) throw new Error('expected to be in ' + s.room + ', in ' + room);
     if(s.blocked){
       const before = room; const quiet = spoken;
@@ -183,7 +190,12 @@ for(const s of steps){
     if(s.expectItem) check(VESPER.has(s.expectItem), s.object + ' yields ' + s.expectItem);
   }catch(e){ check(false, s.room + ' ' + s.object + ': ' + e.message); }
 }
-check(finished !== null, 'the chain reaches an ending (' + finished + ')');
+/* Setting one's chain ends at the hatch that ends the setting; the ending itself is proved
+   below, against the shipped build, where deck two is stripped and the hatch has nowhere to
+   go. Deck two's ending is proved by chain-deck2.json. */
+const endsAtHatch = steps.length && steps[steps.length - 1].object === 'r5.wheel';
+check(finished !== null || endsAtHatch,
+      'the chain reaches an ending or the hatch that ends the setting (' + finished + ')');
 
 /* ---------- 5. the build that ships ----------
    build-full.py strips setting two's rooms, so the hatch's way down has to end setting one

@@ -366,6 +366,28 @@ def walk(url, deck2=False):
             time.sleep(1.0)
             results.append({'enter': step['enter'], 'ok': room() == step['enter']})
             continue
+        if step.get('advance'):
+            # read the beat that follows the answer the way a player does: taps on the panel
+            # while it says TAP TO CONTINUE, until the scene closes or the taps run out
+            taps = 0
+            for _ in range(8):
+                if card_text():
+                    break
+                tap_sel('#panel')
+                taps += 1
+                time.sleep(0.7)
+            results.append({'advance': True, 'taps': taps, 'ok': card_text() is not None,
+                            'reason': '' if card_text() else 'the card did not follow the beat'})
+            continue
+        if step.get('card'):
+            # no tap, no coordinate: is the card in the page at all?
+            got = card_text()
+            results.append({'card': bool(got), 'ok': bool(got), 'text': (got or '')[:80],
+                            'reason': '' if got else 'the card is not in the page'})
+            out['card_step'] = (got or '')[:80]
+            if not got:
+                break
+            continue
         obj = step['object']
         rid = step['room']
         rec = {'room': rid, 'object': obj}
@@ -428,7 +450,9 @@ def walk(url, deck2=False):
                     rec['taps'] = attempt - 1
                     break
             tap_rect(rects[obj])
-            time.sleep(0.25)
+            # a step marked hammer taps the way a person does, fast, so a sequence that only
+            # survives a patient cadence cannot pass here
+            time.sleep(0.15 if step.get('hammer') else 0.25)
             ok = wait(satisfied, 1.4)
             if ok:
                 rec['taps'] = attempt

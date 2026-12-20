@@ -56,8 +56,11 @@
     "hammer": true
   },
   {
-    "room": "r10",
-    "object": "r10.shaft",
-    "expectEnding": "setting2"
+    "advance": true,
+    "note": "one tap on the panel reads the beat after the answer"
+  },
+  {
+    "card": true,
+    "note": "the card must be in the page without being told where to tap"
   }
 ]

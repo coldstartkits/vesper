@@ -792,8 +792,13 @@ ROOMS.r10 = {
          {who:'Hale', text:'Then say it into the microphone and I will believe you.'},
          {who:'Hale', text:'Take the spool. It is on the right spindle, and the right spindle is the record.'},
          {who:'Watch', text:'State your position.', setAs:'haleChoice', options:[
-           {text:'Come up with me.', then:[{who:'Hale', text:'No.'}]},
-           {text:'I am taking the spool and leaving you the station.', then:[{who:'Hale', text:'Yes.'}]}
+           {text:'Come up with me.',
+            then:[{who:'Hale', text:'No.'},
+                  {who:'Hale', text:'You have said your piece. I have said mine. Go up while the water is still below the hatch.'}],
+            done:function(){ VESPER.exit('setting2'); }},
+           {text:'I am taking the spool and leaving you the station.',
+            then:[{who:'Hale', text:'Then take it. Do not make it a kindness and do not come back down for me.'}],
+            done:function(){ VESPER.exit('setting2'); }}
          ]}
        ]);
      }},

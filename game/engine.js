@@ -96,6 +96,10 @@
         el.choices.style.display = 'none'; el.choices.innerHTML = '';
         if(node.setAs){ state.flags[node.setAs] = o.value || o.text; save(); }
         if(o.then) queue = o.then.concat(queue);
+        /* an answer can carry the beat that follows it, and the callback that closes the
+           scene. Without this the word lands and nothing comes after it, which reads as a
+           hang rather than an ending. */
+        if(o.done){ onDone = o.done; pending = true; }
         next();
       });
       el.choices.appendChild(b);
