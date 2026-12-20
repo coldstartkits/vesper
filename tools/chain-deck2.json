@@ -50,8 +50,10 @@
   },
   {
     "room": "r10",
-    "object": "r10.why",
-    "expectFlag": "haleChoice"
+    "object": "r10.hale",
+    "expectFlag": "haleChoice",
+    "note": "the man is the question; a person hammers him, so the walk does too",
+    "hammer": true
   },
   {
     "room": "r10",

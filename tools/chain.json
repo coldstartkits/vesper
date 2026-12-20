@@ -142,8 +142,9 @@
  },
  {
   "room": "r10",
-  "object": "r10.why",
-  "expectFlag": "haleChoice"
+  "object": "r10.hale",
+  "expectFlag": "haleChoice",
+  "note": "the man is the question now: tapping Hale runs the exchange and ends in the choice. r10.why (the head object) is gone, so there is no second thing to hit by accident"
  },
  {
   "room": "r10",

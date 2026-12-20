@@ -562,7 +562,7 @@ ROOMS.r7 = {
       {who:'Mara', text:'Air line along the ceiling. Intact. It stops at a coupling with nothing on it.'},
       {who:'Watch', text:'The air line is not recorded as broken.'},
       {who:'Mara', text:'It is not broken. It is unfinished.'}]},
-    {id:'r7.hose', rect:[0.72,0.145,0.1,0.07],
+    {id:'r7.hose', rect:[0.715,0.130,0.130,0.100],
      look:[{who:'Mara', text:'The coupling wants a hose. Clean end, threaded collar.'},
            {who:'Watch', text:'The record notes no hose on this deck.'},
            {who:'Mara', text:'Noted.'}],
@@ -776,9 +776,11 @@ ROOMS.r10 = {
     {who:'Hale', text:'Yes.'}
   ],
   objects:[
+    /* tapping the man asks the question. The why hotspot sits on his head and a player who
+       reached for his face or his hands got a description and no way on, which is the same
+       fault as the register: the thing that answers is not the thing you would touch. */
     {id:'r10.hale', rect:[0.40,0.21,0.17,0.14], look:[
-      {who:'Mara', text:'A man in a dry suit with the hood down. His hands are clean and his cuffs are wet.'}]},
-    {id:'r10.why', rect:[0.42,0.14,0.09,0.09], look:[{who:'Mara', text:'He is waiting for me to ask.'}],
+      {who:'Mara', text:'A man in a dry suit with the hood down. His hands are clean and his cuffs are wet.'}],
      use:function(s){
        if(s.flags.haleChoice){ VESPER.say([{who:'Hale', text:'You have said your piece. I have said mine.'}]); return; }
        VESPER.say([
