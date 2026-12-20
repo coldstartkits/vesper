@@ -850,7 +850,9 @@ ROOMS.r9 = {
     {id:'r9.register', rect:[0.29,0.17,0.14,0.13],
      look:[{who:'Mara', text:'A board of seals, each numbered. One number is missing and the gap is clean.'}],
      use:function(s){
-       if(s.flags.sealAnswered){ VESPER.say([{who:'Watch', text:'Seal fourteen is answered.'}]); return; }
+       /* the grant is the answer itself, set by the button that gives it, so a tap that
+          lands on the room while this is talking cannot lock the player out of r10 */
+       if(s.flags.sealAnswer){ VESPER.say([{who:'Watch', text:'Seal fourteen is answered.'}]); return; }
        VESPER.say([
          {who:'Mara', text:'One seal missing off the board. Number fourteen.'},
          {who:'Watch', text:'Seal fourteen was broken at 13:41.'},
@@ -861,7 +863,7 @@ ROOMS.r9 = {
            {text:'One tube, labelled, and the tube was empty.', then:[{who:'Watch', text:'Noted. The seal is answered.'}]},
            {text:'I did not open it far enough to see.', then:[{who:'Watch', text:'Noted. The seal is answered.'}]}
          ]}
-       ], function(){ s.flags.sealAnswered = true; VESPER.save(); });
+       ]);
      }},
     {id:'r9.tape', rect:[0.87,0.15,0.13,0.26], look:[
       {who:'Mara', text:'Hundreds of reels. The last forty are blank.'},
@@ -878,13 +880,13 @@ ROOMS.r9 = {
       {who:'Mara', text:'The scrubbing is the only thing in this room that is not in the record.'}]},
     {id:'r9.hatch', exit:true, rect:[0.09,0.11,0.19,0.25], look:[{who:'Mara', text:'A door in the aft bulkhead, dogged from this side, and warm to the back of the hand.'}],
      use:function(s){
-       if(s.flags.sealAnswered){ VESPER.enterRoom('r10'); return; }
+       if(s.flags.sealAnswer){ VESPER.enterRoom('r10'); return; }
        VESPER.say([{who:'Mara', text:'Dogged from this side.'},
                    {who:'Watch', text:'The door does not open while a seal is unanswered.'}]);
      }},
     {id:'r9.back', exit:true, rect:[0.00,0.18,0.08,0.22], go:'r8', look:[{who:'Mara', text:'Back toward the shaft.'}]}
   ],
-  hints:[{when:function(s){ return !s.flags.sealAnswered; }, lines:[
+  hints:[{when:function(s){ return !s.flags.sealAnswer; }, lines:[
     'The record wants the contents of a drawer it would not open.',
     'The board of seals has a gap where fourteen was. WATCH will not close it without an answer.',
     'Answer the register. Any answer closes it, and WATCH writes down what you say.']}]
@@ -956,7 +958,7 @@ ROOMS.r10 = {
 (function(){
   'use strict';
 
-  var SAVE_KEY = 'vesper.save.v1';
+  var SAVE_KEY = 'vesper.stage.v1';
   var W = 390, H = 844;
 
   var state = { room:'r1', inv:['lamp'], flags:{}, t0:Date.now() };
@@ -969,7 +971,7 @@ ROOMS.r10 = {
   var SHIPPED = false;
   /* whether the end of setting one walks into deck two. Off until deck two ships;
      build-stage.py --deck2 sets it true for the deck-two run. */
-  var SETTING2_OPEN = false;
+  var SETTING2_OPEN = true;
   function tr(){
     if(!TRACE) return;
     (window.__trace = window.__trace || []).push([].slice.call(arguments));
@@ -1597,6 +1599,11 @@ ROOMS.r10 = {
       var y = (e.clientY - r.top) * (H/r.height);
       var o = objectAt(x, y);
       tr('tap', Math.round(x), Math.round(y), o ? o.id : null);
+      /* A question waiting on a button is not a thing to answer by tapping the room. A tap
+         on the stage while a choice is open used to act on whatever was under the finger
+         and abandon the question; at the register that question is the only way on. The
+         buttons have their own handlers, so the stage swallows the tap instead. */
+      if(choosing){ return; }
       if(o){
         /* A line still draining is a line being read, so a tap on the thing that is
            talking advances it. That is not the two-tap fault: that fault was the finished
@@ -1607,7 +1614,12 @@ ROOMS.r10 = {
            fire. A sequence advances on a tap; an action runs on a tap; the finished line
            never costs one. An exit is never only advancing a line either: a player
            tapping a door means to leave. */
-        if((typing || pending) && !choosing && speakingId === o.id && !o.exit){ next(); return; }
+        if(typing && !choosing && speakingId === o.id && !o.exit){ next(); return; }
+        /* an exit that is only talking is still a sequence: a door whose last line carries
+           the callback that ends the setting must be able to drain, or the ending never
+           fires. A door that moves you on a tap has no callback waiting, so it is not
+           caught here and still takes one tap. */
+        if(pending && !choosing && speakingId === o.id){ next(); return; }
         tap(o);
         return;
       }

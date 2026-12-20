@@ -635,6 +635,11 @@
       var y = (e.clientY - r.top) * (H/r.height);
       var o = objectAt(x, y);
       tr('tap', Math.round(x), Math.round(y), o ? o.id : null);
+      /* A question waiting on a button is not a thing to answer by tapping the room. A tap
+         on the stage while a choice is open used to act on whatever was under the finger
+         and abandon the question; at the register that question is the only way on. The
+         buttons have their own handlers, so the stage swallows the tap instead. */
+      if(choosing){ return; }
       if(o){
         /* A line still draining is a line being read, so a tap on the thing that is
            talking advances it. That is not the two-tap fault: that fault was the finished
@@ -645,7 +650,12 @@
            fire. A sequence advances on a tap; an action runs on a tap; the finished line
            never costs one. An exit is never only advancing a line either: a player
            tapping a door means to leave. */
-        if((typing || pending) && !choosing && speakingId === o.id && !o.exit){ next(); return; }
+        if(typing && !choosing && speakingId === o.id && !o.exit){ next(); return; }
+        /* an exit that is only talking is still a sequence: a door whose last line carries
+           the callback that ends the setting must be able to drain, or the ending never
+           fires. A door that moves you on a tap has no callback waiting, so it is not
+           caught here and still takes one tap. */
+        if(pending && !choosing && speakingId === o.id){ next(); return; }
         tap(o);
         return;
       }

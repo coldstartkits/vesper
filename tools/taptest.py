@@ -237,7 +237,11 @@ def read_data():
 
 def walk(url, deck2=False):
     rects, code, names = read_data()
-    chain = json.load(open(os.path.join(ROOT, 'tools/chain.json'), encoding='utf-8'))
+    # deck two has its own chain: the setting-one chain stops at the hatch and never takes
+    # the hose, so walking it with the door open fails in r7 for a reason that is the
+    # chain's, not the game's
+    chain_file = 'tools/chain-deck2.json' if deck2 else 'tools/chain.json'
+    chain = json.load(open(os.path.join(ROOT, chain_file), encoding='utf-8'))
     page = [t for t in http_get('/json/list') if t['type'] == 'page'][0]
     ws = WS(page['webSocketDebuggerUrl'])
     ws.call('Page.enable')
@@ -307,17 +311,40 @@ def walk(url, deck2=False):
     room = lambda: js("window.VESPER.state.room")
     flag = lambda f: js("!!window.VESPER.state.flags[%r]" % f)
     has = lambda i: js("window.VESPER.state.inv.indexOf(%r)>=0" % i)
-    # innerText is transformed by CSS: the heading is drawn in caps, so compare lowercased
-    ended = lambda: js("(document.body.innerText||'').toLowerCase().indexOf('end of setting one')>=0")
+    # Read the card's own words rather than a phrase we expect: the next ending must not
+    # need this check changed. The card is the only screen with a Begin again button.
+    card_text = lambda: js("(function(){var b=[].slice.call(document.querySelectorAll('#stage button'))"
+                           ".filter(function(x){return x.textContent.trim()==='Begin again';})[0];"
+                           "if(!b) return null; var t=(b.parentNode.innerText||'').replace(/\\s+/g,' ').trim();"
+                           "return t ? t.slice(0,160) : null;})()")
+    ended = lambda: card_text() is not None
+
+    def find_item(nm):
+        return js("(function(){var b=[].slice.call(document.querySelectorAll('#items .item'));"
+                  "var t=b.filter(function(x){return x.textContent.indexOf(%r)>=0;})[0];if(!t)return null;"
+                  "var r=t.getBoundingClientRect();"
+                  "return r.width ? [r.left+r.width/2,r.top+r.height/2] : null;})()" % nm)
 
     def select_item(item):
-        tap_sel('#kitbtn')
-        time.sleep(0.35)
         nm = names.get(item, item)
-        q = js("(function(){var b=[].slice.call(document.querySelectorAll('#items .item'));"
-               "var t=b.filter(function(x){return x.textContent.indexOf(%r)>=0;})[0];if(!t)return null;"
-               "var r=t.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()" % nm)
-        if not q:
+
+        def on_screen(pt):
+            # a closed drawer holds its buttons off the stage rather than removing them, so
+            # a rect alone does not mean the player can touch it
+            if not pt:
+                return False
+            l, t, w, h = stage()
+            return l <= pt[0] <= l + w and t <= pt[1] <= t + h
+
+        q = find_item(nm)
+        if not on_screen(q):
+            tap_sel('#kitbtn')
+            time.sleep(0.5)
+            q = find_item(nm)
+        if not on_screen(q):
+            out.setdefault('item_debug', []).append(
+                {'want': nm, 'inv': js("window.VESPER.state.inv"),
+                 'buttons': js("[].slice.call(document.querySelectorAll('#items .item')).map(function(x){return x.textContent;})")})
             return False
         click(q[0], q[1])
         time.sleep(0.3)
@@ -334,23 +361,33 @@ def walk(url, deck2=False):
     results = []
     out = {}
     for step in chain:
+        if step.get('enter'):
+            js("window.VESPER.enterRoom(%r)" % step['enter'])
+            time.sleep(1.0)
+            results.append({'enter': step['enter'], 'ok': room() == step['enter']})
+            continue
         obj = step['object']
         rid = step['room']
         rec = {'room': rid, 'object': obj}
         if room() != rid:
             rec['fail'] = 'expected room %s, game is in %s' % (rid, room())
+            rec['reason'] = 'assertion: wrong room'
             results.append(rec)
             break
         if step.get('item'):
             rec['selected'] = select_item(step['item'])
             if not rec['selected']:
                 rec['fail'] = 'could not select ' + step['item']
+                rec['reason'] = 'element not found: the item button for ' + step['item']
                 results.append(rec)
                 break
         before = line()
         ok = False
 
         def satisfied():
+            if step.get('expectEnding'):
+                # the card is the ending, whatever its words
+                return card_text() is not None
             if step.get('expectRoom'):
                 return room() == step['expectRoom']
             if step.get('expectFlag'):
@@ -359,7 +396,30 @@ def walk(url, deck2=False):
                 return has(step['expectItem'])
             return line() != before
 
-        for attempt in range(1, 9):
+        def choice_open():
+            return js("(function(){var c=document.querySelector('#choices');"
+                      "return !!c && getComputedStyle(c).display!=='none' && c.children.length>0;})()")
+
+        for attempt in range(1, 17):
+            if choice_open():
+                # the question is answered by its buttons, and a tap on the room must not
+                # abandon it: try to abandon it once, prove it is still there, then answer
+                if 'choice_abandon' not in out:
+                    l, t, w, h = stage()
+                    click(l + 0.5 * w, t + 0.08 * h)
+                    time.sleep(0.6)
+                    out['choice_abandon'] = {'still_open': choice_open(),
+                                             'line': (line() or '')[:70]}
+                q = js("(function(){var b=document.querySelector('#choices .choice');if(!b)return null;"
+                       "var r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()")
+                if q:
+                    click(q[0], q[1])
+                    time.sleep(0.7)
+                    if wait(satisfied, 1.2):
+                        ok = True
+                        rec['taps'] = attempt
+                        break
+                    continue
             if keypad_open():
                 type_code()
                 time.sleep(0.4)
@@ -369,14 +429,7 @@ def walk(url, deck2=False):
                     break
             tap_rect(rects[obj])
             time.sleep(0.25)
-            if step.get('expectRoom'):
-                ok = wait(lambda: room() == step['expectRoom'])
-            elif step.get('expectFlag'):
-                ok = wait(lambda: flag(step['expectFlag']))
-            elif step.get('expectItem'):
-                ok = wait(lambda: has(step['expectItem']))
-            else:
-                ok = wait(lambda: line() != before, 1.0)
+            ok = wait(satisfied, 1.4)
             if ok:
                 rec['taps'] = attempt
                 break
@@ -386,6 +439,14 @@ def walk(url, deck2=False):
                 ok = True
                 break
         rec['ok'] = ok
+        if not ok:
+            # a walk that stops says why it stopped, and never as the assertion it was
+            # about to make: "gave up at the cap" and "the flag did not go true" are not
+            # the same sentence, and reporting one as the other cost two runs today
+            rec['reason'] = 'cap: 16 taps without ' + (
+                'the expected change' if not step.get('expectFlag')
+                else 'the flag ' + step['expectFlag'])
+        rec['inv'] = js("window.VESPER.state.inv")
         rec['line'] = (line() or '')[:110]
         results.append(rec)
         if ok and obj == 'r3.whiteboard' and 'pad_twice' not in out:
@@ -425,6 +486,7 @@ def walk(url, deck2=False):
     out['failures'] = [r for r in results if not r.get('ok')]
     out.setdefault('pad_twice', {})
 
+    out['card'] = card_text()
     out['ended'] = ended()
     out['room'] = room()
     print(json.dumps(out, indent=1))

@@ -41,7 +41,7 @@
   {
     "room": "r9",
     "object": "r9.register",
-    "expectFlag": "sealAnswered"
+    "expectFlag": "sealAnswer"
   },
   {
     "room": "r9",

@@ -137,7 +137,8 @@
   {
     "room": "r9",
     "object": "r9.register",
-    "expectFlag": "sealAnswered"
+    "expectFlag": "sealAnswer",
+    "note": "the answer is the grant: the button sets sealAnswer, so a lost tap cannot lock r10"
   },
   {
     "room": "r9",

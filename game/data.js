@@ -715,7 +715,9 @@ ROOMS.r9 = {
     {id:'r9.register', rect:[0.29,0.17,0.14,0.13],
      look:[{who:'Mara', text:'A board of seals, each numbered. One number is missing and the gap is clean.'}],
      use:function(s){
-       if(s.flags.sealAnswered){ VESPER.say([{who:'Watch', text:'Seal fourteen is answered.'}]); return; }
+       /* the grant is the answer itself, set by the button that gives it, so a tap that
+          lands on the room while this is talking cannot lock the player out of r10 */
+       if(s.flags.sealAnswer){ VESPER.say([{who:'Watch', text:'Seal fourteen is answered.'}]); return; }
        VESPER.say([
          {who:'Mara', text:'One seal missing off the board. Number fourteen.'},
          {who:'Watch', text:'Seal fourteen was broken at 13:41.'},
@@ -726,7 +728,7 @@ ROOMS.r9 = {
            {text:'One tube, labelled, and the tube was empty.', then:[{who:'Watch', text:'Noted. The seal is answered.'}]},
            {text:'I did not open it far enough to see.', then:[{who:'Watch', text:'Noted. The seal is answered.'}]}
          ]}
-       ], function(){ s.flags.sealAnswered = true; VESPER.save(); });
+       ]);
      }},
     {id:'r9.tape', rect:[0.87,0.15,0.13,0.26], look:[
       {who:'Mara', text:'Hundreds of reels. The last forty are blank.'},
@@ -743,13 +745,13 @@ ROOMS.r9 = {
       {who:'Mara', text:'The scrubbing is the only thing in this room that is not in the record.'}]},
     {id:'r9.hatch', exit:true, rect:[0.09,0.11,0.19,0.25], look:[{who:'Mara', text:'A door in the aft bulkhead, dogged from this side, and warm to the back of the hand.'}],
      use:function(s){
-       if(s.flags.sealAnswered){ VESPER.enterRoom('r10'); return; }
+       if(s.flags.sealAnswer){ VESPER.enterRoom('r10'); return; }
        VESPER.say([{who:'Mara', text:'Dogged from this side.'},
                    {who:'Watch', text:'The door does not open while a seal is unanswered.'}]);
      }},
     {id:'r9.back', exit:true, rect:[0.00,0.18,0.08,0.22], go:'r8', look:[{who:'Mara', text:'Back toward the shaft.'}]}
   ],
-  hints:[{when:function(s){ return !s.flags.sealAnswered; }, lines:[
+  hints:[{when:function(s){ return !s.flags.sealAnswer; }, lines:[
     'The record wants the contents of a drawer it would not open.',
     'The board of seals has a gap where fourteen was. WATCH will not close it without an answer.',
     'Answer the register. Any answer closes it, and WATCH writes down what you say.']}]

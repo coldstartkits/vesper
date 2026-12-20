@@ -33,6 +33,15 @@ eng = eng.replace("enterRoom(state.room, {at:0.22});", "enterRoom(state.room);")
 eng = eng.replace("""    el.plate.style.backgroundImage = 'url("' + r.plate + '")';""",
                   """    el.plate.style.backgroundImage = r.placeholder ? 'none' : 'url("' + r.plate + '")';""")
 
+# Staging carries its own save key and opens deck two, so a test save cannot be read by the
+# live page and the route under test is reachable. Both are asserted, not hoped for: if the
+# engine's own lines change, this build stops rather than shipping a staging page that quietly
+# shares the live save or hides the route.
+assert "var SAVE_KEY = 'vesper.save.v1';" in eng, 'engine save-key line changed'
+eng = eng.replace("var SAVE_KEY = 'vesper.save.v1';", "var SAVE_KEY = 'vesper.stage.v1';", 1)
+assert 'var SETTING2_OPEN = false;' in eng, 'engine deck-two switch line changed'
+eng = eng.replace('var SETTING2_OPEN = false;', 'var SETTING2_OPEN = true;', 1)
+
 # plates are WebP at the same pixel size, one level up from /staging/
 data = re.sub(r"'\.\./([a-z0-9\-]+)\.png'", lambda m: "'../assets/%s.webp'" % m.group(1), data)
 
