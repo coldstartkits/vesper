@@ -1,157 +1,152 @@
 [
-  {
-    "room": "r1",
-    "object": "r1.toR3",
-    "expectRoom": "r3"
-  },
-  {
-    "room": "r3",
-    "object": "r3.whiteboard",
-    "expectFlag": "codeKnown",
-    "note": "a bare tap reads the board now: the code is the one thing nobody can guess, so it does not need the lamp selected first"
-  },
-  {
-    "room": "r3",
-    "object": "r3.whiteboard",
-    "item": "lamp",
-    "expectFlag": "codeKnown"
-  },
-  {
-    "room": "r3",
-    "object": "r3.back",
-    "expectRoom": "r1"
-  },
-  {
-    "room": "r1",
-    "object": "r1.toR2",
-    "expectFlag": "storeOpen",
-    "note": "the store door takes the code"
-  },
-  {
-    "room": "r1",
-    "object": "r1.toR2",
-    "expectRoom": "r2"
-  },
-  {
-    "room": "r2",
-    "object": "r2.prybar",
-    "expectItem": "prybar"
-  },
-  {
-    "room": "r2",
-    "object": "r2.back",
-    "expectRoom": "r1"
-  },
-  {
-    "room": "r1",
-    "object": "r1.locker",
-    "expectItem": "tag"
-  },
-  {
-    "room": "r1",
-    "object": "r1.toR4",
-    "expectRoom": "r4"
-  },
-  {
-    "room": "r4",
-    "object": "r4.reader",
-    "expectFlag": "logged"
-  },
-  {
-    "room": "r4",
-    "object": "r4.sw5",
-    "expectFlag": "power"
-  },
-  {
-    "room": "r4",
-    "object": "r4.back",
-    "expectRoom": "r1"
-  },
-  {
-    "room": "r1",
-    "object": "r1.pump",
-    "expectFlag": "pumpRunning"
-  },
-  {
-    "room": "r1",
-    "object": "r1.hatch",
-    "expectRoom": "r5"
-  },
-  {
-    "room": "r5",
-    "object": "r5.wheel",
-    "expectFlag": "hatchOpen"
-  },
-  {
-    "room": "r5",
-    "object": "r5.wheel",
-    "note": "the hatch is the way down: the second use leaves by exit(setting1, r6), which is the flooded landing here and the end card in the shipped build, where setting two is stripped",
-    "expectRoom": "r6"
-  },
-  {
-    "room": "r6",
-    "object": "r6.stair",
-    "blocked": true
-  },
-  {
-    "room": "r6",
-    "object": "r6.case",
-    "expectFlag": "caseLeft"
-  },
-  {
-    "room": "r6",
-    "object": "r6.stair",
-    "expectRoom": "r7"
-  },
-  {
-    "room": "r7",
-    "object": "r7.door",
-    "blocked": true
-  },
-  {
-    "room": "r7",
-    "object": "r7.hose",
-    "item": "hose",
-    "expectFlag": "airlineLive"
-  },
-  {
-    "room": "r7",
-    "object": "r7.door",
-    "expectRoom": "r8"
-  },
-  {
-    "room": "r8",
-    "object": "r8.door",
-    "blocked": true
-  },
-  {
-    "room": "r8",
-    "object": "r8.drawer",
-    "expectFlag": "sealBroken"
-  },
-  {
-    "room": "r8",
-    "object": "r8.door",
-    "expectRoom": "r9"
-  },
-  {
-    "room": "r9",
-    "object": "r9.register",
-    "expectFlag": "sealAnswer",
-    "note": "the answer is the grant: the button sets sealAnswer, so a lost tap cannot lock r10"
-  },
-  {
-    "room": "r9",
-    "object": "r9.hatch",
-    "expectRoom": "r10"
-  },
-  {
-    "room": "r10",
-    "object": "r10.why",
-    "expectFlag": "haleChoice"
-  },
-  {
-    "room": "r10",
-    "object": "r10.shaft"
-  }
+ {
+  "room": "r1",
+  "object": "r1.toR3",
+  "expectRoom": "r3"
+ },
+ {
+  "room": "r3",
+  "object": "r3.whiteboard",
+  "expectFlag": "codeKnown",
+  "note": "a bare tap reads the board now: the code is the one thing nobody can guess, so it does not need the lamp selected first"
+ },
+ {
+  "room": "r3",
+  "object": "r3.whiteboard",
+  "item": "lamp",
+  "expectFlag": "codeKnown"
+ },
+ {
+  "room": "r3",
+  "object": "r3.back",
+  "expectRoom": "r1"
+ },
+ {
+  "room": "r1",
+  "object": "r1.toR2",
+  "expectFlag": "storeOpen",
+  "note": "the store door takes the code"
+ },
+ {
+  "room": "r1",
+  "object": "r1.toR2",
+  "expectRoom": "r2"
+ },
+ {
+  "room": "r2",
+  "object": "r2.prybar",
+  "expectItem": "prybar"
+ },
+ {
+  "room": "r2",
+  "object": "r2.back",
+  "expectRoom": "r1"
+ },
+ {
+  "room": "r1",
+  "object": "r1.locker",
+  "expectItem": "tag"
+ },
+ {
+  "room": "r1",
+  "object": "r1.toR4",
+  "expectRoom": "r4"
+ },
+ {
+  "room": "r4",
+  "object": "r4.reader",
+  "expectFlag": "logged"
+ },
+ {
+  "room": "r4",
+  "object": "r4.sw5",
+  "expectFlag": "power"
+ },
+ {
+  "room": "r4",
+  "object": "r4.back",
+  "expectRoom": "r1"
+ },
+ {
+  "room": "r1",
+  "object": "r1.pump",
+  "expectFlag": "pumpRunning"
+ },
+ {
+  "room": "r1",
+  "object": "r1.hatch",
+  "expectRoom": "r5"
+ },
+ {
+  "room": "r5",
+  "object": "r5.wheel",
+  "expectFlag": "hatchOpen"
+ },
+ {
+  "room": "r5",
+  "object": "r5.wheel",
+  "note": "the hatch is the way down: the second use leaves by exit(setting1, r6), which is the flooded landing here and the end card in the shipped build, where setting two is stripped",
+  "expectRoom": "r6"
+ },
+ {
+  "room": "r6",
+  "object": "r6.case",
+  "expectFlag": "caseLeft"
+ },
+ {
+  "room": "r6",
+  "object": "r6.stair",
+  "expectRoom": "r7"
+ },
+ {
+  "room": "r7",
+  "object": "r7.door",
+  "blocked": true
+ },
+ {
+  "room": "r7",
+  "object": "r7.hose",
+  "item": "hose",
+  "expectFlag": "airlineLive"
+ },
+ {
+  "room": "r7",
+  "object": "r7.door",
+  "expectRoom": "r8"
+ },
+ {
+  "room": "r8",
+  "object": "r8.door",
+  "blocked": true
+ },
+ {
+  "room": "r8",
+  "object": "r8.drawer",
+  "expectFlag": "sealBroken"
+ },
+ {
+  "room": "r8",
+  "object": "r8.door",
+  "expectRoom": "r9"
+ },
+ {
+  "room": "r9",
+  "object": "r9.register",
+  "expectFlag": "sealAnswer",
+  "note": "the answer is the grant: the button sets sealAnswer, so a lost tap cannot lock r10"
+ },
+ {
+  "room": "r9",
+  "object": "r9.hatch",
+  "expectRoom": "r10"
+ },
+ {
+  "room": "r10",
+  "object": "r10.why",
+  "expectFlag": "haleChoice"
+ },
+ {
+  "room": "r10",
+  "object": "r10.shaft"
+ }
 ]

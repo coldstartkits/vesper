@@ -616,10 +616,8 @@ ROOMS.r6 = {
            {who:'Watch', text:'The stair is recorded as twelve steps.'},
            {who:'Mara', text:'Then eleven of them are guesswork.'}],
      use:function(s){
-       if(!s.flags.caseLeft){
-         VESPER.say([{who:'Mara', text:'Not with the case. One hand for the line, one for whatever I find.'}]);
-         return;
-       }
+       /* the stair used to refuse until a case nobody could see had been "set down", which
+          is a gate with no key on it. The case is colour now, not a condition. */
        VESPER.enterRoom('r7');
      }},
     {id:'r6.hatch', exit:true, rect:[0.08,0.14,0.16,0.24], go:'r5',
@@ -827,7 +825,13 @@ ROOMS.r8 = {
     {when:function(s){ return !s.flags.sealBroken; }, lines:[
       'The drawer is sealed. The record requires it logged.',
       'The record requires the contents. A seal is a requirement, not a lock.',
-      'State the drawer and break the seal. The record takes the contents after.']}
+      'State the drawer and break the seal. The record takes the contents after.']},
+    /* with the drawer logged the old list matched nothing and the hint said "nothing
+       outstanding" in a room with two dead ends in it, which reads as a lie */
+    {when:function(s){ return s.flags.sealBroken; }, lines:[
+      'The drawer is logged and empty. The door at the back wants the room entered in the record.',
+      'The ledger and the notes are both dead ends. The way on is the door you came for.',
+      'The door at the back is open now. Walk it.']}
   ]
 };
 
@@ -854,10 +858,8 @@ ROOMS.r9 = {
           lands on the room while this is talking cannot lock the player out of r10 */
        if(s.flags.sealAnswer){ VESPER.say([{who:'Watch', text:'Seal fourteen is answered.'}]); return; }
        VESPER.say([
-         {who:'Mara', text:'One seal missing off the board. Number fourteen.'},
-         {who:'Watch', text:'Seal fourteen was broken at 13:41.'},
-         {who:'Mara', text:'By me.'},
-         {who:'Watch', text:'By a hand in this station. The record does not name hands. I want the contents.'},
+         {who:'Mara', text:'One seal missing off the board. Number fourteen, and the gap is clean.'},
+         {who:'Watch', text:'Seal fourteen was broken at 13:41 by a hand in this station. The record does not name hands. I want the contents.'},
          {who:'Watch', text:'State what was in the drawer.', setAs:'sealAnswer', options:[
            {text:'The drawer was empty.', then:[{who:'Watch', text:'Noted. The seal is answered.'}]},
            {text:'One tube, labelled, and the tube was empty.', then:[{who:'Watch', text:'Noted. The seal is answered.'}]},
@@ -886,7 +888,11 @@ ROOMS.r9 = {
      }},
     {id:'r9.back', exit:true, rect:[0.00,0.18,0.08,0.22], go:'r8', look:[{who:'Mara', text:'Back toward the shaft.'}]}
   ],
-  hints:[{when:function(s){ return !s.flags.sealAnswer; }, lines:[
+  hints:[{when:function(s){ return s.flags.sealAnswer; }, lines:[
+    'Seal fourteen is answered. The way on is the door in the aft bulkhead, on the left.',
+    'The door on the left is dogged from this side. It will open for you now.',
+    'Left. The door with the wheel on it.']},
+   {when:function(s){ return !s.flags.sealAnswer; }, lines:[
     'The record wants the contents of a drawer it would not open.',
     'The board of seals has a gap where fourteen was. WATCH will not close it without an answer.',
     'Answer the register. Any answer closes it, and WATCH writes down what you say.']}]
