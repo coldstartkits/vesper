@@ -716,7 +716,7 @@ ROOMS.r9 = {
     {id:'r9.deck', rect:[0.54,0.16,0.32,0.22],
      look:[{who:'Mara', text:'Two spindles. The left one is turning, and the spool on it is not the spool in my hand.'},
            {who:'Mara', text:'My spool fits the right one. The right spindle is the record.'}]},
-    {id:'r9.register', rect:[0.29,0.17,0.14,0.13],
+    {id:'r9.register', rect:[0.28,0.17,0.20,0.09],
      look:[{who:'Mara', text:'A board of seals, each numbered. One number is missing and the gap is clean.'}],
      use:function(s){
        /* the grant is the answer itself, set by the button that gives it, so a tap that

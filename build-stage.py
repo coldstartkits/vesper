@@ -33,6 +33,12 @@ eng = eng.replace("enterRoom(state.room, {at:0.22});", "enterRoom(state.room);")
 eng = eng.replace("""    el.plate.style.backgroundImage = 'url("' + r.plate + '")';""",
                   """    el.plate.style.backgroundImage = r.placeholder ? 'none' : 'url("' + r.plate + '")';""")
 
+# The exit instrument lives in the engine behind DEBUG, and only the staging build turns it on:
+# a tap that resolves to an exit and neither moves the room nor speaks a refusal says so out loud
+# after 900 ms. The shipping page keeps DEBUG false, so a player never sees the machinery.
+assert 'var DEBUG = false;' in eng, 'engine DEBUG line changed'
+eng = eng.replace('var DEBUG = false;', 'var DEBUG = true;', 1)
+
 # Staging carries its own save key and opens deck two, so a test save cannot be read by the
 # live page and the route under test is reachable. Both are asserted, not hoped for: if the
 # engine's own lines change, this build stops rather than shipping a staging page that quietly

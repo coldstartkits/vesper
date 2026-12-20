@@ -16,6 +16,11 @@
   /* whether the end of setting one walks into deck two. Off until deck two ships;
      build-stage.py --deck2 sets it true for the deck-two run. */
   var SETTING2_OPEN = false;
+  /* a staging-only instrument: every exit tap that resolves to an exit but does not change
+     the room within most of a second says so out loud, and on the trace. build-stage.py
+     sets it true. A player who hits a dead arrow can then screenshot the room and the id
+     instead of describing it, which is what we have been reduced to. */
+  var DEBUG = false;
   function tr(){
     if(!TRACE) return;
     (window.__trace = window.__trace || []).push([].slice.call(arguments));
@@ -389,6 +394,22 @@
 
   function act(o){
     speakingId = o.id;
+    if(o.exit){
+      var wasIn = state.room, wasLine = el.line.textContent;
+      setTimeout(function(){
+        /* only a door that has finished talking and still has not moved is stuck: a door
+           that is mid-sequence is doing its job, and saying so would replace the sequence
+           and lose the callback that ends the setting (which it did, once, in testing). */
+        if(state.room === wasIn && el.line.textContent === wasLine){
+          tr('exit-stuck', o.id, wasIn);
+          if(DEBUG){
+            say([{who:'Watch', text:'The door did not move. ' + o.id + ' in ' + wasIn + '.'}]);
+          }
+        } else if(state.room !== wasIn){
+          tr('exit-fired', o.id, wasIn, state.room);
+        }
+      }, 900);
+    }
     tr('act', o.id, 'sel=' + (state.sel||'none'), 'go=' + (o.go||'none'), 'use=' + (!!o.use), 'open=' + (!!o.open));
     /* A door is not a thing to use an item on. A player walking through a door with
        something in their hand means to leave, not to try the lamp on the door frame, and
