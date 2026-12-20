@@ -84,6 +84,7 @@
        speaker label and the question, and at 390 the label rendered as "WAT H". The drawer
        closes for the question and can be opened again after it. */
     el.drawer.classList.remove('open');
+    el.drawer.style.display = 'none';
     el.speaker.textContent = node.who || 'Watch';
     el.line.textContent = node.text;
     el.panel.classList.remove('done');
@@ -97,6 +98,7 @@
       b.addEventListener('pointerup', function(ev){
         ev.stopPropagation();
         choosing = false; typing = false;
+        el.drawer.style.display = '';
         el.choices.style.display = 'none'; el.choices.innerHTML = '';
         if(node.setAs){ state.flags[node.setAs] = o.value || o.text; save(); }
         if(o.then) queue = o.then.concat(queue);
@@ -613,8 +615,10 @@
 
   function finish(id){
     state.flags['finished.' + id] = true; save();
-    var e = (id === 'setting2' && state.flags.haleLeft && ENDINGS.setting2_alone)
-      ? ENDINGS.setting2_alone : (ENDINGS[id] || {lines: []});
+    /* what the player said, read now. A flag set by the branch survives a reload and then
+       colours the other branch, which is how two endings came out identical. */
+    var leftHim = id === 'setting2' && /leaving you the station/i.test(String(state.flags.haleChoice || ''));
+    var e = (leftHim && ENDINGS.setting2_alone) ? ENDINGS.setting2_alone : (ENDINGS[id] || {lines: []});
     var d = document.createElement('div');
     d.style.cssText = 'position:absolute;inset:0;background:#04080a;display:flex;flex-direction:column;'
       + 'justify-content:center;align-items:center;padding:0 34px;text-align:center;'

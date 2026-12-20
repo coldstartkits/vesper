@@ -90,8 +90,8 @@ ROOMS.r1 = {
           think and is told, in the station's voice, that it is wrong. */
        /* one object, one interaction: the pad opens on the first tap and the line plays
           behind it. Two taps of narration before anything happens read as a dead door. */
-       VESPER.say([{who:'Watch', text:'The tool store is closed. It was closed before you arrived.'},
-                   {who:'Mara', text:'The catch takes four digits. The paint there is worn pale.'}]);
+       VESPER.say([{who:'Mara', text:'The catch takes four digits. The paint there is worn pale.'},
+                   {who:'Watch', text:'The tool store is closed. The pad is lit.'}]);
        VESPER.keypad({answer: STORE_CODE, onDone: function(ok){
          if(ok){
            s.flags.storeOpen = true; VESPER.save();
@@ -577,8 +577,14 @@ ROOMS.r7 = {
          VESPER.buildHotspotsNow(); return;
        }
        if(VESPER.has('hose')){
-         VESPER.say([{who:'Mara', text:'It wants the hose in my kit. The cut end first, and the collar takes it.'}]);
-         return;
+         /* the line named the hose and a player reasonably expected that to be enough */
+         VESPER.take('hose');
+         s.flags.airlineLive = true; VESPER.save();
+         VESPER.say([
+           {who:'Mara', text:'The hose out of the kit, cut end first. The collar takes it.'},
+           {who:'Watch', text:'The air line is live. The record notes a supply at the far end.'},
+           {who:'Mara', text:'Then the middle is a place I can stand in.'}]);
+         VESPER.buildHotspotsNow(); return;
        }
        VESPER.say([{who:'Mara', text:'It wants a hose and I am not carrying one.'}]);
      }},
@@ -651,7 +657,7 @@ ROOMS.r8 = {
        s.flags.sealBroken = true; VESPER.save();
        VESPER.say([
          {who:'Mara', text:'One sealed drawer, logging it.'},
-         {who:'Watch', text:'State the contents.'},
+         {who:'Watch', text:'The record wants the contents. I write them down: nothing.'},
          {who:'Mara', text:'I cannot see the contents. The seal is yours.'},
          {who:'Watch', text:'The record requires the contents. The seal may be broken.'},
          {who:'Mara', text:'You are giving me your own seal.'},
@@ -801,8 +807,9 @@ ROOMS.r10 = {
                   {who:'Hale', text:'You have said your piece. I have said mine. Go up while the water is still below the hatch.'}],
             done:function(){ VESPER.exit('setting2'); }},
            {text:'I am taking the spool and leaving you the station.',
-            then:[{who:'Hale', text:'Then take it. Do not make it a kindness and do not come back down for me.'}],
-            done:function(){ VESPER.state.flags.haleLeft = true; VESPER.save(); VESPER.exit('setting2'); }}
+            then:[{who:'Hale', text:'Then take it. Do not make it a kindness and do not come back down for me.'},
+                  {who:'Hale', text:'You have said your piece. I have said mine. Go up while the water is still below the hatch.'}],
+            done:function(){ VESPER.exit('setting2'); }}
          ]}
        ]);
      }},
