@@ -576,6 +576,10 @@ ROOMS.r7 = {
            {who:'Mara', text:'Then the middle is a place I can stand in.'}]);
          VESPER.buildHotspotsNow(); return;
        }
+       if(VESPER.has('hose')){
+         VESPER.say([{who:'Mara', text:'It wants the hose in my kit. The cut end first, and the collar takes it.'}]);
+         return;
+       }
        VESPER.say([{who:'Mara', text:'It wants a hose and I am not carrying one.'}]);
      }},
     {id:'r7.door', exit:true, rect:[0.775,0.285,0.14,0.14],
@@ -760,7 +764,7 @@ ROOMS.r9 = {
    {when:function(s){ return !s.flags.sealAnswer; }, lines:[
     'The record wants the contents of a drawer it would not open.',
     'The board of seals has a gap where fourteen was. WATCH will not close it without an answer.',
-    'Answer the register. Any answer closes it, and WATCH writes down what you say.']}]
+    'Answer the seal board on the wall. Any answer closes it, and WATCH writes down what you say.']}]
 };
 
 ROOMS.r10 = {
@@ -798,7 +802,7 @@ ROOMS.r10 = {
             done:function(){ VESPER.exit('setting2'); }},
            {text:'I am taking the spool and leaving you the station.',
             then:[{who:'Hale', text:'Then take it. Do not make it a kindness and do not come back down for me.'}],
-            done:function(){ VESPER.exit('setting2'); }}
+            done:function(){ VESPER.state.flags.haleLeft = true; VESPER.save(); VESPER.exit('setting2'); }}
          ]}
        ]);
      }},

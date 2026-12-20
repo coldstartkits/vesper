@@ -80,6 +80,10 @@
   var padClose = null;
   function ask(node){
     choosing = true; typing = true;
+    /* a question is not a moment to be rummaging: with the kit open its chips sat over the
+       speaker label and the question, and at 390 the label rendered as "WAT H". The drawer
+       closes for the question and can be opened again after it. */
+    el.drawer.classList.remove('open');
     el.speaker.textContent = node.who || 'Watch';
     el.line.textContent = node.text;
     el.panel.classList.remove('done');
@@ -406,7 +410,9 @@
            and lose the callback that ends the setting (which it did, once, in testing). */
         if(state.room === wasIn && el.line.textContent === wasLine){
           tr('exit-stuck', o.id, wasIn);
-          if(DEBUG){
+          /* trace only. This spoke to the player three times in engine syntax, including on
+             the door to Hale's room, and an instrument must never become dialogue. */
+          if(DEBUG && /(?:^|[?&])debug=1(?:&|$)/.test(location.search)){
             say([{who:'Watch', text:'The door did not move. ' + o.id + ' in ' + wasIn + '.'}]);
           }
         } else if(state.room !== wasIn){
@@ -571,6 +577,18 @@
         'The record notes the diver is not leaving alone.'
       ],
       next: 'Deck one is next'
+    },
+    /* the same ending for a player who left him. "Not leaving alone" is true of the branch
+       where he comes up, and a lie on the branch where he does not, and the last thing a
+       player reads must not contradict the choice they made. */
+    setting2_alone: {
+      heading: 'End of setting two',
+      lines: [
+        'The spool is sealed, and it is warm, and it has been turning since before I got here.',
+        'The record notes the diver is leaving deck two.',
+        'The record notes the diver is leaving alone, and that the record was left running.'
+      ],
+      next: 'Deck one is next'
     }
   };
 
@@ -595,7 +613,8 @@
 
   function finish(id){
     state.flags['finished.' + id] = true; save();
-    var e = ENDINGS[id] || {lines: []};
+    var e = (id === 'setting2' && state.flags.haleLeft && ENDINGS.setting2_alone)
+      ? ENDINGS.setting2_alone : (ENDINGS[id] || {lines: []});
     var d = document.createElement('div');
     d.style.cssText = 'position:absolute;inset:0;background:#04080a;display:flex;flex-direction:column;'
       + 'justify-content:center;align-items:center;padding:0 34px;text-align:center;'
@@ -688,7 +707,10 @@
       /* A question waiting on a button is not a thing to answer by tapping the room, but
          the guard must never be the thing that locks the player in: if no pad and no
          choices are on screen, choosing is stale and the tap goes through. */
-      if(choosing && padClose){ padClose(); return; }
+      /* a tap outside the pad used to close it, which turned one tap on the store door into
+         a refusal, a closed pad, and a third tap before the door would open. The pad has its
+         own close control; a tap elsewhere while it is up is not a tap on the room. */
+      if(choosing && padClose){ return; }
       if(choosing && el.choices.children.length){ return; }
       choosing = false;
       if(o){

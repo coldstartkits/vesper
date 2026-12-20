@@ -61,7 +61,7 @@
   .kkey{height:52px;border-radius:8px;border:1px solid rgba(233,229,218,.22);background:rgba(233,229,218,.06);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:17px}
   .kkey.kok{border-color:rgba(217,164,65,.6);color:var(--amber)}
   .kkey.kclr{font-size:12px;letter-spacing:.12em}
-  .panel{position:absolute;left:0;right:0;bottom:0;z-index:6;pointer-events:none;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
+  .panel{position:absolute;left:0;right:0;bottom:0;z-index:8;pointer-events:none;padding:34px 20px 16px;background:linear-gradient(to top,rgba(3,7,9,.93) 0%,rgba(3,7,9,.74) 46%,rgba(3,7,9,.22) 82%,transparent 100%);opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}
   .panel.show{opacity:1;transform:none;pointer-events:auto}
   .panel.done{pointer-events:none}
   .panel.done .foot{opacity:0;transition:opacity .2s ease}
@@ -711,6 +711,10 @@ ROOMS.r7 = {
            {who:'Mara', text:'Then the middle is a place I can stand in.'}]);
          VESPER.buildHotspotsNow(); return;
        }
+       if(VESPER.has('hose')){
+         VESPER.say([{who:'Mara', text:'It wants the hose in my kit. The cut end first, and the collar takes it.'}]);
+         return;
+       }
        VESPER.say([{who:'Mara', text:'It wants a hose and I am not carrying one.'}]);
      }},
     {id:'r7.door', exit:true, rect:[0.775,0.285,0.14,0.14],
@@ -895,7 +899,7 @@ ROOMS.r9 = {
    {when:function(s){ return !s.flags.sealAnswer; }, lines:[
     'The record wants the contents of a drawer it would not open.',
     'The board of seals has a gap where fourteen was. WATCH will not close it without an answer.',
-    'Answer the register. Any answer closes it, and WATCH writes down what you say.']}]
+    'Answer the seal board on the wall. Any answer closes it, and WATCH writes down what you say.']}]
 };
 
 ROOMS.r10 = {
@@ -933,7 +937,7 @@ ROOMS.r10 = {
             done:function(){ VESPER.exit('setting2'); }},
            {text:'I am taking the spool and leaving you the station.',
             then:[{who:'Hale', text:'Then take it. Do not make it a kindness and do not come back down for me.'}],
-            done:function(){ VESPER.exit('setting2'); }}
+            done:function(){ VESPER.state.flags.haleLeft = true; VESPER.save(); VESPER.exit('setting2'); }}
          ]}
        ]);
      }},
@@ -1049,6 +1053,10 @@ ROOMS.r10 = {
   var padClose = null;
   function ask(node){
     choosing = true; typing = true;
+    /* a question is not a moment to be rummaging: with the kit open its chips sat over the
+       speaker label and the question, and at 390 the label rendered as "WAT H". The drawer
+       closes for the question and can be opened again after it. */
+    el.drawer.classList.remove('open');
     el.speaker.textContent = node.who || 'Watch';
     el.line.textContent = node.text;
     el.panel.classList.remove('done');
@@ -1383,7 +1391,9 @@ ROOMS.r10 = {
            and lose the callback that ends the setting (which it did, once, in testing). */
         if(state.room === wasIn && el.line.textContent === wasLine){
           tr('exit-stuck', o.id, wasIn);
-          if(DEBUG){
+          /* trace only. This spoke to the player three times in engine syntax, including on
+             the door to Hale's room, and an instrument must never become dialogue. */
+          if(DEBUG && /(?:^|[?&])debug=1(?:&|$)/.test(location.search)){
             say([{who:'Watch', text:'The door did not move. ' + o.id + ' in ' + wasIn + '.'}]);
           }
         } else if(state.room !== wasIn){
@@ -1548,6 +1558,18 @@ ROOMS.r10 = {
         'The record notes the diver is not leaving alone.'
       ],
       next: 'Deck one is next'
+    },
+    /* the same ending for a player who left him. "Not leaving alone" is true of the branch
+       where he comes up, and a lie on the branch where he does not, and the last thing a
+       player reads must not contradict the choice they made. */
+    setting2_alone: {
+      heading: 'End of setting two',
+      lines: [
+        'The spool is sealed, and it is warm, and it has been turning since before I got here.',
+        'The record notes the diver is leaving deck two.',
+        'The record notes the diver is leaving alone, and that the record was left running.'
+      ],
+      next: 'Deck one is next'
     }
   };
 
@@ -1572,7 +1594,8 @@ ROOMS.r10 = {
 
   function finish(id){
     state.flags['finished.' + id] = true; save();
-    var e = ENDINGS[id] || {lines: []};
+    var e = (id === 'setting2' && state.flags.haleLeft && ENDINGS.setting2_alone)
+      ? ENDINGS.setting2_alone : (ENDINGS[id] || {lines: []});
     var d = document.createElement('div');
     d.style.cssText = 'position:absolute;inset:0;background:#04080a;display:flex;flex-direction:column;'
       + 'justify-content:center;align-items:center;padding:0 34px;text-align:center;'
@@ -1665,7 +1688,10 @@ ROOMS.r10 = {
       /* A question waiting on a button is not a thing to answer by tapping the room, but
          the guard must never be the thing that locks the player in: if no pad and no
          choices are on screen, choosing is stale and the tap goes through. */
-      if(choosing && padClose){ padClose(); return; }
+      /* a tap outside the pad used to close it, which turned one tap on the store door into
+         a refusal, a closed pad, and a third tap before the door would open. The pad has its
+         own close control; a tap elsewhere while it is up is not a tap on the room. */
+      if(choosing && padClose){ return; }
       if(choosing && el.choices.children.length){ return; }
       choosing = false;
       if(o){
