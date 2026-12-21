@@ -1485,6 +1485,18 @@ ROOMS.r14 = {
            {who:'Mara', text:'Then the spool goes on the deck before the key goes down.'}]);
          return;
        }
+       /* THE RECORD DOES NOT LEAVE WITHOUT HER ON IT. On 21 Dec a player played the deck, tapped
+          six other objects while it was talking, took the finding to the key and sent the record
+          with no account of her on it: the card then claimed a statement the game never took.
+          The deck re-asks whenever it has no answer, and the key is the second gate, so no order
+          of taps can send a record the game never asked her about. A player who sends nothing at
+          all still throws the switch and still gets the empty card. */
+       if(!s.flags.statement2){
+         VESPER.say([
+           {who:'Watch', text:'The key requires the record, and the record does not hold the diver.'},
+           {who:'Mara', text:'Then it is not finished. The deck is still asking.'}]);
+         return;
+       }
        s.flags.sent = true; VESPER.save();
        VESPER.say([
          {who:'Mara', text:'The guard lifts. I put the finding under it and turn the key.'},
@@ -2379,7 +2391,7 @@ ROOMS.r15 = {
       lines: [
         'The handle goes over and stays over. Somewhere below me the ballast tanks open.',
         'The record goes out with my account of it, and his silence four decks down where I left him.',
-        'He asked me not to come back for him. I am doing what he asked, and it is not the same as leaving.'
+        'Four decks down the cot is made, and the spool is still turning.'
       ],
       next: 'Vesper'
     }
