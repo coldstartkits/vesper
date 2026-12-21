@@ -275,7 +275,7 @@ ROOMS.r1 = {
 
 ROOMS.r2 = {
   name:'Vesper', sub:'Deck 3 / Tool store',
-  plate:'../assets/room-toolstore.webp',
+  plate:'assets/room-toolstore.webp',
   entry:0.30,
   walk:{x0:0.06, x1:0.94, y0:0.440, dy:0.020, h0:0.166, dh:0.012, hs:0.75, dyOff:16},
   onEnter:[
@@ -311,20 +311,32 @@ ROOMS.r2 = {
      take:[{who:'Mara', text:'Pry bar. I have a use for this.'},
            {who:'Watch', text:'Removal of station property is recorded.'},
            {who:'Mara', text:'Record it.'}], gives:'prybar'},
-    {id:'r2.hose', rect:[0.175,0.302,0.085,0.045], hidden:function(s){ return !s.flags.storeOpen; }, /*unplaced*/
-     look:[{who:'Mara', text:'A cut hose, coiled and left where it was cut.'},
+    /* A HOSE A PLAYER CAN SEE AND CANNOT TAKE IS A DEAD END WITH A HINT POINTING AT IT. The
+       coupling in the long corridor wants a cut hose and the hint names this one, so this one
+       has to come off the board. It is painted there, coiled twice on the hooks, and the box
+       sits on the paint. */
+    {id:'r2.hose', rect:[0.282,0.150,0.086,0.078],
+     hidden:function(s){ return !s.flags.storeOpen || VESPER.has('hose') || s.flags.tookHose; },
+     onTaken:function(s){ s.flags.tookStoreHose = true; VESPER.save(); },
+     take:[{who:'Mara', text:'A cut hose, coiled twice on the hooks, cut clean at one end.'},
            {who:'Watch', text:'The record has no entry for a cut hose.'},
-           {who:'Mara', text:'Then the record is behind.'}]},
+           {who:'Mara', text:'Then the record is behind. The hose comes with me.'}],
+     gives:'hose'},
     {id:'r2.batteries', rect:[0.010,0.115,0.130,0.070], look:[
       {who:'Mara', text:'A drawer of batteries. Every one is dead, and every one is dead the same way.'}]},
     {id:'r2.pegboard', rect:[0.30,0.14,0.30,0.14], look:[
-      {who:'Mara', text:'Eleven painted outlines, nine tools hanging. Two gaps, both clean-edged.'},
+      {who:'Mara', text:'Eleven painted outlines, ten of them holding something, one of them empty and clean-edged.'},
       {who:'Mara', text:'The tool inventory is pinned under the last hook. The last line is a pry bar, signed out, never signed back in.'}]},
-    {id:'r2.bench', rect:[0.08,0.30,0.34,0.08], look:[
-      {who:'Mara', text:'A valve in the vice, a rag, a mug. Somebody stopped in the middle of this.'},
+    /* the empty outline is the thing the room is about, so it answers for itself */
+    {id:'r2.gapbar', rect:[0.398,0.230,0.104,0.050], look:[
+      {who:'Mara', text:'A long empty outline, clean-edged, with a hook at the top where something heavy hung.'},
+      {who:'Watch', text:'The record shows one tool signed out and not signed back in.'},
+      {who:'Mara', text:'A pry bar. Somebody took it with them and did not come back for the paperwork.'}]},
+    {id:'r2.bench', rect:[0.075,0.293,0.350,0.107], look:[
+      {who:'Mara', text:'A valve in the vice, a rag, a mug, and a ring worn into the wood where a hand rests.'},
       {who:'Watch', text:'The record has the repair open. The record has it open eleven years.'},
       {who:'Mara', text:'Then the record is right.'}]},
-    {id:'r2.mug', rect:[0.395,0.293,0.055,0.030], look:[ /*unplaced*/
+    {id:'r2.mug', rect:[0.420,0.279,0.048,0.026], look:[
       {who:'Mara', text:'Tea, evaporated to a brown stain. The mug sits on bare wood with no ring under it.'}]},
     {id:'r2.drain', rect:[0.44,0.40,0.08,0.04], look:[
       {who:'Mara', text:'The drain is taking water. The pump is dead. Something else is moving it.'},
@@ -474,7 +486,14 @@ ROOMS.r4 = {
       {who:'Mara', text:'The note is a third low. It has been a third low a long time.'},
       {who:'Watch', text:'The generator is within tolerance.'},
       {who:'Mara', text:'It is not.'}]},
-        {id:'r4.reader', rect:[0.60,0.222,0.09,0.075],
+    /* measured off the paint at 3x: the amber slot box is x 0.668-0.756, y 0.258-0.310, and the
+       screen beside it is a separate painted thing. The old box sat on the wall between them,
+       so a tap five pixels off the paint answered nothing and a tap on the wall answered. */
+    {id:'r4.screen', rect:[0.530,0.234,0.110,0.068], look:[
+      {who:'Mara', text:'A screen in a steel frame. Blank, and the glass is clean.'},
+      {who:'Watch', text:'The screen shows what the reader takes.'},
+      {who:'Mara', text:'Then it will show a name, or it will show nothing.'}]},
+    {id:'r4.reader', rect:[0.668,0.258,0.088,0.052],
      look:[{who:'Mara', text:'A slot and a lamp over it. The lamp is amber. Amber is not red.'},
            {who:'Watch', text:'Amber is not a refusal.'},
            {who:'Mara', text:'Then it is waiting.'}],
@@ -640,16 +659,24 @@ ROOMS.r6 = {
       {who:'Mara', text:'The water at the corridor mouth is coming at me.'},
       {who:'Watch', text:'The current is recorded as outflow.'},
       {who:'Mara', text:'Then the record has it backwards.'}]},
+    /* the locker is scenery with something in it, not a pickup that vanishes: a painted locker
+       that disappears once a hose is in the kit reads as a room changing behind the player */
     {id:'r6.locker', rect:[0.095,0.425,0.115,0.070],
      look:[
       {who:'Mara', text:'A locker on its side, floating, door open. The hinges have seized.'},
       {who:'Watch', text:'The locker is recorded as secured.'},
       {who:'Mara', text:'It is not secured now.'}],
-     take:[
-      {who:'Mara', text:'A hose, coiled, cut clean at one end. Somebody was going to need it.'},
-      {who:'Watch', text:'The record notes the hose is no longer in the locker.'}],
-     gives:'hose', hidden:function(s){ return VESPER.has('hose') || s.flags.tookHose; },
-     onTaken:function(s){ s.flags.tookHose = true; VESPER.save(); }},
+     use:function(s){
+       if(VESPER.has('hose') || s.flags.tookHose){
+         VESPER.say([{who:'Mara', text:'The locker is empty now. The hose came out of it.'}]);
+         return;
+       }
+       s.flags.tookHose = true; VESPER.save();
+       VESPER.give('hose');
+       VESPER.say([
+         {who:'Mara', text:'A hose, coiled, cut clean at one end. Somebody was going to need it.'},
+         {who:'Watch', text:'The record notes the hose is no longer in the locker.'}]);
+     }},
     {id:'r6.sign', rect:[0.5,0.165,0.14,0.06], look:[
       {who:'Mara', text:'DECK 2. There is a second word under it.'},
       {who:'Watch', text:'The record notes the sign was amended.'},
@@ -720,15 +747,12 @@ ROOMS.r7 = {
            {who:'Mara', text:'Then the middle is a place I can stand in.'}]);
          VESPER.buildHotspotsNow(); return;
        }
+       /* carrying it is not fitting it. The kit is not a hand: the hose has to be selected
+          and used, which is what a player does with a tool, and the refusal says which. */
        if(VESPER.has('hose')){
-         /* the line named the hose and a player reasonably expected that to be enough */
-         VESPER.take('hose');
-         s.flags.airlineLive = true; VESPER.save();
-         VESPER.say([
-           {who:'Mara', text:'The hose out of the kit, cut end first. The collar takes it.'},
-           {who:'Watch', text:'The air line is live. The record notes a supply at the far end.'},
-           {who:'Mara', text:'Then the middle is a place I can stand in.'}]);
-         VESPER.buildHotspotsNow(); return;
+         VESPER.say([{who:'Mara', text:'It wants a hose and I am carrying one. The cut end, into the collar.'},
+                     {who:'Watch', text:'Select the hose and use it on the coupling.'}]);
+         return;
        }
        VESPER.say([{who:'Mara', text:'It wants a hose and I am not carrying one.'}]);
      }},
@@ -738,7 +762,19 @@ ROOMS.r7 = {
            {who:'Mara', text:'Eleven years of light, and nobody in the room.'}],
      use:function(s){
        if(s.flags.airlineLive){ VESPER.enterRoom('r8'); return; }
-       VESPER.say([{who:'Mara', text:'Nine metres of it. I get one breath and the far end is not one breath.'}]);
+       /* A DOOR THAT REPEATS ONE LINE READS AS A BROKEN GAME. It says what it is the first time
+          and what it is not the second, and neither is the same sentence. */
+       if(!s.flags.doorTried){
+         s.flags.doorTried = true; VESPER.save();
+         VESPER.say([
+           {who:'Mara', text:'Nine metres of it. I get one breath and the far end is not one breath.'},
+           {who:'Watch', text:'The door is not the way. The way is the line along the ceiling.'},
+           {who:'Mara', text:'Then I do not go through it yet.'}]);
+         return;
+       }
+       VESPER.say([
+         {who:'Watch', text:'The door does not open on a breath. The air line is still bare.'},
+         {who:'Mara', text:'Then it stays shut until the line is live.'}]);
      }},
     {id:'r7.grate', rect:[0.44,0.42,0.10,0.05], look:[
       {who:'Mara', text:'The grate is putting water out, one direction, no change in it.'},
@@ -748,7 +784,7 @@ ROOMS.r7 = {
       {who:'Mara', text:'Groups of five, in pencil, at shoulder height.'},
       {who:'Watch', text:'The marks are not in the record.'},
       {who:'Mara', text:'Then whoever made them did not tell you.'}]},
-    {id:'r7.coat', rect:[0.12,0.30,0.09,0.09], look:[
+    {id:'r7.coat', rect:[0.105,0.225,0.100,0.115], look:[
       {who:'Mara', text:'A coat on a pipe. Smaller than the one upstairs. The shoulder is torn out, not worn out.'},
       {who:'Watch', text:'The coat is not in the record.'},
       {who:'Mara', text:'Then the record was not standing here.'}]},
