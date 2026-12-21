@@ -78,10 +78,13 @@
   .choice{text-align:left;padding:11px 14px;border:1px solid rgba(217,164,65,.45);border-radius:8px;background:rgba(217,164,65,.08);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:14px;line-height:1.3}
   .rule{margin-top:12px;height:1px;background:rgba(233,229,218,.10)}
   .foot{margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(233,229,218,.32)}
-  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:#04080a;border-top:1px solid rgba(233,229,218,.14);box-shadow:0 -14px 28px rgba(0,0,0,.55);transform:translateY(100%);transition:transform .25s ease}
+  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 12px calc(18px + env(safe-area-inset-bottom));background:#04080a;border-top:1px solid rgba(233,229,218,.14);box-shadow:0 -14px 28px rgba(0,0,0,.55);transform:translateY(100%);transition:transform .25s ease}
   .drawer.open{transform:none}
-  .items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
-  .item{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:12px;letter-spacing:.04em}
+  /* FOUR CHIPS ON ONE ROW. At four items the tray wrapped to a second row and the tray's
+     height changed under the player's thumb, which reads as the kit having moved. The
+     chips are sized so a full kit of four stays on one row at 390 and at 342. */
+  .items{display:flex;gap:4px;flex-wrap:wrap;min-height:40px;align-items:center}
+  .item{display:flex;align-items:center;gap:5px;padding:7px 8px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.02em}
   .item.sel{border-color:rgba(217,164,65,.95);background:rgba(217,164,65,.22);box-shadow:0 0 0 2px rgba(217,164,65,.45),0 0 18px rgba(217,164,65,.25);color:#f3e6c8}
   .item.sel .dot{opacity:1;box-shadow:0 0 8px rgba(217,164,65,.9)}
   .item .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);opacity:.8}
@@ -1208,7 +1211,10 @@ ROOMS.r13 = {
          {who:'Watch', text:'The inquiry has one bay it does not date.'}]);
      }},
     /* the folder is painted half out of the second bay and it goes away when she takes it */
-    {id:'r13.finding', rect:[0.345,0.205,0.048,0.072], hidden:function(s){ return !!s.flags.hasFinding; },
+    /* measured off the paint at 3x: the file that stands out of the run is x 0.360-0.422,
+       y 0.205-0.267. The old box sat a little left of it and ran a shelf below, which is
+       why a player walked past the one object in the room that is not a run of files. */
+    {id:'r13.finding', rect:[0.360,0.205,0.062,0.062], hidden:function(s){ return !!s.flags.hasFinding; },
      look:[{who:'Mara', text:'A file standing out of the run, the only one not pushed flush. The tab has no year on it.'}],
      take:[
        {who:'Mara', text:'The finding. Complete, dated, and the signature line is empty.'},
@@ -1432,10 +1438,16 @@ ROOMS.r14 = {
          VESPER.say([{who:'Mara', text:'Two spindles, and nothing to put on them.'}]);
          return;
        }
-       if(s.flags.played){
-         VESPER.say([{who:'Mara', text:'It has been played. The right spindle is still empty.'}]);
+       /* THE QUESTION IS NOT SPENT BY PLAYING THE RECORD. On 21 Dec a player put the spool on,
+          heard one fragment, tapped the deck again, and got "It has been played" with the
+          question never asked, so the card went out with no account of her on it and read as
+          though it had invented one. Played and answered are two different things: the record
+          being played only stops the deck asking once it holds her. */
+       if(s.flags.played && s.flags.statement2){
+         VESPER.say([{who:'Mara', text:'It has been played, and it has my account on it. The right spindle is still empty.'}]);
          return;
        }
+       if(s.flags.played){ s.flags.played = false; }
        s.flags.played = true; VESPER.save();
        VESPER.say([
          {who:'Mara', text:'The spool goes on the left spindle and the deck takes it.'},
@@ -1785,15 +1797,17 @@ ROOMS.r15 = {
     el.panel.classList.add('show');
     placeDrawer();
   }
-  el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
+  /* the panel is a tap to continue wherever it is pressed, and a question is modal */
+  el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(choiceLive()) return; next(); });
   var foot = document.querySelector('.panel .foot');
   if(foot) foot.addEventListener('pointerdown', function(e){
     e.stopPropagation();
-    /* THIS WAS THE DEAD END. With a question open the foot took the else branch and hid the
-       panel, leaving both buttons in the DOM and every tap returning on the modal guard. */
+    /* THE FOOT IS THE TAP TO CONTINUE, AND THAT IS ALL IT IS. It advances; when the queue is
+       empty next() runs whatever the sequence was waiting to do, which on the last line of the
+       game is the card. It never hides the panel: hiding it here is what made the foot a dead
+       button on the last line of setting three, with the card only firing on a stage tap. */
     if(choiceLive()) return;
-    if(typing && !choosing){ next(); return; }
-    hidePanel(); placeDrawer();
+    next();
   });
   /* TAP TO CONTINUE does not say where, so anywhere that is not a control has to work.
      A player who taps the picture on the first line of the game and gets nothing has
@@ -2340,7 +2354,8 @@ ROOMS.r15 = {
       lines: [
         'The handle goes over and stays over. Somewhere below me the ballast tanks open.',
         'The record goes out with his silence on it, and my statement that he would not sign.',
-        'He said it in the room with his hood down, and I put it down exactly as he said it.'
+        'He was four decks down, and I brought him up out of it to ask him to sign.',
+        'He said it in the room with his hood down, and it went down as he said it.'
       ],
       next: 'Vesper'
     },
