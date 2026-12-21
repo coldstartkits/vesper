@@ -33,6 +33,10 @@
   .lamp{position:absolute;left:0;top:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(255,201,128,.20) 0%,rgba(255,190,110,.08) 45%,transparent 72%);filter:blur(2px)}
   .hotspots{position:absolute;inset:0;z-index:2}
   .hot{position:absolute;border-radius:6px}
+  /* a live counter on the thing it belongs to. Small, seated on the paint, and it only
+     turns amber while the door is actually open. */
+  .hot .count{position:absolute;top:5%;left:50%;transform:translateX(-50%);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;color:rgba(233,229,218,.72);background:rgba(4,8,10,.74);border:1px solid rgba(217,164,65,.30);border-radius:4px;padding:2px 5px}
+  .hot .count.open{color:#f0ce8c;border-color:rgba(240,206,140,.62)}
   /* A way on is off-frame by nature: you walk at the edge and leave. The glow alone read
      as the room's own lamplight, so each marker also carries a chevron pointing out. */
   .exitmark{position:absolute;pointer-events:none}
@@ -47,6 +51,9 @@
   .exitmark.left:after{left:6px;top:50%;margin-top:-5px;border-right-color:rgba(240,206,140,.92)}
   .exitmark.right:after{right:6px;top:50%;margin-top:-5px;border-left-color:rgba(240,206,140,.92)}
   .exitmark.top:after{top:7px;left:50%;margin-left:-5px;border-bottom-color:rgba(240,206,140,.85)}
+  /* an interior exit's marker sits over the door it belongs to, not on the nearest wall */
+  .exitmark.centre:before{background:radial-gradient(circle at 50% 50%,rgba(233,190,90,.34),rgba(217,164,65,0) 70%)}
+  .exitmark.centre:after{top:50%;left:50%;margin-top:-5px;margin-left:-5px;border-left-color:rgba(240,206,140,.92)}
   .exitmark.bottom:after{bottom:7px;left:50%;margin-left:-5px;border-top-color:rgba(240,206,140,.85)}
   .loc{position:absolute;top:calc(16px + env(safe-area-inset-top));left:18px;max-width:calc(100% - 116px);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:8.5px;letter-spacing:.13em;line-height:1.45;text-transform:uppercase;color:rgba(233,229,218,.5)}
   .loc b{display:block;font-weight:400;color:rgba(233,229,218,.82);font-size:9.5px;letter-spacing:.13em}
@@ -70,10 +77,13 @@
   .choice{text-align:left;padding:11px 14px;border:1px solid rgba(217,164,65,.45);border-radius:8px;background:rgba(217,164,65,.08);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:14px;line-height:1.3}
   .rule{margin-top:12px;height:1px;background:rgba(233,229,218,.10)}
   .foot{margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-family:"DejaVu Sans",system-ui,sans-serif;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(233,229,218,.32)}
-  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:#04080a;border-top:1px solid rgba(233,229,218,.14);box-shadow:0 -14px 28px rgba(0,0,0,.55);transform:translateY(100%);transition:transform .25s ease}
+  .drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 12px calc(18px + env(safe-area-inset-bottom));background:#04080a;border-top:1px solid rgba(233,229,218,.14);box-shadow:0 -14px 28px rgba(0,0,0,.55);transform:translateY(100%);transition:transform .25s ease}
   .drawer.open{transform:none}
-  .items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
-  .item{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:12px;letter-spacing:.04em}
+  /* FOUR CHIPS ON ONE ROW. At four items the tray wrapped to a second row and the tray's
+     height changed under the player's thumb, which reads as the kit having moved. The
+     chips are sized so a full kit of four stays on one row at 390 and at 342. */
+  .items{display:flex;gap:4px;flex-wrap:wrap;min-height:40px;align-items:center}
+  .item{display:flex;align-items:center;gap:5px;padding:7px 8px;border:1px solid rgba(233,229,218,.16);border-radius:8px;background:rgba(233,229,218,.04);color:rgba(233,229,218,.86);font-family:"DejaVu Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.02em}
   .item.sel{border-color:rgba(217,164,65,.95);background:rgba(217,164,65,.22);box-shadow:0 0 0 2px rgba(217,164,65,.45),0 0 18px rgba(217,164,65,.25);color:#f3e6c8}
   .item.sel .dot{opacity:1;box-shadow:0 0 8px rgba(217,164,65,.9)}
   .item .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);opacity:.8}
@@ -99,7 +109,7 @@
   .fade.on{opacity:1}
 </style>
 <link rel="preload" as="image" href="assets/room-pump.webp">
-<link rel="preload" as="image" href="assets/room-toolstore.webp">
+<link rel="preload" as="image" href="assets/room-toolstore-2.webp">
 <link rel="preload" as="image" href="assets/room-r3.webp">
 <link rel="preload" as="image" href="assets/room-r4.webp">
 <link rel="preload" as="image" href="assets/room-r5.webp">
@@ -108,6 +118,11 @@
 <link rel="prefetch" as="image" href="assets/room-r8.webp">
 <link rel="prefetch" as="image" href="assets/room-r9.webp">
 <link rel="prefetch" as="image" href="assets/room-r10.webp">
+<link rel="prefetch" as="image" href="assets/room-r11.webp">
+<link rel="prefetch" as="image" href="assets/room-r12.webp">
+<link rel="prefetch" as="image" href="assets/room-r13.webp">
+<link rel="prefetch" as="image" href="assets/room-r14.webp">
+<link rel="prefetch" as="image" href="assets/room-r15.webp">
 <link rel="preload" as="image" href="assets/idle.webp">
 </head>
 <body>
@@ -162,7 +177,9 @@ var ITEMS = {
   lamp:    {name:'helmet lamp'},
   spool:   {name:'log spool'},
   torch:   {name:'torch'},
-  hose:    {name:'cut hose'}
+  hose:    {name:'cut hose'},
+  case:    {name:'spool case'},
+  finding: {name:'the finding'}
 };
 
 function F(k){ return function(s){ return !!s.flags[k]; }; }
@@ -175,10 +192,15 @@ ROOMS.r1 = {
   plate:'assets/room-pump.webp',
   entry:0.24,
   walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
+  /* IT OPENS IN THE MIDDLE, NOT AT THE TOP. "Vesper station. Contract 4471." read as a title
+     card and WATCH asking for a purpose read as the first question of a new game, which is
+     exactly what a player returning from deck two must not think. She is already inside and
+     already being recorded. */
   onEnter:[
-    {who:'Mara', text:'Vesper station. Contract 4471. Recovery of one item, no contact, no delay.'},
-    {who:'Mara', text:'The deck is wet. The lamps are on. Nobody has been paying for that for eleven years.'},
-    {who:'Watch', text:'State your purpose.'}
+    {who:'Mara', text:'The deck is still wet and the lamps are still on, and nobody has been paying for that for eleven years.'},
+    {who:'Watch', text:'The record notes the diver has entered deck three.'},
+    {who:'Mara', text:'It notes it every time I move. It noted it on the ladder.'},
+    {who:'Watch', text:'The record notes the diver is moving.'}
   ],
   objects:[
     {id:'r1.hatch', rect:[0.52,0.24,0.22,0.14], look:[
@@ -190,7 +212,10 @@ ROOMS.r1 = {
          VESPER.say([{who:'Mara', text:'The circuit is live and nothing is moving the water. The pump is the thing that moves the water.'}]);
          return;
        }
-       VESPER.say([{who:'Mara', text:'Deck two is at four atmospheres. This side is at one. The hatch will not move.'}]);
+       VESPER.say([
+         {who:'Mara', text:'Deck two is at four atmospheres and this side is at one. The hatch will not move against that.'},
+         {who:'Watch', text:'The pressure has to come off this side first. The pump is what takes it off.'},
+         {who:'Mara', text:'Then the pump, and then the hatch.'}]);
      }},
     {id:'r1.pump', rect:[0.02,0.20,0.20,0.22], look:[
       {who:'Mara', text:'The pump. Dead, and the casing is warm, which is the wrong way round.'},
@@ -201,8 +226,12 @@ ROOMS.r1 = {
          return; }
        VESPER.say([{who:'Mara', text:'No power on this circuit. The bus is WATCH’s, and WATCH wants a name.'}]);
      }},
+    /* the valve used to answer with a riddle, which reads as a refusal and sent a player past it
+       twice. It says what it is and what it is not, and then it is finished. */
     {id:'r1.valve', rect:[0.13,0.235,0.08,0.08], look:[
-      {who:'Mara', text:'The red wheel turns freely. The valve was never the problem.'}]},
+      {who:'Mara', text:'The red wheel turns freely and the spindle turns with it. It is a bypass, and it is already open.'},
+      {who:'Watch', text:'The valve is open in the record. The valve is not in the way.'},
+      {who:'Mara', text:'Then it is not the problem. Noted, and done with.'}]},
     {id:'r1.gauges', rect:[0.06,0.10,0.13,0.08], look:[
       {who:'Mara', text:'Brass gauges, all at zero. All but one, which sits at four and does not move.'}]},
     {id:'r1.locker', rect:[0.855,0.170,0.125,0.200], open:[
@@ -276,13 +305,13 @@ ROOMS.r1 = {
 
 ROOMS.r2 = {
   name:'Vesper', sub:'Deck 3 / Tool store',
-  plate:'assets/room-toolstore.webp',
+  plate:'assets/room-toolstore-2.webp',
   entry:0.30,
   walk:{x0:0.06, x1:0.94, y0:0.440, dy:0.020, h0:0.166, dh:0.012, hs:0.75, dyOff:16},
   onEnter:[
     {who:'Watch', text:'The tool store is open. The record shows it was closed before you arrived.'},
-    {who:'Mara', text:'Noted. I need what is inside it.'},
-    {who:'Watch', text:'The record has your requirement. The record does not have a key.'}
+    {who:'Mara', text:'Then the record can show me what is still on the hooks.'},
+    {who:'Watch', text:'The board carries eleven outlines. One of them is empty.'}
   ],
   objects:[
     {id:'r2.door', rect:[0.70,0.18,0.16,0.14],
@@ -312,20 +341,32 @@ ROOMS.r2 = {
      take:[{who:'Mara', text:'Pry bar. I have a use for this.'},
            {who:'Watch', text:'Removal of station property is recorded.'},
            {who:'Mara', text:'Record it.'}], gives:'prybar'},
-    {id:'r2.hose', rect:[0.175,0.302,0.085,0.045], hidden:function(s){ return !s.flags.storeOpen; }, /*unplaced*/
-     look:[{who:'Mara', text:'A cut hose, coiled and left where it was cut.'},
+    /* A HOSE A PLAYER CAN SEE AND CANNOT TAKE IS A DEAD END WITH A HINT POINTING AT IT. The
+       coupling in the long corridor wants a cut hose and the hint names this one, so this one
+       has to come off the board. It is painted there, coiled twice on the hooks, and the box
+       sits on the paint. */
+    {id:'r2.hose', rect:[0.282,0.150,0.086,0.078],
+     hidden:function(s){ return !s.flags.storeOpen || VESPER.has('hose') || s.flags.tookHose; },
+     onTaken:function(s){ s.flags.tookStoreHose = true; VESPER.save(); },
+     take:[{who:'Mara', text:'A cut hose, coiled twice on the hooks, cut clean at one end.'},
            {who:'Watch', text:'The record has no entry for a cut hose.'},
-           {who:'Mara', text:'Then the record is behind.'}]},
+           {who:'Mara', text:'Then the record is behind. The hose comes with me.'}],
+     gives:'hose'},
     {id:'r2.batteries', rect:[0.010,0.115,0.130,0.070], look:[
       {who:'Mara', text:'A drawer of batteries. Every one is dead, and every one is dead the same way.'}]},
     {id:'r2.pegboard', rect:[0.30,0.14,0.30,0.14], look:[
-      {who:'Mara', text:'Eleven painted outlines, nine tools hanging. Two gaps, both clean-edged.'},
+      {who:'Mara', text:'Eleven painted outlines, ten of them holding something, one of them empty and clean-edged.'},
       {who:'Mara', text:'The tool inventory is pinned under the last hook. The last line is a pry bar, signed out, never signed back in.'}]},
-    {id:'r2.bench', rect:[0.08,0.30,0.34,0.08], look:[
-      {who:'Mara', text:'A valve in the vice, a rag, a mug. Somebody stopped in the middle of this.'},
+    /* the empty outline is the thing the room is about, so it answers for itself */
+    {id:'r2.gapbar', rect:[0.398,0.230,0.104,0.050], look:[
+      {who:'Mara', text:'A long empty outline, clean-edged, with a hook at the top where something heavy hung.'},
+      {who:'Watch', text:'The record shows one tool signed out and not signed back in.'},
+      {who:'Mara', text:'A pry bar. Somebody took it with them and did not come back for the paperwork.'}]},
+    {id:'r2.bench', rect:[0.075,0.293,0.350,0.107], look:[
+      {who:'Mara', text:'A valve in the vice, a rag, a mug, and a ring worn into the wood where a hand rests.'},
       {who:'Watch', text:'The record has the repair open. The record has it open eleven years.'},
       {who:'Mara', text:'Then the record is right.'}]},
-    {id:'r2.mug', rect:[0.395,0.293,0.055,0.030], look:[ /*unplaced*/
+    {id:'r2.mug', rect:[0.420,0.279,0.048,0.026], look:[
       {who:'Mara', text:'Tea, evaporated to a brown stain. The mug sits on bare wood with no ring under it.'}]},
     {id:'r2.drain', rect:[0.44,0.40,0.08,0.04], look:[
       {who:'Mara', text:'The drain is taking water. The pump is dead. Something else is moving it.'},
@@ -459,6 +500,17 @@ ROOMS.r3 = {
   ]
 };
 
+/* ELEVEN CELLS IN THE BANK ARE DEAD AND ONE IS LIVE. A dead cell that answers its own
+   description and nothing else is a lever that eats the tap which would have solved the
+   room: a player taps all twelve in turn, hears eleven descriptions, and learns nothing.
+   Every dead cell ends on the same two lines, in the voice the hatch uses: which cell is
+   live, and what the live one is waiting for. */
+function deadCell(own){
+  return [own,
+    {who:'Watch', text:'The cell is dead in the record. The switch is the live one.'},
+    {who:'Mara', text:'Then this is not the bank. The switch will not close until the reader has a name.'}];
+}
+
 ROOMS.r4 = {
   name:'Vesper', sub:'Deck 3 / Generator room',
   plate:'assets/room-r4.webp',
@@ -475,7 +527,14 @@ ROOMS.r4 = {
       {who:'Mara', text:'The note is a third low. It has been a third low a long time.'},
       {who:'Watch', text:'The generator is within tolerance.'},
       {who:'Mara', text:'It is not.'}]},
-        {id:'r4.reader', rect:[0.60,0.222,0.09,0.075],
+    /* measured off the paint at 3x: the amber slot box is x 0.668-0.756, y 0.258-0.310, and the
+       screen beside it is a separate painted thing. The old box sat on the wall between them,
+       so a tap five pixels off the paint answered nothing and a tap on the wall answered. */
+    {id:'r4.screen', rect:[0.530,0.234,0.110,0.068], look:[
+      {who:'Mara', text:'A screen in a steel frame. Blank, and the glass is clean.'},
+      {who:'Watch', text:'The screen shows what the reader takes.'},
+      {who:'Mara', text:'Then it will show a name, or it will show nothing.'}]},
+    {id:'r4.reader', rect:[0.668,0.258,0.088,0.052],
      look:[{who:'Mara', text:'A slot and a lamp over it. The lamp is amber. Amber is not red.'},
            {who:'Watch', text:'Amber is not a refusal.'},
            {who:'Mara', text:'Then it is waiting.'}],
@@ -488,17 +547,29 @@ ROOMS.r4 = {
        {who:'Watch', text:'Eleven years I have held a space open for one.'},
        {who:'Mara', text:'You wanted a name. Any name.'},
        {who:'Mara', text:'It is not closed. It is signed.'},
-       {who:'Mara', text:'The name holds. The switch beside it has waited a long time for one.'}],
+       {who:'Mara', text:'The name holds. The switch in the bank has waited a long time for one.'}],
      reopened:[{who:'Watch', text:'The record holds a name. It does not need a second.'}],
      locked:[
        {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
        {who:'Watch', text:'The reader is not a lock. The reader is a list.'},
        {who:'Mara', text:'Then it wants something I do not have.'},
        {who:'Watch', text:'A list of names. You are not carrying one.'}]},
-    {id:'r4.sw1', rect:[0.318,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
-    {id:'r4.sw2', rect:[0.318,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever has not moved in years. The dust on it is even.'}]},
-    {id:'r4.sw3', rect:[0.318,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, up. No label. The paint around it is worn on one side only.'}]},
-    {id:'r4.sw4', rect:[0.318,0.322,0.04,0.03], look:[{who:'Mara', text:'This one is wired, but the wire goes nowhere. It ends in a coil.'}]},
+    /* THE CELLS BETWEEN THE LEVERS ARE NOT A HOLE. The bank is one object under the levers, so a
+       tap in the gap between two of them says what the bank is instead of answering nothing. It
+       comes first in this list, so every lever box is drawn on top of it. */
+    {id:'r4.bank', rect:[0.310,0.218,0.140,0.142], look:[
+      {who:'Mara', text:'A bank of twelve cells on one plate: nine levers, two blank plates and one switch, and every cell wired into the same loom.'},
+      {who:'Watch', text:'One cell in the bank is live. The switch is the live one.'},
+      {who:'Mara', text:'Then the nine levers are not the bank. The switch is the bank.'}]},
+    {id:'r4.sw1', rect:[0.318,0.226,0.04,0.03], look:deadCell({who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'})},
+    /* it was a lever with dust on it, which is a lever that eats taps. It is a blanking plate now:
+       the paint on it is the same colour on both sides, so there is nothing to pull. */
+    {id:'r4.sw2', rect:[0.318,0.258,0.04,0.03], look:[
+      {who:'Mara', text:'A blanking plate where a lever was. The paint on it is the same colour in front and behind, and there is no slot for a handle.'},
+      {who:'Watch', text:'The cell is blank in the record.'},
+      {who:'Mara', text:'Then there is nothing here to pull.'}]},
+    {id:'r4.sw3', rect:[0.318,0.29,0.04,0.03], look:deadCell({who:'Mara', text:'A lever, up. No label. The paint around it is worn on one side only.'})},
+    {id:'r4.sw4', rect:[0.318,0.322,0.04,0.03], look:deadCell({who:'Mara', text:'This one is wired, but the wire goes nowhere. It ends in a coil.'})},
     {id:'r4.sw5', rect:[0.36,0.226,0.04,0.03], look:[{who:'Mara', text:'The switch will not close. There is a small screen above it, and the screen is blank.'}],
      use:function(s){
        if(s.flags.power){ return [{who:'Mara', text:'It is already live.'}]; }
@@ -514,13 +585,13 @@ ROOMS.r4 = {
          {who:'Mara', text:'The switch moves a centimetre and stops.'},
          {who:'Watch', text:'The circuit is not authorised.'}];
      }},
-    {id:'r4.sw6', rect:[0.36,0.258,0.04,0.03], look:[{who:'Mara', text:'A lever, down, and a scratch beside it, like somebody counted.'}]},
-    {id:'r4.sw7', rect:[0.36,0.29,0.04,0.03], look:[{who:'Mara', text:'The lever is bent. It was forced once and it did not survive it.'}]},
+    {id:'r4.sw6', rect:[0.36,0.258,0.04,0.03], look:deadCell({who:'Mara', text:'A lever, down, and a scratch beside it, like somebody counted.'})},
+    {id:'r4.sw7', rect:[0.36,0.29,0.04,0.03], look:deadCell({who:'Mara', text:'The lever is bent. It was forced once and it did not survive it.'})},
     {id:'r4.sw8', rect:[0.36,0.322,0.04,0.03], look:[{who:'Mara', text:'A blank plate where a lever was. Two screws and a shadow.'}]},
-    {id:'r4.sw9', rect:[0.4,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever moves freely and nothing happens anywhere.'}]},
-    {id:'r4.sw10', rect:[0.4,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever is sealed with a wire and a blank lead tag. The seal is not mine to break.'}]},
-    {id:'r4.sw11', rect:[0.4,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, down, and the paint behind it is the same colour as the paint in front.'}]},
-    {id:'r4.sw12', rect:[0.4,0.322,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
+    {id:'r4.sw9', rect:[0.4,0.226,0.04,0.03], look:deadCell({who:'Mara', text:'The lever moves freely and nothing happens anywhere.'})},
+    {id:'r4.sw10', rect:[0.4,0.258,0.04,0.03], look:deadCell({who:'Mara', text:'The lever is sealed with a wire and a blank lead tag. The seal is not mine to break.'})},
+    {id:'r4.sw11', rect:[0.4,0.29,0.04,0.03], look:deadCell({who:'Mara', text:'A lever, down, and the paint behind it is the same colour as the paint in front.'})},
+    {id:'r4.sw12', rect:[0.4,0.322,0.04,0.03], look:deadCell({who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'})},
 {id:'r4.exhaust', rect:[0.24,0.10,0.10,0.08], look:[
       {who:'Mara', text:'The heat goes up. Up is the way down.'},
       {who:'Watch', text:'The deck above is at four atmospheres.'},
@@ -542,7 +613,8 @@ ROOMS.r4 = {
     {id:'r4.drum', rect:[0.50,0.30,0.08,0.09], look:[
       {who:'Mara', text:'Half full. The bung has been levered out, and the marks in the brass are wide and flat.'}]},
     {id:'r4.gauges', rect:[0.06,0.14,0.10,0.06], look:[
-      {who:'Mara', text:'One needle, sitting a third below the mark the plate says it should hold.'}]},
+      {who:'Mara', text:'One needle, sitting a third below the mark the plate says it should hold.'},
+      {who:'Mara', text:'That is the generator’s gauge. The generator is not the pump, and the pump’s gauges are in the pump room.'}]},
     {id:'r4.back', exit:true, rect:[0.86,0.24,0.12,0.20], go:'r1', look:[{who:'Mara', text:'Back to the pump room.'}]}
   ],
   hints:[
@@ -562,7 +634,7 @@ ROOMS.r4 = {
 };
 
 ROOMS.r5 = {
-  name:'Vesper', sub:'Deck 3 / Hatch',
+  name:'Vesper', sub:'Deck 3 / Hatch chamber',
   plate:'assets/room-r5.webp',
   entry:0.30,
   walk:{x0:0.06, x1:0.94, y0:0.398, dy:0.018, h0:0.158, dh:0.014, hs:0.75, dyOff:16},
@@ -572,7 +644,8 @@ ROOMS.r5 = {
   ],
   objects:[
     {id:'r5.wheel', rect:[0.46,0.22,0.18,0.16],
-     look:[{who:'Mara', text:'It turns. A quarter, then a half, then the whole way, and the dogs come off the rim one at a time.'}],
+     look:[{who:'Mara', text:'It turns. A quarter, then a half, then the whole way, and the dogs come off the rim one at a time.'},
+           {who:'Watch', text:'Four quarters to the stop. The record notes the wheel was left at none.'}],
      use:function(s){
        if(s.flags.hatchOpen){
          VESPER.say([
@@ -581,11 +654,29 @@ ROOMS.r5 = {
          ], function(){ VESPER.exit('setting1','r6'); });
          return;
        }
-       s.flags.hatchOpen = true; VESPER.save();
+       /* THREE TAPS, THREE TURNS OF ONE WHEEL. It used to be one turn and then a line from WATCH
+          saying the diver was still on deck three, which a player reads as being told no. Each
+          tap moves the wheel and says how far it has gone. */
+       var turns = s.flags.wheelTurns || 0;
+       if(turns === 0){
+         s.flags.wheelTurns = 1; VESPER.save();
+         VESPER.say([
+           {who:'Mara', text:'A quarter turn, and the wheel takes up the slack and stops against the load. Three more.'},
+           {who:'Watch', text:'The dogs are taking the weight. The record notes the first quarter.'}]);
+         return;
+       }
+       if(turns === 1){
+         s.flags.wheelTurns = 2; VESPER.save();
+         VESPER.say([
+           {who:'Mara', text:'Half. The water on the other side of the plate is louder than it was, which is the right direction.'},
+           {who:'Watch', text:'The pressure on the hatch is falling. The record notes the second quarter.'}]);
+         return;
+       }
+       s.flags.hatchOpen = true; s.flags.wheelTurns = 3; VESPER.save();
        VESPER.say([
-         {who:'Mara', text:'The wheel comes round and the hatch lets go of the wall with a sound like a door closing somewhere else.'},
+         {who:'Mara', text:'The rest of it comes round and the hatch lets go of the wall with a sound like a door closing somewhere else.'},
          {who:'Mara', text:'Deck two is not a room. Deck two is water, to the ceiling, and it is going down a centimetre at a time.'},
-         {who:'Watch', text:'The record notes the hatch is open. The record notes the diver is still on deck three.'},
+         {who:'Watch', text:'The record notes the hatch is open and the wheel is home.'},
          {who:'Mara', text:'The hatch is the way down now. It will take my weight.'}
        ]);
      }},
@@ -631,26 +722,35 @@ ROOMS.r6 = {
        VESPER.enterRoom('r7');
      }},
     {id:'r6.hatch', exit:true, rect:[0.08,0.14,0.16,0.24], go:'r5',
-     look:[{who:'Mara', text:'It came down on its own weight. The pump is still pushing, so it will go back up.'},
-           {who:'Watch', text:'The hatch remains open in the record.'}]},
+     look:[{who:'Mara', text:'The hatch ring I came down through. Up is that way, and the pump is still pushing, so it will go back up.'},
+           {who:'Watch', text:'The hatch remains open in the record.'},
+           {who:'Mara', text:'Deck three is above me. The wheel on the other side of it is the pump room.'}]},
     {id:'r6.gauge', rect:[0.635,0.24,0.08,0.06], look:[
       {who:'Mara', text:'Two hundred and ten. I say the number out loud. The gauge does not need me to.'}]},
     {id:'r6.line', rect:[0.313,0.28,0.06,0.22], look:[
       {who:'Mara', text:'The line runs from my belt to the hatch ring. Not much of it is left on the reel.'}]},
-    {id:'r6.current', rect:[0.72,0.34,0.14,0.10], look:[
+    {id:'r6.current', rect:[0.72,0.34,0.24,0.10], look:[
       {who:'Mara', text:'The water at the corridor mouth is coming at me.'},
       {who:'Watch', text:'The current is recorded as outflow.'},
       {who:'Mara', text:'Then the record has it backwards.'}]},
+    /* the locker is scenery with something in it, not a pickup that vanishes: a painted locker
+       that disappears once a hose is in the kit reads as a room changing behind the player */
     {id:'r6.locker', rect:[0.095,0.425,0.115,0.070],
      look:[
       {who:'Mara', text:'A locker on its side, floating, door open. The hinges have seized.'},
       {who:'Watch', text:'The locker is recorded as secured.'},
       {who:'Mara', text:'It is not secured now.'}],
-     take:[
-      {who:'Mara', text:'A hose, coiled, cut clean at one end. Somebody was going to need it.'},
-      {who:'Watch', text:'The record notes the hose is no longer in the locker.'}],
-     gives:'hose', hidden:function(s){ return VESPER.has('hose') || s.flags.tookHose; },
-     onTaken:function(s){ s.flags.tookHose = true; VESPER.save(); }},
+     use:function(s){
+       if(VESPER.has('hose') || s.flags.tookHose){
+         VESPER.say([{who:'Mara', text:'The locker is empty now. The hose came out of it.'}]);
+         return;
+       }
+       s.flags.tookHose = true; VESPER.save();
+       VESPER.give('hose');
+       VESPER.say([
+         {who:'Mara', text:'A hose, coiled, cut clean at one end. Somebody was going to need it.'},
+         {who:'Watch', text:'The record notes the hose is no longer in the locker.'}]);
+     }},
     {id:'r6.sign', rect:[0.5,0.165,0.14,0.06], look:[
       {who:'Mara', text:'DECK 2. There is a second word under it.'},
       {who:'Watch', text:'The record notes the sign was amended.'},
@@ -721,15 +821,12 @@ ROOMS.r7 = {
            {who:'Mara', text:'Then the middle is a place I can stand in.'}]);
          VESPER.buildHotspotsNow(); return;
        }
+       /* carrying it is not fitting it. The kit is not a hand: the hose has to be selected
+          and used, which is what a player does with a tool, and the refusal says which. */
        if(VESPER.has('hose')){
-         /* the line named the hose and a player reasonably expected that to be enough */
-         VESPER.take('hose');
-         s.flags.airlineLive = true; VESPER.save();
-         VESPER.say([
-           {who:'Mara', text:'The hose out of the kit, cut end first. The collar takes it.'},
-           {who:'Watch', text:'The air line is live. The record notes a supply at the far end.'},
-           {who:'Mara', text:'Then the middle is a place I can stand in.'}]);
-         VESPER.buildHotspotsNow(); return;
+         VESPER.say([{who:'Mara', text:'It wants a hose and I am carrying one. The cut end, into the collar.'},
+                     {who:'Watch', text:'Select the hose and use it on the coupling.'}]);
+         return;
        }
        VESPER.say([{who:'Mara', text:'It wants a hose and I am not carrying one.'}]);
      }},
@@ -739,7 +836,19 @@ ROOMS.r7 = {
            {who:'Mara', text:'Eleven years of light, and nobody in the room.'}],
      use:function(s){
        if(s.flags.airlineLive){ VESPER.enterRoom('r8'); return; }
-       VESPER.say([{who:'Mara', text:'Nine metres of it. I get one breath and the far end is not one breath.'}]);
+       /* A DOOR THAT REPEATS ONE LINE READS AS A BROKEN GAME. It says what it is the first time
+          and what it is not the second, and neither is the same sentence. */
+       if(!s.flags.doorTried){
+         s.flags.doorTried = true; VESPER.save();
+         VESPER.say([
+           {who:'Mara', text:'Nine metres of it. I get one breath and the far end is not one breath.'},
+           {who:'Watch', text:'The door is not the way. The way is the line along the ceiling.'},
+           {who:'Mara', text:'Then I do not go through it yet.'}]);
+         return;
+       }
+       VESPER.say([
+         {who:'Watch', text:'The door does not open on a breath. The air line is still bare.'},
+         {who:'Mara', text:'Then it stays shut until the line is live.'}]);
      }},
     {id:'r7.grate', rect:[0.44,0.42,0.10,0.05], look:[
       {who:'Mara', text:'The grate is putting water out, one direction, no change in it.'},
@@ -749,7 +858,7 @@ ROOMS.r7 = {
       {who:'Mara', text:'Groups of five, in pencil, at shoulder height.'},
       {who:'Watch', text:'The marks are not in the record.'},
       {who:'Mara', text:'Then whoever made them did not tell you.'}]},
-    {id:'r7.coat', rect:[0.12,0.30,0.09,0.09], look:[
+    {id:'r7.coat', rect:[0.105,0.225,0.100,0.115], look:[
       {who:'Mara', text:'A coat on a pipe. Smaller than the one upstairs. The shoulder is torn out, not worn out.'},
       {who:'Watch', text:'The coat is not in the record.'},
       {who:'Mara', text:'Then the record was not standing here.'}]},
@@ -950,11 +1059,11 @@ ROOMS.r10 = {
            {text:'Come up with me.',
             then:[{who:'Hale', text:'No.'},
                   {who:'Hale', text:'You have said your piece. I have said mine. Go up while the water is still below the hatch.'}],
-            done:function(){ VESPER.exit('setting2'); }},
+            done:function(){ VESPER.exit('setting2','r11'); }},
            {text:'I am taking the spool and leaving you the station.',
             then:[{who:'Hale', text:'Then take it. Do not make it a kindness and do not come back down for me.'},
                   {who:'Hale', text:'You have said your piece. I have said mine. Go up while the water is still below the hatch.'}],
-            done:function(){ VESPER.exit('setting2'); }}
+            done:function(){ VESPER.exit('setting2','r11'); }}
          ]}
        ]);
      }},
@@ -976,7 +1085,7 @@ ROOMS.r10 = {
        VESPER.say([
          {who:'Mara', text:'The spool is sealed and it is recording. Whatever I say on the way up is on it.'},
          {who:'Hale', text:'Then say something worth eleven years.'}
-       ], function(){ VESPER.exit('setting2'); });
+       ], function(){ VESPER.exit('setting2','r11'); });
      }},
     {id:'r10.back', exit:true, rect:[0.00,0.08,0.10,0.22], go:'r9', look:[{who:'Mara', text:'Back to the recorder room.'}]}
   ],
@@ -984,6 +1093,580 @@ ROOMS.r10 = {
     'He is not standing in the way of anything.',
     'He has kept the recorder running by hand for eleven years.',
     'He will give you the spool. He wants the last eleven years to be somebody else\u2019s.']}]
+};
+
+/* ---------------- setting three: deck one ---------------- */
+
+ROOMS.r11 = {
+  name:'Vesper', sub:'Deck 1 / Pressure lobby',
+  plate:'assets/room-r11.webp',
+  entry:0.30,
+  walk:{x0:0.06, x1:0.94, y0:0.442, dy:0.004, h0:0.158, dh:0.014, hs:0.75, dyOff:0},
+  onEnter:[
+    {who:'Watch', text:'Deck one. Held at one atmosphere since the flood.'},
+    {who:'Mara', text:'The case goes down where I can see it.'},
+    {who:'Watch', text:'The seal is forward. The inquiry is held beyond it.'}
+  ],
+  objects:[
+    {id:'r11.seal', rect:[0.700,0.185,0.260,0.265],
+     look:[{who:'Mara', text:'A pressure seal with a dogging wheel. A counter over the door has moved twice in eleven years.'}],
+     use:function(s){
+       /* one tap, one answer: the door refuses, the door takes her statement, the door
+          quotes it back and opens, the door lets her through. */
+       if(s.flags.sealPassed){
+         VESPER.enterRoom('r12');
+         return;
+       }
+       if(!VESPER.has('spool')){
+         VESPER.say([
+           {who:'Watch', text:'The seal passes a person.'},
+           {who:'Mara', text:'The record is still in the case.'},
+           {who:'Watch', text:'The inquiry requires the record to pass with the witness.'},
+           {who:'Mara', text:'Then the case does not come, and the record does.'}]);
+         return;
+       }
+       if(!s.flags.statement){
+         VESPER.say([
+           {who:'Watch', text:'State your purpose.', setAs:'statement', options:[
+             {text:'Recovery. I came down here for the spool.',
+              then:[{who:'Watch', text:'Recorded.'}]},
+             {text:'To close an inquiry that has been open eleven years.',
+              then:[{who:'Watch', text:'Recorded.'}]},
+             {text:'To be paid, and to leave.',
+              then:[{who:'Watch', text:'Recorded.'}]}
+           ]}
+         ]);
+         return;
+       }
+       /* what she said, read now from what she said. Not a flag: a flag survives a reload
+          and puts one branch's words in the other branch's mouth. */
+       var said = String(s.flags.statement || '');
+       s.flags.sealPassed = true;
+       VESPER.save();
+       VESPER.say([
+         {who:'Watch', text:'You said: ' + said},
+         {who:'Watch', text:'The record is live on this deck. Anything said in front of the spool is evidence.'},
+         {who:'Mara', text:'In front of.'},
+         {who:'Watch', text:'It is on your person.'},
+         {who:'Mara', text:'The dogging wheel turns. The gasket sighs, and the throat opens on a gallery of pipes.'},
+         {who:'Watch', text:'The gallery is aft. Mind the doors.'}
+       ]);
+     }},
+    {id:'r11.locker', rect:[0.02,0.185,0.285,0.185],
+     look:[{who:'Mara', text:'Four suits on five hooks. The tag on the empty hook is not my name.'}],
+     use:function(s){
+       VESPER.say([{who:'Mara', text:'The empty hook is at chest height. Whoever wore that suit was my size.'}]);
+     }},
+    /* the case is painted on the deck and it stays there. Its hotspot never goes away: a
+       picture with a case in it and nothing behind the case is the fault this room was sent
+       back for. Opened or not, it answers. */
+    {id:'r11.case', rect:[0.01,0.365,0.155,0.075],
+     look:[{who:'Mara', text:'The case. Sealed, warm, and the light on the lid is on. It has been on since deck two.'}],
+     use:function(s){
+       if(s.flags.caseOpened){
+         VESPER.say([{who:'Mara', text:'The case is open on the deck, empty. The light on the lid is still on.'}]);
+         return;
+       }
+       s.flags.caseOpened = true;
+       VESPER.give('spool');
+       VESPER.save();
+       VESPER.say([
+         {who:'Mara', text:'Opening it ends the seal on it. It is the only sealed thing down here.'},
+         {who:'Mara', text:'The spool comes out and goes in my hand. The case stays on the deck.'},
+         {who:'Watch', text:'The record is not in the case.'}
+       ]);
+     }},
+    {id:'r11.gauges', rect:[0.339,0.239,0.228,0.070], look:[
+      {who:'Mara', text:'Six gauges on a board. Deck one holds. Deck two is falling and nothing here is holding it.'}]},
+    {id:'r11.sign', rect:[0.581,0.239,0.084,0.070], look:[
+      {who:'Mara', text:'A steel plate beside the seal. The stencil has been repainted, and the paint is newer than the wall.'}]},
+    {id:'r11.grille', rect:[0.866,0.114,0.062,0.036], look:[
+      {who:'Mara', text:'A speaker grille high in the corner. The mesh is clean. Nothing else in this room is.'}]}
+  ],
+  hints:[{when:function(){ return true; }, lines:[
+    'The seal is a boundary. The record notes the case is sealed.',
+    'The inquiry requires the record to pass with the witness. The case will not pass.',
+    'The case opens where it sits. The spool comes out of it and the case stays on the deck.']}]
+};
+
+/* the archive is the next room and it is not built. It exists as a placeholder so the far
+   door has somewhere to open on to and a walk can stop in a named room instead of at a card
+   that is not written. A shipped build refuses a placeholder room outright. */
+ROOMS.r13 = {
+  name:'Vesper', sub:'Deck 1 / Archive',
+  plate:'assets/room-r13.webp',
+  entry:0.30,
+  walk:{x0:0.06, x1:0.94, y0:0.485, dy:0.004, h0:0.158, dh:0.014, hs:0.75, dyOff:0},
+  onEnter:[
+    {who:'Watch', text:'The archive is at two point four. The inquiry is in the third bay.'},
+    {who:'Mara', text:'Eleven years of the same question, asked in the same hand.'},
+    {who:'Watch', text:'The inquiry requires a finding. The finding requires a signature.'}
+  ],
+  objects:[
+    {id:'r13.shelves', rect:[0.035,0.115,0.585,0.340],
+     look:[{who:'Mara', text:'Three bays of lever-arch files, tabbed by year, and the tabs are all in the same hand.'}],
+     use:function(s){
+       /* THE BAY GIVES THE FINDING. The file was a 19-pixel box standing out of the run, and a
+          player with the spool in the kit never found it: the hint said "the bay with no year"
+          and the bay answered with a description. The bay is now the thing that hands it over,
+          which is what a player does with a shelf that has one file out of line. */
+       if(!VESPER.has('finding') && !s.flags.hasFinding){
+         s.flags.hasFinding = true; VESPER.save(); VESPER.give('finding');
+         VESPER.say([
+           {who:'Mara', text:'Twenty-twelve, twenty-thirteen, twenty-fourteen, and a fourth tab with no year on it.'},
+           {who:'Watch', text:'The inquiry has one bay it does not date.'},
+           {who:'Mara', text:'And one file standing out of the run, the only one not pushed flush.'},
+           {who:'Mara', text:'The finding. Complete, the signature line empty, and the date is the only true thing on it.'},
+           {who:'Watch', text:'The record notes the finding was removed from the third bay.'}]);
+         VESPER.buildHotspotsNow();
+         return;
+       }
+       VESPER.say([
+         {who:'Mara', text:'Twenty-twelve, twenty-thirteen, twenty-fourteen, and a fourth tab with no year on it.'},
+         {who:'Watch', text:'The inquiry has one bay it does not date.'}]);
+     }},
+    /* the folder is painted half out of the second bay and it goes away when she takes it */
+    /* measured off the paint at 3x: the file that stands out of the run is x 0.360-0.422,
+       y 0.205-0.267. The old box sat a little left of it and ran a shelf below, which is
+       why a player walked past the one object in the room that is not a run of files. */
+    {id:'r13.finding', rect:[0.360,0.205,0.062,0.062], hidden:function(s){ return !!s.flags.hasFinding; },
+     look:[{who:'Mara', text:'A file standing out of the run, the only one not pushed flush. The tab has no year on it.'}],
+     take:[
+       {who:'Mara', text:'The finding. Complete, dated, and the signature line is empty.'},
+       {who:'Watch', text:'The inquiry requires a signature.'},
+       {who:'Mara', text:'Then it will have to do without one.'},
+       {who:'Watch', text:'The record notes the finding was removed from the third bay.'}],
+     gives:'finding',
+     onTaken:function(s){ s.flags.hasFinding = true; VESPER.save(); }},
+    {id:'r13.stamp', rect:[0.700,0.327,0.032,0.026],
+     look:[{who:'Mara', text:'A rubber date stamp, set to a date eleven years old, and the pad is dry.'}],
+     use:function(s){
+       if(s.flags.stamped){ VESPER.say([{who:'Mara', text:'The date is on it now, and the ink is as good as the pad allowed.'}]); return; }
+       if(!VESPER.has('finding')){
+         VESPER.say([{who:'Mara', text:'A stamp with nothing to stamp. Eleven years, and nobody used it.'}]);
+         return;
+       }
+       s.flags.stamped = true; VESPER.save();
+       VESPER.say([
+         {who:'Mara', text:'I turn the wheels to today and put it on the finding. The date is the only true thing on it.'},
+         {who:'Watch', text:'The record notes the finding was dated.'}]);
+     }},
+    {id:'r13.desk', rect:[0.555,0.325,0.175,0.135], look:[
+      {who:'Mara', text:'A desk with a drawer and a cup of pens that have all dried out.'}]},
+    {id:'r13.chair', rect:[0.376,0.336,0.166,0.126], look:[
+      {who:'Mara', text:'The chair is turned to face the shelves, not the desk. Whoever sat here read, and did not write.'}]},
+    {id:'r13.bin', rect:[0.815,0.386,0.120,0.092], look:[
+      {who:'Mara', text:'Shredded, not burned, which is a different kind of careful.'}]},
+    /* the way aft. The doorway is painted into the wall between the shelving and the desk:
+       without it the archive was a room with no way out, which is a dead end and the chain
+       said so before I did. */
+    /* a door, not an exit: as an exit its hit area was the right-edge band, so the door's
+       face answered nothing and only a strip at the frame did. Same fault as the pressure
+       hatch in r11, and the same answer: the painted door is the thing you touch. */
+    {id:'r13.door', rect:[0.735,0.112,0.265,0.350],
+     look:[{who:'Mara', text:'A pressure door standing open on a corridor that is colder than this room.'}],
+     use:function(s){
+       VESPER.say([{who:'Mara', text:'Aft. The antenna room is through here, and the corridor is running with water.'}],
+         function(){ VESPER.enterRoom('r14'); });
+     }},
+    {id:'r13.lamp', rect:[0.618,0.042,0.114,0.092], look:[
+      {who:'Mara', text:'Caged, and the glass is smoked at the top where eleven years of heat went.'}]}
+  ],
+  hints:[{when:function(){ return true; }, lines:[
+    'The inquiry is in the third bay. The tabs are by year.',
+    'One bay has no year on its tab. The inquiry does not date it.',
+    'The finding is in the bay with no year. The signature line is the field nobody fills.']}]
+};
+
+/* ---------------- setting three: the valve gallery ---------------- */
+
+/* the pressure the deck is holding, and the two ways of saying it: a number for the chip on
+   the board, words for the dialogue, because WATCH does not read out digits. */
+function r12p(s){ return (s.flags.pressure == null) ? 2.4 : s.flags.pressure; }
+function r12w(p){ return p >= 2.0 ? 'two point four' : 'one point six'; }
+
+ROOMS.r12 = {
+  name:'Vesper', sub:'Deck 1 / Valve gallery',
+  plate:'assets/room-r12.webp',
+  entry:0.18,
+  walk:{x0:0.06, x1:0.94, y0:0.470, dy:0.004, h0:0.158, dh:0.014, hs:0.75, dyOff:0},
+  onEnter:[
+    {who:'Watch', text:'The gallery is held at two point four. The archive is held at two point four.'},
+    {who:'Mara', text:'Two doors between me and the archive.'},
+    {who:'Watch', text:'The doors are on a cycle. The counters show what is left of it.'}
+  ],
+  objects:[
+    /* the near door. The counter above it is the same clock the door reads, so the number a
+       player watches is the number the door acts on. */
+    {id:'r12.door1', rect:[0.780,0.175,0.190,0.265],
+     count:function(s){
+       if(s.flags.inLock) return {t:'shut', open:false};
+       var c = VESPER.cycle(7000, 12000, 0);
+       return {t:String(c.left), open:c.open};
+     },
+     look:[{who:'Mara', text:'A pressure door with a dogging wheel, and a brass counter above it counting down.'},
+           {who:'Watch', text:'The door opens on the count and shuts at the end of it. It gives seven seconds or twelve. Step in while it is open and not at one.'}],
+     use:function(s){
+       if(s.flags.inLock){
+         VESPER.say([{who:'Mara', text:'It is shut behind me, and it does not move. The lock will not have both doors open.'}]);
+         return;
+       }
+       /* a lock will not cycle on an archive below its working pressure. This is also what
+          keeps the valve from being a trap: she is refused in the gallery, where the board
+          is, rather than shut in the lock with the bill and no way to pay it. */
+       var p = r12p(s);
+       if(p < 1.8){
+         VESPER.say([
+           {who:'Watch', text:'The archive is at ' + r12w(p) + '. The lock will not cycle.'},
+           {who:'Mara', text:'Then the board first.'}]);
+         return;
+       }
+       if(s.flags.valveOpen){
+         s.flags.inLock = true; VESPER.save(); VESPER.buildHotspotsNow();
+         VESPER.say([
+           {who:'Mara', text:'The wheel is holding it open, so I walk in without hurrying.'},
+           {who:'Watch', text:'The archive is at one point six.'}]);
+         return;
+       }
+       var c = VESPER.cycle(7000, 12000, 0);
+       if(!c.open){
+         VESPER.say([{who:'Mara', text:'Shut. The counter says ' + c.left + '.'}]);
+         return;
+       }
+       if(c.left <= 1){
+         /* the door closing on her is something that happens on screen: a line, and she is
+            still on the gallery side. Nothing reloads and nothing is lost but the wait. */
+         VESPER.say([
+           {who:'Mara', text:'The door comes down on my shoulder and puts me back on the gallery side.'},
+           {who:'Watch', text:'The counter was at one. It is counting again. Wait for it to come round and step in while it is high.'},
+           {who:'Mara', text:'Then I will wait for it.'}]);
+         return;
+       }
+       s.flags.inLock = true; VESPER.save(); VESPER.buildHotspotsNow();
+       VESPER.say([
+         {who:'Mara', text:'I step in and the door pulls shut behind me.'},
+         {who:'Watch', text:'The far door is six seconds behind the near one.'}]);
+     }},
+    /* the far door. It will not open on an archive below one point eight, and it says the
+       number rather than refusing in silence. */
+    {id:'r12.door2', rect:[0.370,0.205,0.230,0.235],
+     count:function(s){
+       if(!s.flags.inLock) return {t:'—', open:false};
+       var c = VESPER.cycle(7000, 12000, 6000);
+       return {t:String(c.left), open:c.open};
+     },
+     look:[{who:'Mara', text:'The same door, six seconds behind the first one. A lit airlock between them.'}],
+     use:function(s){
+       if(!s.flags.inLock){
+         VESPER.say([{who:'Mara', text:'The far door. The lock is between us.'}]);
+         return;
+       }
+       var p = r12p(s);
+       if(p < 1.8){
+         VESPER.say([
+           {who:'Watch', text:'The archive is at ' + r12w(p) + '. The archive door requires one point eight.'},
+           {who:'Mara', text:'Then the board has to be talked to first.'}]);
+         return;
+       }
+       var c = VESPER.cycle(7000, 12000, 6000);
+       if(!c.open || c.left <= 1){
+         VESPER.say([{who:'Mara', text:'Shut. The counter says ' + c.left + '.'}]);
+         return;
+       }
+       VESPER.say([
+         {who:'Mara', text:'The far door opens on a room full of shelves and the smell of paper.'},
+         {who:'Watch', text:'The archive is at ' + r12w(p) + '. The inquiry is in the third bay.'}
+       ], function(){ VESPER.enterRoom('r13'); });
+     }},
+    /* the board: the number is on it, and it is the way back from the valve's bill */
+    {id:'r12.pressure', rect:[0.005,0.172,0.160,0.072],
+     count:function(s){ return {t:r12p(s).toFixed(1), open:r12p(s) >= 1.8}; },
+     look:[{who:'Mara', text:'The gallery at two point four. The archive at two point four. The archive door wants one point eight.'}],
+     use:function(s){
+       if(s.flags.valveOpen){
+         s.flags.valveOpen = false; s.flags.pressure = 2.4; VESPER.save(); VESPER.buildHotspotsNow();
+         VESPER.say([
+           {who:'Mara', text:'I shut the wheel and both doors are shut. The plant tops the gallery up.'},
+           {who:'Watch', text:'The gallery is at two point four. The archive is at two point four.'}]);
+         return;
+       }
+       var p = r12p(s);
+       VESPER.say([{who:'Mara', text:'The gallery at ' + r12w(p) + '. The archive at ' + r12w(p) + '. The archive door wants one point eight.'}]);
+     }},
+    /* the valve. The price is said before it is paid, and the choice is the player's. */
+    {id:'r12.valve', rect:[0.128,0.268,0.100,0.070],
+     look:[{who:'Mara', text:'A bypass wheel, painted red, with a wire seal on it that has been cut and twisted back.'}],
+     use:function(s){
+       if(s.flags.valveOpen){
+         VESPER.say([{who:'Mara', text:'The wheel is over, and the archive is paying for it.'}]);
+         return;
+       }
+       /* the price before the question, the question not one of its own answers, and one of
+          the two lines Mara's: three WATCH lines in a row read as a machine talking to itself. */
+       VESPER.say([
+         {who:'Mara', text:'A red wheel, and the wire seal on it has been cut and twisted back.'},
+         {who:'Watch', text:'The wheel holds the outer door open and takes the archive to one point six. The archive door requires one point eight. Turn it?', setAs:'valveChoice', options:[
+           {text:'Turn it.',
+            then:[{who:'Mara', text:'The wheel turns a quarter and stays. The counter over the near door goes out.'},
+                  {who:'Watch', text:'The archive is at one point six.'}],
+            done:function(){ s.flags.valveOpen = true; s.flags.pressure = 1.6; VESPER.save(); VESPER.buildHotspotsNow(); }},
+           {text:'Leave it.',
+            then:[{who:'Mara', text:'I leave the wheel alone. It is a shortcut with a bill.'}]}
+         ]}
+       ]);
+     }},
+    {id:'r12.lock', rect:[0.605,0.130,0.170,0.280], look:[
+      {who:'Mara', text:'The airlock. Bare grating, a drain, and a lamp that has been on for eleven years.'}]},
+    {id:'r12.pipe', rect:[0.005,0.048,0.235,0.085], look:[
+      {who:'Mara', text:'Hot, lagged, and the lagging has been cut open and re-tied with wire.'}]},
+    {id:'r12.marks', rect:[0.918,0.198,0.055,0.072], look:[
+      {who:'Mara', text:'Tallies scratched into the paint, in two hands. One of them stops.'}]},
+    {id:'r12.tools', rect:[0.200,0.408,0.130,0.028], look:[
+      {who:'Mara', text:'A spanner, on the deck, where somebody put it down and did not pick it up.'}]},
+    {id:'r12.lamp', rect:[0.245,0.055,0.085,0.065], look:[
+      {who:'Mara', text:'Caged, and the cable runs into the wall rather than to a plug.'}]}
+  ],
+  hints:[{when:function(){ return true; }, lines:[
+    'The doors are on a cycle. The counters show what is left of it.',
+    'The lock will not have both doors open. The outer door shuts behind the witness.',
+    'The wheel holds the outer door open and takes the archive to one point six. The archive door requires one point eight.']}]
+};
+
+ROOMS.r14 = {
+  name:'Vesper', sub:'Deck 1 / Antenna room',
+  plate:'assets/room-r14.webp',
+  entry:0.30,
+  walk:{x0:0.06, x1:0.94, y0:0.490, dy:0.004, h0:0.158, dh:0.014, hs:0.75, dyOff:0},
+  onEnter:[
+    {who:'Watch', text:'The array is aimed at the surface. The aim has not moved in eleven years.'},
+    {who:'Mara', text:'And nothing has come down it.'},
+    {who:'Watch', text:'The record requires a finding. The key requires the record.'}
+  ],
+  objects:[
+    {id:'r14.dish', rect:[0.300,0.049,0.470,0.231], look:[
+      {who:'Mara', text:'A dish on a gimbal, aimed at a surface four thousand metres up, and the aim has not moved.'}]},
+    /* the deck plays the spool. Renner is the only voice in the game that is a recording, and
+       she is three fragments long, because that is what the tape has. */
+    {id:'r14.deck', rect:[0.330,0.308,0.349,0.063],
+     look:[{who:'Mara', text:'Two spindles, and the spool fits the left one. The right one is for what comes back.'}],
+     use:function(s){
+       if(!VESPER.has('spool')){
+         VESPER.say([{who:'Mara', text:'Two spindles, and nothing to put on them.'}]);
+         return;
+       }
+       /* THE QUESTION IS NOT SPENT BY PLAYING THE RECORD. On 21 Dec a player put the spool on,
+          heard one fragment, tapped the deck again, and got "It has been played" with the
+          question never asked, so the card went out with no account of her on it and read as
+          though it had invented one. Played and answered are two different things: the record
+          being played only stops the deck asking once it holds her. */
+       if(s.flags.played && s.flags.statement2){
+         VESPER.say([{who:'Mara', text:'It has been played, and it has my account on it. The right spindle is still empty.'}]);
+         return;
+       }
+       if(s.flags.played){ s.flags.played = false; }
+       s.flags.played = true; VESPER.save();
+       VESPER.say([
+         {who:'Mara', text:'The spool goes on the left spindle and the deck takes it.'},
+         {who:'Watch', text:'Playing.'},
+         {who:'Renner', text:'If you\u2019re hearing this, the deck is already wet.'},
+         {who:'Renner', text:'Tell him the valve was never the problem.'},
+         {who:'Renner', text:'The bus needs a hand on it every nine hours.'},
+         {who:'Mara', text:'That is the last eleven minutes of this deck, and it is all of it.'},
+         {who:'Watch', text:'State your position for the record.', setAs:'statement2', options:[
+           {text:'The station was left running and the inquiry was left open.',
+            then:[{who:'Watch', text:'Recorded.'}]},
+           {text:'The last crew member stayed by choice and is still here.',
+            then:[{who:'Watch', text:'Recorded.'}]},
+           {text:'I recovered the record. That is all I was sent for.',
+            then:[{who:'Watch', text:'Recorded.'}]}
+         ]}
+       ]);
+     }},
+    {id:'r14.transmit', rect:[0.815,0.301,0.167,0.168],
+     look:[{who:'Mara', text:'A brass key with a guard over it, and the guard will not lift for a hand.'}],
+     use:function(s){
+       if(s.flags.sent){
+         VESPER.say([{who:'Mara', text:'The key is down. Whatever the record had to say, it has said it.'}]);
+         return;
+       }
+       if(!VESPER.has('finding')){
+         VESPER.say([
+           {who:'Watch', text:'The key requires a finding. The inquiry has none.'},
+           {who:'Mara', text:'Then the record stays down here with me.'}]);
+         return;
+       }
+       if(!s.flags.played){
+         VESPER.say([
+           {who:'Watch', text:'The key requires the record to be played first.'},
+           {who:'Mara', text:'Then the spool goes on the deck before the key goes down.'}]);
+         return;
+       }
+       /* THE RECORD DOES NOT LEAVE WITHOUT HER ON IT. On 21 Dec a player played the deck, tapped
+          six other objects while it was talking, took the finding to the key and sent the record
+          with no account of her on it: the card then claimed a statement the game never took.
+          The deck re-asks whenever it has no answer, and the key is the second gate, so no order
+          of taps can send a record the game never asked her about. A player who sends nothing at
+          all still throws the switch and still gets the empty card. */
+       if(!s.flags.statement2){
+         VESPER.say([
+           {who:'Watch', text:'The key requires the record, and the record does not hold the diver.'},
+           {who:'Mara', text:'Then it is not finished. The deck is still asking.'}]);
+         return;
+       }
+       s.flags.sent = true; VESPER.save();
+       VESPER.say([
+         {who:'Mara', text:'The guard lifts. I put the finding under it and turn the key.'},
+         {who:'Watch', text:'Transmitting. The record leaves the station with the diver\u2019s account of it.'},
+         {who:'Mara', text:'Then it is out of my hands, and it is still on my person.'}
+       ]);
+     }},
+    {id:'r14.meter', rect:[0.815,0.231,0.076,0.042], look:[
+      {who:'Mara', text:'A reading, and it is not nothing. Something is still listening, or something is still answering.'}]},
+    {id:'r14.chair', rect:[0.239,0.336,0.258,0.133], look:[
+      {who:'Mara', text:'Bolted to the deck. Bolted because somebody expected weather down here.'}]},
+    {id:'r14.locker', rect:[0.000,0.168,0.118,0.301], look:[
+      {who:'Mara', text:'Forty spools, all of them blank, and one empty slot where a spool used to be.'}]},
+    {id:'r14.lamp', rect:[0.202,0.021,0.106,0.094], look:[
+      {who:'Mara', text:'Caged, and the cage is rewired by hand. Somebody wanted this room lit.'}]},
+    {id:'r14.door', rect:[0.118,0.168,0.182,0.301],
+     look:[{who:'Mara', text:'A pressure door standing open on a corridor that runs both ways.'}],
+     use:function(s){
+       /* THE WAY IN IS THE WAY BACK. This door was wired one way, aft, so a player who reached
+          the antenna room without the finding had nowhere to go: the archive was behind a door
+          that did not open, the switch room is one way, and the only ending left was the empty
+          one. A trap is not a choice. The corridor asks which way. */
+       VESPER.say([
+         {who:'Mara', text:'The corridor, and it runs both ways.'},
+         {who:'Watch', text:'The record notes the diver at the door. The record does not say which way she went.',
+          setAs:'doorWay', options:[
+           {text:'Back to the archive.', done:function(){ VESPER.enterRoom('r13'); }},
+           {text:'Aft, to the switch room.', done:function(){ VESPER.enterRoom('r15'); }}
+         ]}
+       ]);
+     }}
+  ],
+  hints:[{when:function(){ return true; }, lines:[
+    'The record requires a finding. The key requires the record.',
+    'The spool plays on the left spindle. The key will not lift for a hand.',
+    'The finding is in the archive, in the bay with no year. Bring it here and the key lifts.']}]
+};
+
+/* THE LAST ROOM. One throw, and the ending is not the throw: it is what is on the record when
+   it happens. Hale is in the doorway only if she brought him up; if she left him below, the
+   same doorway is empty and the room says so, because a figure painted into the plate would
+   be in the room on the branch where he is four decks down. */
+ROOMS.r15 = {
+  name:'Vesper', sub:'Deck 1 / Switch room',
+  plate:'assets/room-r15.webp',
+  entry:0.28,
+  walk:{x0:0.05, x1:0.95, y0:0.552, dy:0.002, h0:0.158, dh:0.014, hs:0.75, dyOff:0},
+  onEnter:[
+    {who:'Watch', text:'The decommissioning switch. One throw.'},
+    {who:'Mara', text:'And then this place is a wreck with paperwork.'},
+    {who:'Watch', text:'The record requires the throw. The inquiry requires the record.'}
+  ],
+  objects:[
+    {id:'r15.switch', rect:[0.472,0.180,0.228,0.232],
+     look:[{who:'Mara', text:'A brass-handled switch under a hinged cover, and the cover is already up.'}],
+     use:function(s){
+       if(VESPER.thrown()){
+         VESPER.say([{who:'Mara', text:'It is over and it stayed over. The shaft is the way out.'}]);
+         VESPER.exit('setting3');
+         return;
+       }
+       /* THROWING EARLY IS A CHOICE, NOT A REFUSAL. If the record has nothing in it the game
+          says so once, in its own voice, and takes the answer either way. What it must never do
+          is refuse the throw, because a player who has decided is not asking. */
+       if(!s.flags.sent){
+         VESPER.say([
+           {who:'Mara', text:'I put my hand on it.'},
+           {who:'Watch', text:'The record has nothing in it. The inquiry is still open, and the key was never turned.'},
+           {who:'Mara', text:'Then it closes with nothing in it. That is still a closing.'},
+           {who:'Watch', text:'Throw it?', setAs:'switchAnswer', options:[
+             /* ONE PRESS TO THE CARD. The line about the handle is the card's own first line, so
+                saying it here and again there cost the player a press that looked like nothing:
+                the answer showed the handle, the next press showed the record, and only the
+                third fired the card. The beat is the record's line, and the card says the rest. */
+             {text:'Throw it anyway.',
+              then:[{who:'Watch', text:'Decommissioning recorded. The record closes empty.'}],
+              done:function(){ VESPER.state.flags.thrown = true; VESPER.save(); VESPER.exit('setting3'); }},
+             {text:'Leave it. The record needs something in it.',
+              then:[{who:'Mara', text:'I take my hand off it. Not with nothing in it.'},
+                    {who:'Watch', text:'The record notes the switch was not thrown.'}]}
+           ]}
+         ]);
+         return;
+       }
+       VESPER.say([
+         {who:'Mara', text:'I put my hand on it.'},
+         {who:'Watch', text:'The record notes the diver at the switch. The throw is one movement, and it is hers.'},
+         {who:'Watch', text:'Throw it?', setAs:'switchAnswer', options:[
+           {text:'Throw it.',
+            then:[{who:'Watch', text:'Decommissioning recorded. The record closes with the diver\u2019s account of it.'}],
+            done:function(){ VESPER.state.flags.thrown = true; VESPER.save(); VESPER.exit('setting3'); }},
+           {text:'Leave it.',
+            then:[{who:'Mara', text:'I take my hand off it. Eleven years, and I am the second person to leave it running.'},
+                  {who:'Watch', text:'The record notes the switch was not thrown. The inquiry remains open.'},
+                  {who:'Watch', text:'The switch is still here. So is the hand.'}]}
+         ]}
+       ]);
+     }},
+    /* the plate says what decommissioning means, in the station's own words, and the station
+       is the only thing in this game that has never lied about what it is doing */
+    {id:'r15.plate', rect:[0.291,0.230,0.124,0.126],
+     look:[
+       {who:'Mara', text:'A brass plate, riveted on, in two languages, and both of them say the same thing.'},
+       {who:'Mara', text:'Decommissioning floods this deck from the ballast tanks and cuts the bus. It is a sentence about a room, and the room is this one.'},
+       {who:'Watch', text:'Decommissioning is total. There is no partial throw.'}]},
+    {id:'r15.lamp', rect:[0.593,0.072,0.098,0.082], look:[
+      {who:'Mara', text:'Caged, and the cage has been rewired by hand. Somebody wanted this switch lit.'}]},
+    /* Hale is in the doorway if she brought him up, and the doorway is empty if she did not.
+       Two objects, one painted opening: the thing that answers is the thing she would look at. */
+    {id:'r15.hale', rect:[0.028,0.176,0.242,0.302],
+     hidden:function(s){ return /leaving you the station/i.test(String(s.flags.haleChoice || '')) || !s.flags.haleChoice; },
+     look:[{who:'Mara', text:'Hale, in his dry suit, with the hood down, standing in the doorway where he can see the switch.'}],
+     use:function(s){
+       if(s.flags.haleRefused){
+         VESPER.say([{who:'Hale', text:'I said what I said. Throw it or do not.'}]);
+         return;
+       }
+       VESPER.say([
+         {who:'Hale', text:'You\u2019re the second one they\u2019ve sent. Did they tell you that?'},
+         {who:'Mara', text:'They told me the last one was dead.'},
+         {who:'Hale', text:'They would.'},
+         {who:'Watch', text:'The record requires a signature under the account. Ask him.', options:[
+           {text:'Sign it.',
+            then:[{who:'Hale', text:'No.'},
+                  {who:'Hale', text:'I have said my piece once, in the room where I said it. I am not putting my name under yours.'}],
+            done:function(){ VESPER.state.flags.haleRefused = true; VESPER.save(); }},
+           {text:'Leave it. It is my account.',
+            then:[{who:'Hale', text:'Then it is yours alone, and I will not argue with that.'},
+                  {who:'Mara', text:'No. You would not.'}]}
+         ]}
+       ]);
+     }},
+    {id:'r15.door', rect:[0.028,0.176,0.242,0.302],
+     hidden:function(s){ return !s.flags.haleChoice || !/leaving you the station/i.test(String(s.flags.haleChoice || '')); },
+     look:[
+       {who:'Mara', text:'The doorway aft, and the corridor light in it, and nobody standing in it.'},
+       {who:'Mara', text:'Four decks down there is a man who told me not to come back for him, and I am not going to.'}]},
+    {id:'r15.shaft', rect:[0.806,0.018,0.164,0.196],
+     look:[{who:'Mara', text:'The shaft up. A ladder, four thousand metres, and a long climb in the dark.'}],
+     use:function(s){
+       /* THE LADDER IS THE EXIT AND IT READS THE SWITCH. It used to read the inquiry and say
+          "not yet" after the switch had been thrown, which made the last room a dead end for
+          anyone who threw first and read afterwards. A reachable state with no way to finish is
+          a fault, not a difficulty. */
+       if(VESPER.thrown()){ VESPER.exit('setting3'); return; }
+       VESPER.say([
+         {who:'Mara', text:'Not yet. The switch is the whole reason I came down.'},
+         {who:'Watch', text:'The shaft is a way out of the room. It is not a way out of the inquiry.'}]);
+     }}
+  ],
+  hints:[{when:function(){ return true; }, lines:[
+    'The switch is the ending. One throw.',
+    'The record requires the throw. The inquiry requires the record.',
+    'The handle is under the guard, and the guard is up. Nothing else in this room is required.']}]
 };
 
 </script>
@@ -1003,6 +1686,9 @@ ROOMS.r10 = {
   /* whether the end of setting one walks into deck two. Off until deck two ships;
      build-stage.py --deck2 sets it true for the deck-two run. */
   var SETTING2_OPEN = true;
+  /* the end of setting two opens on to deck one when setting three ships, on the same
+     principle as SETTING2_OPEN: a setting's door is wired when that setting ships */
+  var SETTING3_OPEN = true;
   /* a staging-only instrument: every exit tap that resolves to an exit but does not change
      the room within most of a second says so out loud, and on the trace. build-stage.py
      sets it true. A player who hits a dead arrow can then screenshot the room and the id
@@ -1016,6 +1702,7 @@ ROOMS.r10 = {
      line; a tap on anything else answers that thing now. Without this the door's two
      lines restart every time the player taps the door, and the pad never opens. */
   var speakingId = null;
+  var currentObject = null;
 
   var el = {};
   ['stage','plate','actor','sprite','shadow','lamp','panel','speaker','line','loc','kitbtn','drawer','items','hintbtn','hotspots','fade','choices'].forEach(function(id){
@@ -1062,11 +1749,34 @@ ROOMS.r10 = {
     next();
   }
   var choosing = false;
+  /* THE ONE STATE THAT MUST NEVER EXIST: a question waiting for an answer that is not on the
+     screen. On 21 Dec the panel's foot hid the panel while the two buttons stayed in the DOM,
+     the modal guard then returned early on every tap, and Hale's room was a dead end with no
+     exit in it. So: a pending choice is modal, the panel is only hidden by hidePanel(), which
+     empties the choices as it hides them, and the guard is the live-choice test rather than
+     the flag, because the flag can be true while nothing is drawn. */
+  var lastAsk = null;
+  function hidePanel(){
+    choosing = false;
+    /* a hidden panel that is still laid out still eats the tap: opacity 0 is not inert, and
+       on 21 Dec the panel sat over the bottom of the room swallowing taps meant for it */
+    el.panel.style.pointerEvents = 'none';
+    el.choices.style.display = 'none';
+    el.choices.innerHTML = '';
+    el.panel.classList.remove('show');
+    el.panel.classList.remove('done');
+  }
+  function choiceLive(){
+    if(!choosing || !el.choices.children.length) return false;
+    if(el.choices.offsetParent === null) return false;
+    return getComputedStyle(el.choices).display !== 'none';
+  }
   /* closes the keypad if one is open. The stage handler uses it so a tap outside the pad
      is a way out rather than a swallowed tap. */
   var padClose = null;
   function ask(node){
     choosing = true; typing = true;
+    lastAsk = {obj: currentObject, id: speakingId, node: node};
     /* a question is not a moment to be rummaging: with the kit open its chips sat over the
        speaker label and the question, and at 390 the label rendered as "WAT H". The drawer
        closes for the question and can be opened again after it. */
@@ -1074,6 +1784,7 @@ ROOMS.r10 = {
     el.drawer.style.display = 'none';
     el.speaker.textContent = node.who || 'Watch';
     el.line.textContent = node.text;
+    el.panel.style.pointerEvents = '';
     el.panel.classList.remove('done');
     el.panel.classList.add('show');
     el.choices.innerHTML = '';
@@ -1084,7 +1795,7 @@ ROOMS.r10 = {
       b.textContent = o.text;
       b.addEventListener('pointerup', function(ev){
         ev.stopPropagation();
-        choosing = false; typing = false;
+        choosing = false; typing = false; lastAsk = null;
         el.drawer.style.display = '';
         el.choices.style.display = 'none'; el.choices.innerHTML = '';
         if(node.setAs){ state.flags[node.setAs] = o.value || o.text; save(); }
@@ -1118,16 +1829,22 @@ ROOMS.r10 = {
     if(l.options){ ask(l); return; }
     el.speaker.textContent = l.who || 'Mara';
     el.line.textContent = l.text;
+    el.panel.style.pointerEvents = '';
     el.panel.classList.remove('done');
     el.panel.classList.add('show');
     placeDrawer();
   }
-  el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(typing && !choosing) next(); });
+  /* the panel is a tap to continue wherever it is pressed, and a question is modal */
+  el.panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); if(choiceLive()) return; next(); });
   var foot = document.querySelector('.panel .foot');
   if(foot) foot.addEventListener('pointerdown', function(e){
     e.stopPropagation();
-    if(typing && !choosing){ next(); return; }
-    el.panel.classList.remove('done'); el.panel.classList.remove('show'); placeDrawer();
+    /* THE FOOT IS THE TAP TO CONTINUE, AND THAT IS ALL IT IS. It advances; when the queue is
+       empty next() runs whatever the sequence was waiting to do, which on the last line of the
+       game is the card. It never hides the panel: hiding it here is what made the foot a dead
+       button on the last line of setting three, with the card only firing on a stage tap. */
+    if(choiceLive()) return;
+    next();
   });
   /* TAP TO CONTINUE does not say where, so anywhere that is not a control has to work.
      A player who taps the picture on the first line of the game and gets nothing has
@@ -1275,6 +1992,23 @@ ROOMS.r10 = {
       else { pos.x += Math.sign(dx)*step; walking = true; anim += dt; }
     } else walking = false;
     place(pos.x, walking);
+    /* A number on a chip is not worth a frame. Everything about the counters, including the
+       reading of them, sits inside one guard: if a room's counter is wrong, the chip shows
+       nothing, the frame carries on, and the trace says so. A chip that can stop the loop
+       stops the panel with it, and a frozen line looks exactly like a stuck game. */
+    if(counters.length && now - lastCount > 180){
+      lastCount = now;
+      try{
+        for(var i = 0; i < counters.length; i++){
+          var c = counters[i], v;
+          try { v = c.fn(state); } catch(e){ v = ''; tr('count-threw', i, String(e && e.message || e)); }
+          var t = (v && typeof v === 'object') ? String(v.t) : String(v);
+          var open = !!(v && typeof v === 'object' && v.open);
+          if(c.el && c.el.textContent !== t) c.el.textContent = t;
+          if(c.el) c.el.classList.toggle('open', open);
+        }
+      }catch(e){ tr('count-frame', String(e && e.message || e)); }
+    }
   }
 
   /* ---------- rooms ---------- */
@@ -1294,9 +2028,7 @@ ROOMS.r10 = {
        character in it because the pad sat over her. The pad is part of the room. */
     var strayPad = el.stage.querySelector('.keypad');
     if(strayPad && strayPad.parentNode) strayPad.parentNode.removeChild(strayPad);
-    el.choices.style.display = 'none'; el.choices.innerHTML = '';
-    el.panel.classList.remove('show');
-    el.panel.classList.remove('done');
+    hidePanel();
     /* a hidden panel that still holds a speaker and an empty line shows exactly "MARA"
        over nothing the moment anything reveals it without setting a line. Clear it here,
        so the only way to see the panel is from the code that sets the line. */
@@ -1315,6 +2047,14 @@ ROOMS.r10 = {
     el.loc.innerHTML = '<b>' + r.name + '</b>' + (r.sub || '');
     pos.x = (opts && opts.at != null) ? opts.at*W : (r.entry != null ? r.entry : 0.35)*W;
     buildHotspots(r);
+    /* a room can hand the player what she is carrying into it. The case is in her hand at
+       the bottom of the shaft, and the inventory is where every room reads what she has,
+       so it goes in the inventory rather than in a flag of its own. */
+    if(r.carry){
+      var added = false;
+      r.carry.forEach(function(k){ if(state.inv.indexOf(k) < 0){ state.inv.push(k); added = true; } });
+      if(added){ renderInv(); }
+    }
     renderInv(); save();
     if(r.onEnter && !state.flags['entered.'+id]){
       state.flags['entered.'+id] = true;
@@ -1325,8 +2065,13 @@ ROOMS.r10 = {
     }
   }
 
+  /* a live number painted on a thing: the doors' counters and the pressure board. A
+     mechanic the player cannot watch is a surprise, and a surprise is a fault. */
+  var counters = [], lastCount = 0;
+
   function buildHotspots(r){
     el.hotspots.innerHTML = '';
+    counters = [];
     var built = [];
     (r.objects||[]).forEach(function(o){
       if(o.hidden && o.hidden(state)) return;
@@ -1347,14 +2092,32 @@ ROOMS.r10 = {
       /* zones are drawn for the exit marker only. Taps are resolved by the stage to the
          nearest object under the point, so one box cannot hide another. */
       b.style.pointerEvents = 'none';
+      if(o.count){
+        var chip = document.createElement('span');
+        chip.className = 'count';
+        b.appendChild(chip);
+        counters.push({el: chip, fn: o.count});
+      }
       if(o.exit){
         var m = document.createElement('div');
         var cx = o.rect[0] + o.rect[2]/2, cy = o.rect[1] + o.rect[3]/2;
-        var side = [[cx,'left'],[1-cx,'right'],[cy,'top'],[1-cy,'bottom']]
-          .sort(function(a,b){ return a[0]-b[0]; })[0][1];
+        /* THE MARKER GOES WHERE THE HIT AREA IS. edgeBand gives an exit that reaches the
+           frame a band on that edge, and an exit that reaches none a 0.09 x 0.11 band
+           centred on its rect. The marker used to be drawn at the nearest edge either way,
+           so an interior exit's chevron sat on a wall the tap did not reach: the pressure
+           hatch and the archive door were both dead at their chevrons for a build. */
+        var reaches = (o.rect[0] + o.rect[2] >= 0.95) ? 'right'
+                    : (o.rect[0] <= 0.05) ? 'left'
+                    : (o.rect[1] + o.rect[3] >= 0.95) ? 'bottom' : 'centre';
+        var side = reaches;
         m.className = 'exitmark ' + side;
         m.style.zIndex = 0;
-        if(side === 'left' || side === 'right'){
+        if(side === 'centre'){
+          m.style.left = ((cx - 0.045)*100)+'%';
+          m.style.top = ((cy - 0.055)*100)+'%';
+          m.style.width = '9%';
+          m.style.height = '11%';
+        } else if(side === 'left' || side === 'right'){
           /* the glow has to sit on the edge the exit is nearest, or it points the wrong way */
           m.style.left = (side === 'left' ? 0 : 90)+'%';
           m.style.top = ((o.rect[1]-0.05)*100)+'%';
@@ -1385,7 +2148,20 @@ ROOMS.r10 = {
 
   function walkPointFor(o){ return (o.rect[0] + o.rect[2]/2) * W; }
 
+  /* A TAP WHILE SHE IS STILL WALKING TO THE THING IS THE SAME TAP, ARRIVING EARLY. It used to
+     start a second walk and a second act, and the second act ran the object again, which
+     replaced the sequence the first act had begun: on 21 Dec a player tapping about every half
+     second heard one fragment of the record and then never the question, while a player who
+     waited three or four seconds between taps heard all three and was asked. Most players tap
+     fast, so this was the whole game failing for most players, in every room, behind every
+     typed line. The walk is now landed at once by the second tap, and a walk that has been
+     superseded never acts at all. */
+  var walking = null, walkGen = 0;
+
   function tap(o){
+    if(walking && walking.id === o.id && Date.now() < walking.until){
+      var early = walking.fire; walking = null; early(); return;
+    }
     var x = walkPointFor(o);
     var w = walkBand();
     x = Math.max(w.x0*W, Math.min(w.x1*W, x));
@@ -1394,11 +2170,23 @@ ROOMS.r10 = {
        six tenths of a second: she crosses quickly instead of at her own pace. */
     var speed = 0;
     if(o.exit){ speed = Math.max(132, Math.abs(x - pos.x)/0.6); }
-    walkTo(x, function(){ act(o); }, speed);
+    /* AN ANIMATION NEVER GATES AN ANSWER. The walk is her crossing the room; it is not the
+       game's permission to speak. Two ways it used to gate one: a second tap while she was
+       walking queued the action behind the walk and dropped it when the queue filled, and a
+       walk that never finished never spoke at all. So the action fires when she arrives or
+       after a short bound, whichever comes first, and only once. */
+    var fired = false, gen = ++walkGen;
+    function fire(){
+      if(fired || gen !== walkGen) return;
+      fired = true; walking = null; act(o);
+    }
+    walking = {id:o.id, fire:fire, until:Date.now() + 1500};
+    walkTo(x, fire, speed);
+    setTimeout(fire, 900);
   }
 
   function act(o){
-    speakingId = o.id;
+    speakingId = o.id; currentObject = o;
     if(o.exit){
       var wasIn = state.room, wasLine = el.line.textContent;
       setTimeout(function(){
@@ -1453,7 +2241,7 @@ ROOMS.r10 = {
     save();
   }
 
-  function doOpen(o){
+  function doOpen(o, item){
     /* an object that has already been opened must say so. Without this the pry bar is
        spent, the tag is taken, and the next tap reports the thing jammed again: the
        player watches the game take the tool back. */
@@ -1464,6 +2252,16 @@ ROOMS.r10 = {
     var need = o.needs;
     if(need && !has(need)){
       return say(typeof o.locked === 'function' ? o.locked(state) : o.locked);
+    }
+    /* CARRYING IT IS NOT HOLDING IT, AND THE GAME SAYS SO EVERY TIME. Half the tools used to
+       work from the bag and half had to be in the hand, with nothing in the game to say which:
+       a player who learned the pry bar was misled at the reader. There is one rule now, it lives
+       here rather than in each object, and the refusal names the item and tells you to take it
+       out. That is the whole tutorial. */
+    var held = (typeof item === 'string' && item) ? item : state.sel;
+    if(need && held !== need){
+      var nm = (ITEMS[need] && ITEMS[need].name) || need;
+      return say([{who:'Mara', text:'The ' + nm + ' would do it. It is in the bag, not in my hand.'}]);
     }
     if(need) take(need);
     if(o.already) state.flags[o.already] = true;
@@ -1479,7 +2277,7 @@ ROOMS.r10 = {
     /* selecting the item an object says it needs is the obvious action, so it must work.
        Without this, using the pry bar on the jammed locker is refused while a bare tap
        opens it, which is the fiction contradicting the interaction. */
-    if(o.open && o.needs && o.needs === item) return doOpen(o);
+    if(o.open && o.needs && o.needs === item) return doOpen(o, item);
     var fn = o.onItem && o.onItem[item];
     if(fn) return say(typeof fn === 'function' ? fn(state) : fn);
     if(o.use){ var r = o.use(state, item); emit(r); return; }
@@ -1556,6 +2354,10 @@ ROOMS.r10 = {
   }
 
   /* ---------- end card ---------- */
+  /* CHOOSER-BEGIN: the cards, and the function that picks one. Everything from here to
+     CHOOSER-END is evaluated on its own by both builders, without the DOM, the save or the
+     state, over every combination of the flags that can decide a card. Keep this block free
+     of anything outside itself or the build stops finding it. */
   var ENDINGS = {
     setting1: {
       heading: 'End of setting one',
@@ -1586,8 +2388,94 @@ ROOMS.r10 = {
         'The record notes the diver is leaving alone, and that the record was left running.'
       ],
       next: 'Deck one is next'
+    },
+    /* THE END OF THE GAME, and the two cards are the same act. What differs is whose words
+       are on the record, and it is read from what was said in r15 and on deck two, not from
+       a flag: a flag survives a reload and then colours the other branch. */
+    setting3: {
+      heading: 'End of setting three',
+      lines: [
+        'The handle goes over and stays over. Somewhere below me the ballast tanks open.',
+        'The record goes out. The station is decommissioned on paper.',
+        'Nobody is coming down here to do it in fact.'
+      ],
+      next: 'Vesper'
+    },
+    /* he came up and she asked him to sign, and he would not. The silence on the record is one
+       he chose, in the room, out loud. */
+    setting3_silence: {
+      heading: 'End of setting three',
+      lines: [
+        'The handle goes over and stays over. Somewhere below me the ballast tanks open.',
+        'The record goes out with his silence on it.',
+        'He was four decks down, and I brought him up out of it to ask him to sign.',
+        'He said it in the room with his hood down, and it went down as he said it.'
+      ],
+      next: 'Vesper'
+    },
+    /* THROWING BEFORE THE KEY IS A CHOICE, SO IT GETS ITS OWN CARD. The record goes out with
+       nothing on it: no finding, no statement, no witness. A player who does that is not being
+       told off; they are being told what they did. */
+    setting3_empty: {
+      heading: 'End of setting three',
+      lines: [
+        'The handle goes over and stays over. Somewhere below me the ballast tanks open.',
+        'The record goes out empty. No finding on it, no statement on it, nothing but the throw itself.',
+        'The station is decommissioned on paper, and the inquiry closes the way it opened: with nothing in it.'
+      ],
+      next: 'Vesper'
+    },
+    /* she left him the station, so there was nobody in the switch room to ask. The card must
+       not claim a refusal that never happened: that is the fault the deck-two card was split
+       for, and the last thing a player reads must not contradict the choice they made. */
+    setting3_left: {
+      heading: 'End of setting three',
+      lines: [
+        'The handle goes over and stays over. Somewhere below me the ballast tanks open.',
+        'The record goes out, and his silence is four decks down where I left him.',
+        'Four decks down the cot is made, and the spool is still turning.'
+      ],
+      next: 'Vesper'
     }
   };
+
+  /* WHICH CARD ENDS A SETTING, as a total function of the setting and what was said.
+     Two things put his silence on the record: leaving him the station on deck two, and his
+     refusal in the switch room. Either one, and the card is the other one. Both are read
+     from what the player said, not from a flag that outlives a reload.
+     This used to be written inside finish(), where the deck-two test also carried
+     `id === 'setting2'`, so on setting three that branch could never be reached and the
+     silence card was reachable only through the switch room. A pure function the builders
+     can enumerate is what makes that class of fault visible instead of plausible. */
+  function endingKey(id, flags){
+    var f = flags || {};
+    var leftHim = /leaving you the station/i.test(String(f.haleChoice || ''));
+    if(id === 'setting3'){
+      /* the record went out or it did not, and that comes first: a record with nothing on it
+         has no account and no witness to be silent */
+      if(!f.sent) return 'setting3_empty';
+      /* he refused in the room, or he was never in the room because she left him below: the
+         two are different cards, because they are different things she can say afterwards */
+      if(f.haleRefused) return 'setting3_silence';
+      return leftHim ? 'setting3_left' : 'setting3';
+    }
+    if(id === 'setting2') return leftHim ? 'setting2_alone' : 'setting2';
+    return id;
+  }
+
+  function endingCard(id, flags){
+    var e = ENDINGS[endingKey(id, flags)];
+    if(!e) return null;
+    /* a copy: her statement is appended to it, and a card that wrote into ENDINGS would grow
+       a line every time the same setting ended */
+    var card = {heading: e.heading, lines: (e.lines || []).slice(), next: e.next};
+    if(id === 'setting3'){
+      var mine = String((flags && flags.statement2) || '').replace(/\s+/g, ' ').trim();
+      if(mine) card.lines = card.lines.concat(['On the record, in my words: ' + mine]);
+    }
+    return card;
+  }
+  /* CHOOSER-END */
 
   /* Leave a setting: go on to the next room if it is built, otherwise close. One line
      in the data either way, so the live build and the staging build cannot disagree. */
@@ -1599,21 +2487,39 @@ ROOMS.r10 = {
        carries deck two in its data, so without this the hatch walked a player into deck
        two the moment setting one ended. build-stage.py --deck2 opens it for the deck-two
        run and nothing else does. */
-    if(next && SETTING2_OPEN && ROOMS[next] && !ROOMS[next].placeholder){ enterRoom(next); return; }
+    var open = id === 'setting2' ? SETTING3_OPEN : SETTING2_OPEN;
+    if(next && open && ROOMS[next] && !ROOMS[next].placeholder){ enterRoom(next); return; }
     finish(id);
   }
 
   function reachable(id){ return !!(ROOMS[id] && !ROOMS[id].placeholder); }
+
+  /* WAS THE SWITCH THROWN? Read from the answer the player pressed, not only from the flag the
+     ending sets, because the flag is set in a callback that a tap elsewhere can cancel and the
+     shaft must open the moment the choice is made. */
+  function thrown(){
+    var a = String(state.flags.switchAnswer || '');
+    return !!state.flags.thrown || /^throw it/i.test(a);
+  }
+
+  /* One clock, read by the doors and by the numbers on them. offsetMs moves a door later
+     in the same cycle, which is how the far door of an airlock sits six seconds behind
+     the near one. */
+  function cycle(openMs, cycleMs, offsetMs){
+    var t = (Date.now() + (offsetMs || 0)) % cycleMs;
+    var open = t < openMs;
+    var left = open ? (openMs - t) : (cycleMs - t);
+    return {open: open, left: Math.max(1, Math.ceil(left / 1000))};
+  }
 
   /* rooms whose gates change mid-conversation rebuild their hotspots on demand */
   function buildHotspotsNow(){ buildHotspots(ROOMS[state.room]); }
 
   function finish(id){
     state.flags['finished.' + id] = true; save();
-    /* what the player said, read now. A flag set by the branch survives a reload and then
-       colours the other branch, which is how two endings came out identical. */
-    var leftHim = id === 'setting2' && /leaving you the station/i.test(String(state.flags.haleChoice || ''));
-    var e = (leftHim && ENDINGS.setting2_alone) ? ENDINGS.setting2_alone : (ENDINGS[id] || {lines: []});
+    /* what the player said, read now, by the chooser the builders enumerate over every
+       combination of these flags before this page is written. */
+    var e = endingCard(id, state.flags) || {heading:'', lines:[], next:''};
     var d = document.createElement('div');
     d.style.cssText = 'position:absolute;inset:0;background:#04080a;display:flex;flex-direction:column;'
       + 'justify-content:center;align-items:center;padding:0 34px;text-align:center;'
@@ -1710,9 +2616,14 @@ ROOMS.r10 = {
          a refusal, a closed pad, and a third tap before the door would open. The pad has its
          own close control; a tap elsewhere while it is up is not a tap on the room. */
       if(choosing && padClose){ return; }
-      if(choosing && el.choices.children.length){ return; }
+      if(choiceLive()){ return; }
       choosing = false;
       if(o){
+        /* a question is never lost, only deferred: tapping the object that asked it raises it
+           again with the same options, so no room is ever left without a way forward */
+        if(lastAsk && (lastAsk.obj === o || lastAsk.id === o.id) && !el.choices.children.length){
+          ask(lastAsk.node); return;
+        }
         /* A line still draining is a line being read, so a tap on the thing that is
            talking advances it. That is not the two-tap fault: that fault was the finished
            line eating the next tap, and it is gone, because once the sequence has drained
@@ -1735,8 +2646,7 @@ ROOMS.r10 = {
       /* nothing pending: a tap on the room dismisses the finished line, so a dead tap and
          a live one cannot look the same. There is no third state. */
       if(el.panel.classList.contains('done')){
-        el.panel.classList.remove('done');
-        el.panel.classList.remove('show');
+        hidePanel();
         placeDrawer();
       }
       walkTo(x);
@@ -1755,7 +2665,7 @@ ROOMS.r10 = {
     hint();
   });
 
-  window.VESPER = {state:state, say:say, keypad:keypad, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish, exit:exit, buildHotspotsNow:buildHotspotsNow,
+  window.VESPER = {state:state, say:say, keypad:keypad, give:give, take:take, has:has, enterRoom:enterRoom, save:save, finish:finish, exit:exit, buildHotspotsNow:buildHotspotsNow, cycle:cycle, thrown:thrown,
     reset:function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }};
 
   document.fonts.ready.then(boot);
