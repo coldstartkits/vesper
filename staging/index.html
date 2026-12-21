@@ -626,7 +626,8 @@ ROOMS.r5 = {
   ],
   objects:[
     {id:'r5.wheel', rect:[0.46,0.22,0.18,0.16],
-     look:[{who:'Mara', text:'It turns. A quarter, then a half, then the whole way, and the dogs come off the rim one at a time.'}],
+     look:[{who:'Mara', text:'It turns. A quarter, then a half, then the whole way, and the dogs come off the rim one at a time.'},
+           {who:'Watch', text:'Four quarters to the stop. The record notes the wheel was left at none.'}],
      use:function(s){
        if(s.flags.hatchOpen){
          VESPER.say([
@@ -642,7 +643,7 @@ ROOMS.r5 = {
        if(turns === 0){
          s.flags.wheelTurns = 1; VESPER.save();
          VESPER.say([
-           {who:'Mara', text:'A quarter turn, and the wheel takes up the slack and stops against the load.'},
+           {who:'Mara', text:'A quarter turn, and the wheel takes up the slack and stops against the load. Three more.'},
            {who:'Watch', text:'The dogs are taking the weight. The record notes the first quarter.'}]);
          return;
        }
@@ -1652,6 +1653,7 @@ ROOMS.r15 = {
      line; a tap on anything else answers that thing now. Without this the door's two
      lines restart every time the player taps the door, and the pad never opens. */
   var speakingId = null;
+  var currentObject = null;
 
   var el = {};
   ['stage','plate','actor','sprite','shadow','lamp','panel','speaker','line','loc','kitbtn','drawer','items','hintbtn','hotspots','fade','choices'].forEach(function(id){
@@ -1698,11 +1700,34 @@ ROOMS.r15 = {
     next();
   }
   var choosing = false;
+  /* THE ONE STATE THAT MUST NEVER EXIST: a question waiting for an answer that is not on the
+     screen. On 21 Dec the panel's foot hid the panel while the two buttons stayed in the DOM,
+     the modal guard then returned early on every tap, and Hale's room was a dead end with no
+     exit in it. So: a pending choice is modal, the panel is only hidden by hidePanel(), which
+     empties the choices as it hides them, and the guard is the live-choice test rather than
+     the flag, because the flag can be true while nothing is drawn. */
+  var lastAsk = null;
+  function hidePanel(){
+    choosing = false;
+    /* a hidden panel that is still laid out still eats the tap: opacity 0 is not inert, and
+       on 21 Dec the panel sat over the bottom of the room swallowing taps meant for it */
+    el.panel.style.pointerEvents = 'none';
+    el.choices.style.display = 'none';
+    el.choices.innerHTML = '';
+    el.panel.classList.remove('show');
+    el.panel.classList.remove('done');
+  }
+  function choiceLive(){
+    if(!choosing || !el.choices.children.length) return false;
+    if(el.choices.offsetParent === null) return false;
+    return getComputedStyle(el.choices).display !== 'none';
+  }
   /* closes the keypad if one is open. The stage handler uses it so a tap outside the pad
      is a way out rather than a swallowed tap. */
   var padClose = null;
   function ask(node){
     choosing = true; typing = true;
+    lastAsk = {obj: currentObject, id: speakingId, node: node};
     /* a question is not a moment to be rummaging: with the kit open its chips sat over the
        speaker label and the question, and at 390 the label rendered as "WAT H". The drawer
        closes for the question and can be opened again after it. */
@@ -1710,6 +1735,7 @@ ROOMS.r15 = {
     el.drawer.style.display = 'none';
     el.speaker.textContent = node.who || 'Watch';
     el.line.textContent = node.text;
+    el.panel.style.pointerEvents = '';
     el.panel.classList.remove('done');
     el.panel.classList.add('show');
     el.choices.innerHTML = '';
@@ -1720,7 +1746,7 @@ ROOMS.r15 = {
       b.textContent = o.text;
       b.addEventListener('pointerup', function(ev){
         ev.stopPropagation();
-        choosing = false; typing = false;
+        choosing = false; typing = false; lastAsk = null;
         el.drawer.style.display = '';
         el.choices.style.display = 'none'; el.choices.innerHTML = '';
         if(node.setAs){ state.flags[node.setAs] = o.value || o.text; save(); }
@@ -1754,6 +1780,7 @@ ROOMS.r15 = {
     if(l.options){ ask(l); return; }
     el.speaker.textContent = l.who || 'Mara';
     el.line.textContent = l.text;
+    el.panel.style.pointerEvents = '';
     el.panel.classList.remove('done');
     el.panel.classList.add('show');
     placeDrawer();
@@ -1762,8 +1789,11 @@ ROOMS.r15 = {
   var foot = document.querySelector('.panel .foot');
   if(foot) foot.addEventListener('pointerdown', function(e){
     e.stopPropagation();
+    /* THIS WAS THE DEAD END. With a question open the foot took the else branch and hid the
+       panel, leaving both buttons in the DOM and every tap returning on the modal guard. */
+    if(choiceLive()) return;
     if(typing && !choosing){ next(); return; }
-    el.panel.classList.remove('done'); el.panel.classList.remove('show'); placeDrawer();
+    hidePanel(); placeDrawer();
   });
   /* TAP TO CONTINUE does not say where, so anywhere that is not a control has to work.
      A player who taps the picture on the first line of the game and gets nothing has
@@ -1947,9 +1977,7 @@ ROOMS.r15 = {
        character in it because the pad sat over her. The pad is part of the room. */
     var strayPad = el.stage.querySelector('.keypad');
     if(strayPad && strayPad.parentNode) strayPad.parentNode.removeChild(strayPad);
-    el.choices.style.display = 'none'; el.choices.innerHTML = '';
-    el.panel.classList.remove('show');
-    el.panel.classList.remove('done');
+    hidePanel();
     /* a hidden panel that still holds a speaker and an empty line shows exactly "MARA"
        over nothing the moment anything reveals it without setting a line. Clear it here,
        so the only way to see the panel is from the code that sets the line. */
@@ -2090,7 +2118,7 @@ ROOMS.r15 = {
   }
 
   function act(o){
-    speakingId = o.id;
+    speakingId = o.id; currentObject = o;
     if(o.exit){
       var wasIn = state.room, wasLine = el.line.textContent;
       setTimeout(function(){
@@ -2519,9 +2547,14 @@ ROOMS.r15 = {
          a refusal, a closed pad, and a third tap before the door would open. The pad has its
          own close control; a tap elsewhere while it is up is not a tap on the room. */
       if(choosing && padClose){ return; }
-      if(choosing && el.choices.children.length){ return; }
+      if(choiceLive()){ return; }
       choosing = false;
       if(o){
+        /* a question is never lost, only deferred: tapping the object that asked it raises it
+           again with the same options, so no room is ever left without a way forward */
+        if(lastAsk && (lastAsk.obj === o || lastAsk.id === o.id) && !el.choices.children.length){
+          ask(lastAsk.node); return;
+        }
         /* A line still draining is a line being read, so a tap on the thing that is
            talking advances it. That is not the two-tap fault: that fault was the finished
            line eating the next tap, and it is gone, because once the sequence has drained
@@ -2544,8 +2577,7 @@ ROOMS.r15 = {
       /* nothing pending: a tap on the room dismisses the finished line, so a dead tap and
          a live one cannot look the same. There is no third state. */
       if(el.panel.classList.contains('done')){
-        el.panel.classList.remove('done');
-        el.panel.classList.remove('show');
+        hidePanel();
         placeDrawer();
       }
       walkTo(x);
