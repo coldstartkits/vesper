@@ -1557,9 +1557,12 @@ ROOMS.r15 = {
            {who:'Watch', text:'The record has nothing in it. The inquiry is still open, and the key was never turned.'},
            {who:'Mara', text:'Then it closes with nothing in it. That is still a closing.'},
            {who:'Watch', text:'Throw it?', setAs:'switchAnswer', options:[
+             /* ONE PRESS TO THE CARD. The line about the handle is the card's own first line, so
+                saying it here and again there cost the player a press that looked like nothing:
+                the answer showed the handle, the next press showed the record, and only the
+                third fired the card. The beat is the record's line, and the card says the rest. */
              {text:'Throw it anyway.',
-              then:[{who:'Mara', text:'The handle goes over and stays over. Somewhere below me the ballast tanks open.'},
-                    {who:'Watch', text:'Decommissioning recorded. The record closes empty.'}],
+              then:[{who:'Watch', text:'Decommissioning recorded. The record closes empty.'}],
               done:function(){ VESPER.state.flags.thrown = true; VESPER.save(); VESPER.exit('setting3'); }},
              {text:'Leave it. The record needs something in it.',
               then:[{who:'Mara', text:'I take my hand off it. Not with nothing in it.'},
@@ -1573,8 +1576,7 @@ ROOMS.r15 = {
          {who:'Watch', text:'The record notes the diver at the switch. The throw is one movement, and it is hers.'},
          {who:'Watch', text:'Throw it?', setAs:'switchAnswer', options:[
            {text:'Throw it.',
-            then:[{who:'Mara', text:'The handle goes over and stays over. Somewhere below me the ballast tanks open.'},
-                  {who:'Watch', text:'Decommissioning recorded. The record closes with the diver\u2019s account of it.'}],
+            then:[{who:'Watch', text:'Decommissioning recorded. The record closes with the diver\u2019s account of it.'}],
             done:function(){ VESPER.state.flags.thrown = true; VESPER.save(); VESPER.exit('setting3'); }},
            {text:'Leave it.',
             then:[{who:'Mara', text:'I take my hand off it. Eleven years, and I am the second person to leave it running.'},
@@ -2123,7 +2125,20 @@ ROOMS.r15 = {
 
   function walkPointFor(o){ return (o.rect[0] + o.rect[2]/2) * W; }
 
+  /* A TAP WHILE SHE IS STILL WALKING TO THE THING IS THE SAME TAP, ARRIVING EARLY. It used to
+     start a second walk and a second act, and the second act ran the object again, which
+     replaced the sequence the first act had begun: on 21 Dec a player tapping about every half
+     second heard one fragment of the record and then never the question, while a player who
+     waited three or four seconds between taps heard all three and was asked. Most players tap
+     fast, so this was the whole game failing for most players, in every room, behind every
+     typed line. The walk is now landed at once by the second tap, and a walk that has been
+     superseded never acts at all. */
+  var walking = null, walkGen = 0;
+
   function tap(o){
+    if(walking && walking.id === o.id && Date.now() < walking.until){
+      var early = walking.fire; walking = null; early(); return;
+    }
     var x = walkPointFor(o);
     var w = walkBand();
     x = Math.max(w.x0*W, Math.min(w.x1*W, x));
@@ -2137,8 +2152,12 @@ ROOMS.r15 = {
        walking queued the action behind the walk and dropped it when the queue filled, and a
        walk that never finished never spoke at all. So the action fires when she arrives or
        after a short bound, whichever comes first, and only once. */
-    var fired = false;
-    function fire(){ if(fired) return; fired = true; act(o); }
+    var fired = false, gen = ++walkGen;
+    function fire(){
+      if(fired || gen !== walkGen) return;
+      fired = true; walking = null; act(o);
+    }
+    walking = {id:o.id, fire:fire, until:Date.now() + 1500};
     walkTo(x, fire, speed);
     setTimeout(fire, 900);
   }
@@ -2390,7 +2409,7 @@ ROOMS.r15 = {
       heading: 'End of setting three',
       lines: [
         'The handle goes over and stays over. Somewhere below me the ballast tanks open.',
-        'The record goes out with my account of it, and his silence four decks down where I left him.',
+        'His silence is four decks down, where I left him.',
         'Four decks down the cot is made, and the spool is still turning.'
       ],
       next: 'Vesper'
