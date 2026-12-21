@@ -482,6 +482,17 @@ ROOMS.r3 = {
   ]
 };
 
+/* ELEVEN CELLS IN THE BANK ARE DEAD AND ONE IS LIVE. A dead cell that answers its own
+   description and nothing else is a lever that eats the tap which would have solved the
+   room: a player taps all twelve in turn, hears eleven descriptions, and learns nothing.
+   Every dead cell ends on the same two lines, in the voice the hatch uses: which cell is
+   live, and what the live one is waiting for. */
+function deadCell(own){
+  return [own,
+    {who:'Watch', text:'The cell is dead in the record. The switch is the live one.'},
+    {who:'Mara', text:'Then this is not the bank. The switch will not close until the reader has a name.'}];
+}
+
 ROOMS.r4 = {
   name:'Vesper', sub:'Deck 3 / Generator room',
   plate:'../assets/room-r4.webp',
@@ -518,7 +529,7 @@ ROOMS.r4 = {
        {who:'Watch', text:'Eleven years I have held a space open for one.'},
        {who:'Mara', text:'You wanted a name. Any name.'},
        {who:'Mara', text:'It is not closed. It is signed.'},
-       {who:'Mara', text:'The name holds. The switch beside it has waited a long time for one.'}],
+       {who:'Mara', text:'The name holds. The switch in the bank has waited a long time for one.'}],
      reopened:[{who:'Watch', text:'The record holds a name. It does not need a second.'}],
      locked:[
        {who:'Mara', text:'Nothing in the slot. Nothing happens.'},
@@ -529,18 +540,18 @@ ROOMS.r4 = {
        tap in the gap between two of them says what the bank is instead of answering nothing. It
        comes first in this list, so every lever box is drawn on top of it. */
     {id:'r4.bank', rect:[0.310,0.218,0.140,0.142], look:[
-      {who:'Mara', text:'A bank of twelve cells on one plate, each with a lever or a blanking plate in it, and every cell wired into the same loom.'},
-      {who:'Watch', text:'One cell in the bank is live. The record does not say which.'},
-      {who:'Mara', text:'Then I will pull the one that is wired.'}]},
-    {id:'r4.sw1', rect:[0.318,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
+      {who:'Mara', text:'A bank of twelve cells on one plate: nine levers, two blank plates and one switch, and every cell wired into the same loom.'},
+      {who:'Watch', text:'One cell in the bank is live. The switch is the live one.'},
+      {who:'Mara', text:'Then the nine levers are not the bank. The switch is the bank.'}]},
+    {id:'r4.sw1', rect:[0.318,0.226,0.04,0.03], look:deadCell({who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'})},
     /* it was a lever with dust on it, which is a lever that eats taps. It is a blanking plate now:
        the paint on it is the same colour on both sides, so there is nothing to pull. */
     {id:'r4.sw2', rect:[0.318,0.258,0.04,0.03], look:[
       {who:'Mara', text:'A blanking plate where a lever was. The paint on it is the same colour in front and behind, and there is no slot for a handle.'},
       {who:'Watch', text:'The cell is blank in the record.'},
       {who:'Mara', text:'Then there is nothing here to pull.'}]},
-    {id:'r4.sw3', rect:[0.318,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, up. No label. The paint around it is worn on one side only.'}]},
-    {id:'r4.sw4', rect:[0.318,0.322,0.04,0.03], look:[{who:'Mara', text:'This one is wired, but the wire goes nowhere. It ends in a coil.'}]},
+    {id:'r4.sw3', rect:[0.318,0.29,0.04,0.03], look:deadCell({who:'Mara', text:'A lever, up. No label. The paint around it is worn on one side only.'})},
+    {id:'r4.sw4', rect:[0.318,0.322,0.04,0.03], look:deadCell({who:'Mara', text:'This one is wired, but the wire goes nowhere. It ends in a coil.'})},
     {id:'r4.sw5', rect:[0.36,0.226,0.04,0.03], look:[{who:'Mara', text:'The switch will not close. There is a small screen above it, and the screen is blank.'}],
      use:function(s){
        if(s.flags.power){ return [{who:'Mara', text:'It is already live.'}]; }
@@ -556,13 +567,13 @@ ROOMS.r4 = {
          {who:'Mara', text:'The switch moves a centimetre and stops.'},
          {who:'Watch', text:'The circuit is not authorised.'}];
      }},
-    {id:'r4.sw6', rect:[0.36,0.258,0.04,0.03], look:[{who:'Mara', text:'A lever, down, and a scratch beside it, like somebody counted.'}]},
-    {id:'r4.sw7', rect:[0.36,0.29,0.04,0.03], look:[{who:'Mara', text:'The lever is bent. It was forced once and it did not survive it.'}]},
+    {id:'r4.sw6', rect:[0.36,0.258,0.04,0.03], look:deadCell({who:'Mara', text:'A lever, down, and a scratch beside it, like somebody counted.'})},
+    {id:'r4.sw7', rect:[0.36,0.29,0.04,0.03], look:deadCell({who:'Mara', text:'The lever is bent. It was forced once and it did not survive it.'})},
     {id:'r4.sw8', rect:[0.36,0.322,0.04,0.03], look:[{who:'Mara', text:'A blank plate where a lever was. Two screws and a shadow.'}]},
-    {id:'r4.sw9', rect:[0.4,0.226,0.04,0.03], look:[{who:'Mara', text:'The lever moves freely and nothing happens anywhere.'}]},
-    {id:'r4.sw10', rect:[0.4,0.258,0.04,0.03], look:[{who:'Mara', text:'The lever is sealed with a wire and a blank lead tag. The seal is not mine to break.'}]},
-    {id:'r4.sw11', rect:[0.4,0.29,0.04,0.03], look:[{who:'Mara', text:'A lever, down, and the paint behind it is the same colour as the paint in front.'}]},
-    {id:'r4.sw12', rect:[0.4,0.322,0.04,0.03], look:[{who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'}]},
+    {id:'r4.sw9', rect:[0.4,0.226,0.04,0.03], look:deadCell({who:'Mara', text:'The lever moves freely and nothing happens anywhere.'})},
+    {id:'r4.sw10', rect:[0.4,0.258,0.04,0.03], look:deadCell({who:'Mara', text:'The lever is sealed with a wire and a blank lead tag. The seal is not mine to break.'})},
+    {id:'r4.sw11', rect:[0.4,0.29,0.04,0.03], look:deadCell({who:'Mara', text:'A lever, down, and the paint behind it is the same colour as the paint in front.'})},
+    {id:'r4.sw12', rect:[0.4,0.322,0.04,0.03], look:deadCell({who:'Mara', text:'The lever is painted over. Somebody wanted it to stay where it is.'})},
 {id:'r4.exhaust', rect:[0.24,0.10,0.10,0.08], look:[
       {who:'Mara', text:'The heat goes up. Up is the way down.'},
       {who:'Watch', text:'The deck above is at four atmospheres.'},
@@ -584,7 +595,8 @@ ROOMS.r4 = {
     {id:'r4.drum', rect:[0.50,0.30,0.08,0.09], look:[
       {who:'Mara', text:'Half full. The bung has been levered out, and the marks in the brass are wide and flat.'}]},
     {id:'r4.gauges', rect:[0.06,0.14,0.10,0.06], look:[
-      {who:'Mara', text:'One needle, sitting a third below the mark the plate says it should hold.'}]},
+      {who:'Mara', text:'One needle, sitting a third below the mark the plate says it should hold.'},
+      {who:'Mara', text:'That is the generator’s gauge. The generator is not the pump, and the pump’s gauges are in the pump room.'}]},
     {id:'r4.back', exit:true, rect:[0.86,0.24,0.12,0.20], go:'r1', look:[{who:'Mara', text:'Back to the pump room.'}]}
   ],
   hints:[
