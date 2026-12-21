@@ -1289,7 +1289,8 @@ ROOMS.r12 = {
        var c = VESPER.cycle(7000, 12000, 0);
        return {t:String(c.left), open:c.open};
      },
-     look:[{who:'Mara', text:'A pressure door with a dogging wheel, and a brass counter above it counting down.'}],
+     look:[{who:'Mara', text:'A pressure door with a dogging wheel, and a brass counter above it counting down.'},
+           {who:'Watch', text:'The door opens on the count and shuts at the end of it. It gives seven seconds or twelve. Step in while it is open and not at one.'}],
      use:function(s){
        if(s.flags.inLock){
          VESPER.say([{who:'Mara', text:'It is shut behind me, and it does not move. The lock will not have both doors open.'}]);
@@ -1322,7 +1323,7 @@ ROOMS.r12 = {
             still on the gallery side. Nothing reloads and nothing is lost but the wait. */
          VESPER.say([
            {who:'Mara', text:'The door comes down on my shoulder and puts me back on the gallery side.'},
-           {who:'Watch', text:'The counter was at one. It is counting again.'},
+           {who:'Watch', text:'The counter was at one. It is counting again. Wait for it to come round and step in while it is high.'},
            {who:'Mara', text:'Then I will wait for it.'}]);
          return;
        }
@@ -1513,10 +1514,20 @@ ROOMS.r14 = {
     {id:'r14.lamp', rect:[0.202,0.021,0.106,0.094], look:[
       {who:'Mara', text:'Caged, and the cage is rewired by hand. Somebody wanted this room lit.'}]},
     {id:'r14.door', rect:[0.118,0.168,0.182,0.301],
-     look:[{who:'Mara', text:'A pressure door standing open on a corridor that runs aft.'}],
+     look:[{who:'Mara', text:'A pressure door standing open on a corridor that runs both ways.'}],
      use:function(s){
-       VESPER.say([{who:'Mara', text:'Aft. The switch room, and then the shaft up.'}],
-         function(){ VESPER.enterRoom('r15'); });
+       /* THE WAY IN IS THE WAY BACK. This door was wired one way, aft, so a player who reached
+          the antenna room without the finding had nowhere to go: the archive was behind a door
+          that did not open, the switch room is one way, and the only ending left was the empty
+          one. A trap is not a choice. The corridor asks which way. */
+       VESPER.say([
+         {who:'Mara', text:'The corridor, and it runs both ways.'},
+         {who:'Watch', text:'The record notes the diver at the door. The record does not say which way she went.',
+          setAs:'doorWay', options:[
+           {text:'Back to the archive.', done:function(){ VESPER.enterRoom('r13'); }},
+           {text:'Aft, to the switch room.', done:function(){ VESPER.enterRoom('r15'); }}
+         ]}
+       ]);
      }}
   ],
   hints:[{when:function(){ return true; }, lines:[
