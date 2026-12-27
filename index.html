@@ -123,6 +123,20 @@
       color:rgba(233,229,218,.34)}
   }
   .fade.on{opacity:1}
+
+  /* THE RECORD, ON THE PAGE. The serial lives here now: five entries, each one a file
+     the page serves itself, and nothing is fetched until a player is tapped. */
+  .records{position:fixed;inset:0;z-index:60;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#04080a;color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif}
+  .records.open{display:block}
+  .recwrap{max-width:420px;margin:0 auto;padding:20px 14px 48px}
+  .rechead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .rectitle{font-size:11px;letter-spacing:.24em;color:var(--amber)}
+  .recline{font-family:"DejaVu Serif",Georgia,serif;font-size:15px;line-height:1.55;color:rgba(233,229,218,.86);margin:12px 0 18px}
+  .reclist{list-style:none;display:grid;gap:18px}
+  .reclist video{display:block;width:100%;background:#000;border:1px solid rgba(217,164,65,.20);border-radius:2px;max-height:min(72vh,620px);margin:0 auto}
+  .rechead .btn{width:auto;height:26px;padding:0 11px;border-radius:2px;font-size:10px;letter-spacing:.18em;color:rgba(233,229,218,.66)}
+  .reclist figcaption{font-size:10.5px;letter-spacing:.16em;color:rgba(233,229,218,.66);padding-top:7px}
+  .reclist figcaption b{color:rgba(233,229,218,.9);font-weight:600}
 </style>
 <link rel="preload" as="image" href="assets/room-pump.webp">
 <link rel="preload" as="image" href="assets/room-toolstore-2.webp">
@@ -153,6 +167,7 @@
 
   <div class="loc" id="loc"></div>
   <div class="topright">
+    <div class="btn wide" id="recbtn" title="The deck three record">RECORDS</div>
     <div class="btn wide" id="hintbtn" title="Ask Watch for a hint">HINT</div>
     <div class="btn" id="kitbtn" title="Kit">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
@@ -2687,6 +2702,37 @@ ROOMS.r15 = {
   document.fonts.ready.then(boot);
 })();
 
+</script>
+<div class="records" id="records" aria-hidden="true">
+  <div class="recwrap">
+    <div class="rechead">
+      <div class="rectitle">VESPER / RECORDS</div>
+      <div class="btn" id="recclose" title="Close">CLOSE</div>
+    </div>
+    <p class="recline">WATCH keeps the record. Five entries from deck three, in order, and nothing in them was edited afterwards.</p>
+    <ol class="reclist">
+      <li><figure><video controls preload="none" playsinline data-poster="assets/records/record-01.jpg"><source src="assets/records/record-01.mp4" type="video/mp4"></video><figcaption><b>01</b> &middot; No Contact</figcaption></figure></li>
+      <li><figure><video controls preload="none" playsinline data-poster="assets/records/record-02.jpg"><source src="assets/records/record-02.mp4" type="video/mp4"></video><figcaption><b>02</b> &middot; On Duty</figcaption></figure></li>
+      <li><figure><video controls preload="none" playsinline data-poster="assets/records/record-03.jpg"><source src="assets/records/record-03.mp4" type="video/mp4"></video><figcaption><b>03</b> &middot; One Short</figcaption></figure></li>
+      <li><figure><video controls preload="none" playsinline data-poster="assets/records/record-04.jpg"><source src="assets/records/record-04.mp4" type="video/mp4"></video><figcaption><b>04</b> &middot; Amendment</figcaption></figure></li>
+      <li><figure><video controls preload="none" playsinline data-poster="assets/records/record-05.jpg"><source src="assets/records/record-05.mp4" type="video/mp4"></video><figcaption><b>05</b> &middot; Copy Received</figcaption></figure></li>
+    </ol>
+  </div>
+</div>
+<script>
+/* The record opens over the game and closes without touching its state. Every player is
+   preload="none", so opening the page still costs what it cost before: the posters only. */
+(function(){
+  var o=document.getElementById('records'), b=document.getElementById('recbtn'), c=document.getElementById('recclose');
+  if(!o||!b||!c) return;
+  function open(){ o.classList.add('open'); o.setAttribute('aria-hidden','false'); o.scrollTop=0;
+    var v=o.querySelectorAll('video');
+    for(var i=0;i<v.length;i++){ if(!v[i].poster && v[i].dataset.poster){ v[i].poster=v[i].dataset.poster; } } }
+  function close(){ o.classList.remove('open'); o.setAttribute('aria-hidden','true');
+    var v=o.querySelectorAll('video'); for(var i=0;i<v.length;i++){ try{ v[i].pause(); }catch(e){} } }
+  b.addEventListener('pointerdown', function(e){ e.stopPropagation(); open(); });
+  c.addEventListener('pointerdown', function(e){ e.stopPropagation(); close(); });
+})();
 </script>
 <script data-goatcounter="https://coldstartkits.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
